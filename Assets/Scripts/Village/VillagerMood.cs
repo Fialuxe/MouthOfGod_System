@@ -13,6 +13,11 @@ namespace MouthOfGod.Village
     /// 元気なときは Idle で、ステップが済むと Victory を 1 回やって喜びます。
     /// </para>
     /// <para>
+    /// 頼まれていない物が届くと、<see cref="FieldStages"/> が <see cref="Collapse"/> で倒します。
+    /// 倒れている間は Collapsed のステートにとどまり、<see cref="Revive"/> で起き上がります。
+    /// Animator Controller に Collapsed の bool が無い村人（動物など）は倒れません。
+    /// </para>
+    /// <para>
     /// Animator Controller は Assets/Prefabs/Village/Villager.controller です。
     /// 動きを直すときは、そちらを直します。
     /// </para>
@@ -22,6 +27,8 @@ namespace MouthOfGod.Village
         static readonly int WorriedBool = Animator.StringToHash("Worried");
         static readonly int SlumpBool = Animator.StringToHash("Slump");
         static readonly int DeliveredTrigger = Animator.StringToHash("Delivered");
+        const string CollapsedBoolName = "Collapsed";
+        static readonly int CollapsedBool = Animator.StringToHash(CollapsedBoolName);
 
         [Tooltip("悩んでいる間だけ見える、頭の上の印です。吹き出しや粒も、この印の位置に出ます。空なら村人の位置を使います。")]
         [SerializeField] GameObject worryMark;
@@ -36,10 +43,8 @@ namespace MouthOfGod.Village
         bool _applied; // Animator に一度でも反映したか。最初の 1 回だけ、動きの途中から始めます
         bool _worried;
         bool _slumped;
+        bool _collapsed;
         float _nextSwitch; // 次に、うなだれる・起きるを切り替える時刻（Time.time）です
-
-        /// <summary>違う物が届いたときに送る、Animator のトリガーの名前です。</summary>
-        public const string MissedTrigger = "Missed";
 
         public GameObject WorryMark { get => worryMark; set => worryMark = value; }
 
@@ -61,24 +66,43 @@ namespace MouthOfGod.Village
         {
             if (TryGetComponent(out VillagerBubble bubble)) bubble.Close(resolved);
         }
-        public bool IsWorried => _worried;
 
-        /// <summary>Animator にトリガーを送ります。</summary>
-        /// <param name="trigger">トリガーの名前です。空か <see langword="null"/> なら送りません。</param>
-        /// <returns>
-        /// 送ったときは <see langword="true"/> を返します。
-        /// Animator が無いか、Animator Controller にそのトリガーが無ければ <see langword="false"/> です。
-        /// </returns>
-        public bool React(string trigger)
+        /// <summary>悩んでいて、倒れていないかを返します。</summary>
+        public bool IsWorried => _worried && !_collapsed;
+
+        public bool IsCollapsed => _collapsed;
+
+        /// <summary>倒れる動きを持っているかを返します。</summary>
+        /// <value>Animator Controller に Collapsed の bool があれば <see langword="true"/> です。</value>
+        public bool CanCollapse
         {
-            if (string.IsNullOrEmpty(trigger) || !HasAnimator()) return false;
-            foreach (var parameter in _animator.parameters)
+            get
             {
-                if (parameter.type != AnimatorControllerParameterType.Trigger || parameter.name != trigger) continue;
-                _animator.SetTrigger(parameter.nameHash);
-                return true;
+                if (!HasAnimator()) return false;
+                foreach (var parameter in _animator.parameters)
+                    if (parameter.type == AnimatorControllerParameterType.Bool && parameter.name == CollapsedBoolName) return true;
+                return false;
             }
-            return false;
+        }
+
+        /// <summary>倒れて、<see cref="Revive"/> まで起き上がらなくなります。</summary>
+        /// <returns>倒れたときは <see langword="true"/> を返します。<see cref="CanCollapse"/> でなければ何もせず <see langword="false"/> です。</returns>
+        public bool Collapse()
+        {
+            if (!CanCollapse) return false;
+            _collapsed = true;
+            if (worryMark != null) worryMark.SetActive(false);
+            _animator.SetBool(CollapsedBool, true);
+            return true;
+        }
+
+        /// <summary>倒れていたら起き上がらせます。倒れていなければ何もしません。</summary>
+        public void Revive()
+        {
+            if (!_collapsed) return;
+            _collapsed = false;
+            if (worryMark != null) worryMark.SetActive(_worried);
+            if (HasAnimator()) _animator.SetBool(CollapsedBool, false);
         }
 
         /// <summary>悩むか元気かを決めます。</summary>
@@ -91,7 +115,7 @@ namespace MouthOfGod.Village
         {
             var wasWorried = _worried;
             _worried = worried;
-            if (worryMark != null) worryMark.SetActive(_worried);
+            if (worryMark != null) worryMark.SetActive(_worried && !_collapsed);
             if (!HasAnimator()) return;
 
             var first = !_applied;
@@ -112,7 +136,7 @@ namespace MouthOfGod.Village
             {
                 _slumped = false;
                 _animator.SetBool(SlumpBool, false);
-                if (celebrate) _animator.SetTrigger(DeliveredTrigger);
+                if (celebrate && !_collapsed) _animator.SetTrigger(DeliveredTrigger); // 倒れている間に送ると、起き上がったあとに喜んでしまいます
             }
             else if (!wasWorried)
             {
@@ -122,7 +146,7 @@ namespace MouthOfGod.Village
 
         void Update()
         {
-            if (!_worried || !HasAnimator() || Time.time < _nextSwitch) return;
+            if (!_worried || _collapsed || !HasAnimator() || Time.time < _nextSwitch) return;
             _slumped = !_slumped;
             _animator.SetBool(SlumpBool, _slumped);
             ScheduleNextSwitch(firstTime: false);

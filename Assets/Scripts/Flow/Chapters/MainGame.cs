@@ -53,6 +53,8 @@ namespace MouthOfGod.Flow
                     // 頼まれていない物を届けると、続けた数が途切れます。
                     streak = 0;
                     if (scoreBoard != null) scoreBoard.ShowScore(Score, streak, gainedPoints: 0);
+                    // 近くの村人が倒れて、その人の欲しい物が消えます。空いた分を、ほかの村人の欲しい物で埋めます。
+                    Field.Get(got.Value.Field).WantAll();
                     continue;
                 }
 

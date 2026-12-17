@@ -27,8 +27,8 @@ namespace MouthOfGod.Village
             transform.localScale = Vector3.zero;
             var fx = DeliveryFx.Of(this);
             var reactions = fx != null ? fx.Reactions : null;
-            if (reactions != null && reactions.StepItemSparkles != null)
-                Instantiate(reactions.StepItemSparkles, transform.position, Quaternion.identity, fx.FxParent).transform.localScale = Vector3.one * reactions.StepItemSparklesScale;
+            if (reactions != null && reactions.StepItemVisualEffect != null)
+                Instantiate(reactions.StepItemVisualEffect, transform.position, Quaternion.identity, fx.FxParent).transform.localScale = Vector3.one * reactions.StepItemVisualEffectScale;
         }
 
         void Update()

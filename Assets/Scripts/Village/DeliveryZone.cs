@@ -24,9 +24,11 @@ namespace MouthOfGod.Village
     /// その間に、体験者は何を届けたかを目で確かめられます。
     /// 落ちた所が、困っている村人から <c>acceptRadiusMeters</c> より遠いときは、届いたことにしません。
     /// フィールドの中でも、村人から離れた所では受け入れないためです。
-    /// そのときは、煙を出して消します。
+    /// そのときは、演出を出して消します。
     /// 判定のあと、欲しがっていた物は消します。
-    /// それ以外は、煙を出して小さくしながら消します。
+    /// それ以外は、演出を出して小さくしながら消します。
+    /// フィールドが <see cref="FieldStages"/> なら、落ちた位置も渡します。
+    /// 頼まれていない物のときに、いちばん近い村人を倒すためです。
     /// どちらも Inspector で変えられます。
     /// </para>
     /// </remarks>
@@ -48,7 +50,7 @@ namespace MouthOfGod.Village
         [Tooltip("頼まれていない物が届いたら、その食べ物をすぐ消します。同じ物の 2 つ目や、よそのフィールドの物がそうです。Vanish Others より先に効きます。")]
         [SerializeField] bool consumeOthers;
 
-        [Tooltip("頼まれていない物が届いたら、煙を出して、だんだん小さくして消します（霞のように消えます）。外すと、フィールドに残ります。")]
+        [Tooltip("頼まれていない物が届いたら、演出を出して、だんだん小さくして消します（霞のように消えます）。外すと、フィールドに残ります。")]
         [SerializeField] bool vanishOthers = true;
 
         [Tooltip("Vanish Others で、小さくなって消えるまでの秒数です。0 なら次のフレームで消えます。")]
@@ -112,7 +114,9 @@ namespace MouthOfGod.Village
                 return;
             }
 
-            var kind = field.Receive(item.Kind);
+            var kind = field is FieldStages stages
+                ? stages.Receive(item.Kind, food.transform.position)
+                : field.Receive(item.Kind);
             if (kind == DeliveryKind.Requested ? consumeRequested : consumeOthers)
             {
                 if (Application.isPlaying) Destroy(food);
@@ -145,8 +149,8 @@ namespace MouthOfGod.Village
         void Vanish(GameObject food)
         {
             var fx = DeliveryFx.Of(this);
-            var smoke = fx != null && fx.Reactions != null ? fx.Reactions.WrongFoodSmoke : null;
-            if (smoke != null) Instantiate(smoke, food.transform.position, Quaternion.identity, fx.FxParent);
+            var effect = fx != null && fx.Reactions != null ? fx.Reactions.WrongFoodVisualEffect : null;
+            if (effect != null) Instantiate(effect, food.transform.position, Quaternion.identity, fx.FxParent);
             food.AddComponent<Vanishing>().Seconds = vanishSeconds;
         }
 
