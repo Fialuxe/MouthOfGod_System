@@ -14,9 +14,9 @@
 |---|---|---|
 | `FieldStages` | フィールドの一番上 | フィールド 1 つ分の欲しい物と、戻り方を受け持ちます。Core の `IFieldRequests` を実装しています。**Field Id には、自分のフィールドの ID を入れます**。ID は `village`・`mountain`・`sea`・`grassland` のどれかです。初期値は空です。有効になると、Core の `Fields` に登録されます。欲しい物は、下の `FieldStep` を **Hierarchy の並び順**に使います。番号は持ちません。同時に出せる欲しい物の数は、**Max Open Requests** で決めます。今の値は仮に 2 です |
 | `FieldStep` | `Steps` の下の、ステップごとの空のオブジェクト | 戻り方の 1 段です。欲しい物（`Food`）と、困りごとが解ける人（`Helped`）を持ちます。吹き出しは、`Helped` の 1 人目の頭の上に出ます。`Hide When Done` には、済むと消える物を入れます。**このオブジェクトの子が、済むと出る物です**。音や光は `On Done` につなぎます |
-| `VillagerMood` | 村人（村人の Prefab に入っています） | 悩んでいる間は、頭の上に印を出します。村人は、ゆっくり立つ動きと、ときどきうなだれる動きをくり返します。間隔は人ごとにばらばらです。名前のあるステップがすべて済むと、元気になります。ステップが済むたびに、元気な人が喜びます |
+| `VillagerMood` | 村人（村人の Prefab に入っています） | 悩んでいる間は、頭の上に印を出します。村人は、ゆっくり立つ動きと、ときどきうなだれる動きをくり返します。間隔は人ごとにばらばらです。名前のあるステップがすべて済むと、元気になります。ステップが済むたびに、元気な人が喜びます。頼まれていない物が届くと倒れ、起こされるまで倒れたままです |
 | `SurfaceAnchor` | フィールドの Prefab の一番上 | シーンの台（縦が潰れた立方体）の上面に乗せ、親の倍率を打ち消します。Prefab の中は 1 = 1 m のままです。編集中のシーンでも効きます |
-| `DeliveryZone` | フィールドの一番上（Is Trigger の Collider と一緒に） | 食べ物が落ちる場所です。入った食べ物の ID を Core の `IFoodItem` で読み、そのフィールドの `Receive(food)` を呼びます。届け先は **Field Id** です（空なら、親の `FieldStages`）。頼まれた物が届いたら、食べ物を消します（**Consume Requested**）。それ以外の物は、煙を出して、だんだん小さくなって消えます（**Vanish Others**。外すと残ります）。同じ食べ物は 2 回届けません。`Village.prefab` には、Bake が村の上を覆う箱と一緒に付けます |
+| `DeliveryZone` | フィールドの一番上（Is Trigger の Collider と一緒に） | 食べ物が落ちる場所です。入った食べ物の ID を Core の `IFoodItem` で読み、そのフィールドの `Receive(food)` を呼びます。届け先は **Field Id** です（空なら、親の `FieldStages`）。頼まれた物が届いたら、食べ物を消します（**Consume Requested**）。それ以外の物は、演出を出して、だんだん小さくなって消えます（**Vanish Others**。外すと残ります）。そのとき、落ちた所にいちばん近い、困っている村人が倒れます。同じ食べ物は 2 回届けません。`Village.prefab` には、Bake が村の上を覆う箱と一緒に付けます |
 | `StandArea` | フィールドごとに 1 つ。体験者が立つ床の上（フィールドの子か、シーン） | 体験者が、そのフィールドの前に立っているかを判定します。頭が箱に入ると、Core の `Standing` にフィールドを入れます。出ると外します。口から生まれた物は、ここで決めたフィールドに落ちます。詳しくは下の「立つ場所を置く」です |
 
 `FieldStages` の主な API は次のとおりです。
@@ -76,10 +76,10 @@
 - 頼まれていない物では、フィールドは戻りません。`Received`（`Own`・`Foreign`）の知らせだけが出ます。この知らせを受けて、豊作やいびつな世界などの反応を足します。
 - 届いたときの標準の反応は、`DeliveryFx` が出します。`FieldStages` があれば、Play で自動で付きます。何も入れなくても、次の反応が出ます。
   - 欲しい物が届いた: 助かった村人の頭の上に喜びの粒（`Fx_Joy`）が出て、村人が喜ぶ動き（Victory）をします。成功の音が鳴ります。
-  - 違う物が届いた（頼まれていない物・よその物）: 困っている村人の Animator に、トリガー `Missed` を送ります。失敗の音が鳴ります。届いた物は、`DeliveryZone` が煙を出して消します。
-  - 音を空にしておくと、標準の音を鳴らします。成功は `Assets/Resources/Sounds/Village/Done.ogg`、失敗は `Missed.wav` です。自分の音にしたいときは、**Done Clip** と **Missed Clip** に入れます。
-  - 村人の動きを変えるときは、`Villager.controller` の `Missed` ステートの Motion を差し替えます。コードは直しません。今は、うなだれる動き（Defeat）を速く再生しています。
-  - 今の `Villager.controller` に `Missed` が無いときは、メニュー **MouthOfGod > Village > Generate Prefabs** で作り直します。
+  - 違う物が届いた（頼まれていない物・よその物）: 落ちた所にいちばん近い、困っている村人が 1 人倒れます（`FieldStages.Collapse`）。その村人が助かるはずだったステップは止まり、欲しい物として出なくなります。失敗の音が鳴ります。届いた物は、`DeliveryZone` が演出を出して消します。
+  - 倒れた村人は、その村人の欲しい物を名指しで頼んだとき（`Open(food)`）と、`Restart` で起き上がります。
+  - 演出と音は `Assets/Data/DeliveryReactions.asset` に入っています。
+  - 倒れる動きと起き上がる動きは、`Villager.controller` の `Collapsed`（Death）と `StandUp` のステートです。Animator Controller に `Collapsed` の bool が無い村人（動物など）は倒れません。
   - 独自の反応は、`DeliveryFx` の **On Requested** と **On Missed** につなぎます。
 - フィールドごとの独自の演出は、共通の部品を直さずに足します。ステップの子の物に付けたスクリプト（出たときの `OnEnable`）か、`FieldStages.StepDone` を使います。
 
