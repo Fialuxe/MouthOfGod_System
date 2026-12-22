@@ -1,3 +1,4 @@
+using MouthOfGod.Food;
 using UnityEngine;
 
 namespace MouthOfGod.Flow
@@ -90,6 +91,7 @@ namespace MouthOfGod.Flow
                 }
 
                 Answered++;
+                SayBack(got.Value.Food);
                 streak++;
                 int gained = PointsPerWish * Mathf.Min(streak, MaxStreakMultiplier);
                 Score += gained;
@@ -97,6 +99,13 @@ namespace MouthOfGod.Flow
                 Field.Get(got.Value.Field).WantAll(); // 届けたフィールドに、次の欲しい物を出します。
             }
             End = EndKind.TimeUp;
+        }
+
+        // 続けて届いたら、新しいほうの文に切り替わります。
+        static void SayBack(GameObject food)
+        {
+            if (food == null || !food.TryGetComponent(out FoodItem item) || string.IsNullOrEmpty(item.BackLine)) return;
+            Miko.SayNow(item.BackLine, item.BackVoice);
         }
 
         // 出ている欲しい物も、これから出せる欲しい物も無いかを調べます。フィールドが 1 つも無いシーンでは、すぐ終わらないよう false を返します。

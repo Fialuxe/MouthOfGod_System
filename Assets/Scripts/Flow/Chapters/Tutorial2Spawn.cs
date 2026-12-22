@@ -15,6 +15,7 @@ namespace MouthOfGod.Flow
         [Header("声（空なら字幕だけ）")]
         [SerializeField] AudioClip createAppleVoice;
         [SerializeField] AudioClip whenYouFeelVoice;
+        [SerializeField] AudioClip backVoice;
         [SerializeField] AudioClip findVoice;
 
         protected override async Awaitable Run()
@@ -23,9 +24,9 @@ namespace MouthOfGod.Flow
             StartFeeling();
             if (offering != null) offering.SetActive(true);
             Clouds.Glow();
-            Miko.SayNow($"Now, create the {wantedFood.name} the villagers once offered you.", createAppleVoice);
+            Miko.SayNow($"Now, create the {wantedFood.name} again.", createAppleVoice);
 
-            bool isBorn = await LetChoose(watch, wantedFood, findVoice,
+            bool isBorn = await LetChoose(watch, wantedFood, new Hint($"The {wantedFood.name} is back!", backVoice), findVoice,
                 () => Miko.SayNow($"When you feel the {wantedFood.name}, press the button.", whenYouFeelVoice));
             if (offering != null) offering.SetActive(false);
             if (!isBorn) await SayMoveOn();

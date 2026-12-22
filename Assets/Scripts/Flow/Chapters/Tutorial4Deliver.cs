@@ -1,4 +1,5 @@
 using System;
+using MouthOfGod.Food;
 using MouthOfGod.Village;
 using UnityEngine;
 
@@ -28,7 +29,6 @@ namespace MouthOfGod.Flow
         [SerializeField] AudioClip goToSeaVoice;
         [SerializeField] AudioClip faceVoice;
         [SerializeField] AudioClip missedVoice;
-        [SerializeField] AudioClip splendidVoice;
         [SerializeField] AudioClip whereTheyCallVoice;
         [SerializeField] AudioClip awaitsVoice;
 
@@ -37,7 +37,7 @@ namespace MouthOfGod.Flow
             StartFeeling();
             Clouds.Glow();
             bool isDelivered = await TasteAtFirstField() && await DeliverToSea();
-            if (isDelivered) await Miko.Say("Splendid!", splendidVoice);
+            if (isDelivered) await SayBack();
             else await SayMoveOn();
 
             HideGuides();
@@ -108,6 +108,12 @@ namespace MouthOfGod.Flow
                 if (isWanted) Miko.SayNow("Not quite. Face the one who wants it.", missedVoice);
             }
             return false;
+        }
+
+        Awaitable SayBack()
+        {
+            var item = wantedFood.GetComponent<FoodItem>();
+            return Miko.Say(item.BackLine, item.BackVoice);
         }
 
         Hint VillageHint => new Hint("The village is before you, on the left.", villageHintVoice);

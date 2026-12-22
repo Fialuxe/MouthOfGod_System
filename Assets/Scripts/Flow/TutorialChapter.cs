@@ -132,6 +132,7 @@ namespace MouthOfGod.Flow
         /// <summary>頼んだ食べ物を、食感で選んでもらいます。生まれるたびに、その食感の名前を言います。</summary>
         /// <param name="watch">食べ物の記録です。</param>
         /// <param name="wanted">頼んだ食べ物の Prefab です。</param>
+        /// <param name="back">頼んだ物が生まれたときに喜ぶセリフです。名前より先に言います。</param>
         /// <param name="findVoice">違う物が生まれたあとに、もう一度頼む声です。</param>
         /// <param name="tasting">初めて雲を口に入れたときに呼びます。<see langword="null"/> なら呼びません。</param>
         /// <returns>頼んだ物が生まれたら <see langword="true"/> です。試す回数を使い切るか、時間切れなら <see langword="false"/> です。</returns>
@@ -139,13 +140,14 @@ namespace MouthOfGod.Flow
         /// 試せる回数は、この段の食感の数と同じです。
         /// 全部の食感を 1 回ずつ間違えても足りる回数で、正解を出すまで止めないためです。
         /// </remarks>
-        protected async Awaitable<bool> LetChoose(FoodWatch watch, GameObject wanted, AudioClip findVoice, Action tasting = null)
+        protected async Awaitable<bool> LetChoose(FoodWatch watch, GameObject wanted, Hint back, AudioClip findVoice, Action tasting = null)
         {
             for (int tried = 0; tried < textures.Length; tried++)
             {
                 if (tried > 0) Miko.SayNow($"Now, find the {wanted.name}.", findVoice);
                 GameObject food = await WaitForFood(watch, ChooseHints, SayPierce, tried == 0 ? tasting : null);
                 if (food == null) return false;
+                if (food == wanted) await Miko.Say(back.Text, back.Voice);
                 await SayName($"That feel is the {food.name}.", food);
                 if (food == wanted) return true;
             }

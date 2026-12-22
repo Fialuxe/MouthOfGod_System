@@ -101,6 +101,8 @@ MonoBehaviour:
   - field: sea
     texture: placeholder-f
   icon: {fileID: 2800000, guid: 5c44f71f6e7aa7e4e9db864bdfafdf4b, type: 3}
+  backLine: The fish are back!
+  backVoice: {fileID: 0}
 --- !u!1001 &1311122658259651268
 PrefabInstance:
   m_ObjectHideFlags: 0
