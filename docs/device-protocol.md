@@ -163,7 +163,7 @@ Windows の Unity エディタで Play すると、`DeviceActuator` が自動で
 2. Unity で Play します。Console に、`[DeviceActuator] 実機につながりました（COM3）` と出ます。
 3. 雲を刺したフォークを口に入れると、噛み始めます。食感が切り替わるたびに、内容量が動きます。
 4. 確定ボタンを押すと、Console に `[DeviceActuator] 実機の確定ボタンが押されました` と出て、決定されます。
-5. 棒の先端の表示（`MockDeviceModel`）には、実機が知らせた内容量が出ます。
+5. `MockDeviceModel` の `Show Label` を入れると、棒の先端に、実機が知らせた内容量が出ます。
 
 ## 約束を変えるとき
 

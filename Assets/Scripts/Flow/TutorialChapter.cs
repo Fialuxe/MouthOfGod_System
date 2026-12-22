@@ -1,10 +1,11 @@
 using System;
+using MouthOfGod.Food;
 using UnityEngine;
 
 namespace MouthOfGod.Flow
 {
     /// <summary>
-    /// チュートリアルの場面の土台です。雲を刺してから食べ物が生まれるまでの、催促のしかたを 1 か所にまとめます。
+    /// チュートリアルの場面の土台です。出す食感・影の濃さ・催促・名前の伝え方を、1 か所にまとめます。
     /// </summary>
     /// <remarks>
     /// <para>
@@ -12,12 +13,22 @@ namespace MouthOfGod.Flow
     /// 同じ文を何度も言うと、体験者がうるさく感じるためです。
     /// </para>
     /// <para>もう済んでいる操作は、頼みません。</para>
+    /// <para>
+    /// 食感は、順番や秒数ではなく、感じて見分けてもらいます。
+    /// そのため、巫女は先に答え方を説明しません。食べ物が生まれたあとに、その食感の名前を言います。
+    /// </para>
     /// </remarks>
     public abstract class TutorialChapter : Chapter
     {
-        /// <summary>りんごを自分で生めたときに、<see cref="Chapter.Memory"/> に入れる印です。</summary>
-        /// <remarks>これがある人にだけ、「りんごの食感」と言えます。</remarks>
-        protected const string AppleCreated = "apple-created";
+        [Header("食感と影")]
+        [Tooltip("この段で出す食感の ID です。少ない数から始めて、段ごとに増やします。")]
+        [SerializeField] string[] textures = { "placeholder-e" };
+        [Tooltip("食感が入れ替わる間隔（秒）です。動く時間（実機で最大 1 秒）を引いた残りが、味わう時間です。4 秒なら 3 秒以上残り、本編（1.5 秒ごとに 20 % 動き、残りは 1.3 秒）の 2 倍を超えます。3 秒で感じ分けられるかは、実機で未確認です。")]
+        [SerializeField, Min(0.1f)] float textureSeconds = 4f;
+        [Tooltip("影の濃さ（0〜1）です。0 なら出しません。値の根拠は docs/tutorial-lines.md の「調整できる値」にあります。")]
+        [SerializeField, Range(0f, 1f)] float shadowOpacity = 0.75f;
+        [Tooltip("影を出す部品です。空なら影を出しません。")]
+        [SerializeField] FoodShadow shadow;
 
         [Header("催促（仮の値）")]
         [Tooltip("体験者が動かないとき、1 回目の催促までの秒数です。")]
@@ -31,9 +42,25 @@ namespace MouthOfGod.Flow
         [SerializeField] AudioClip tasteVoice;
         [SerializeField] AudioClip hintMouthVoice;
         [SerializeField] AudioClip pressVoice;
+        [SerializeField] AudioClip goOnVoice;
+        [SerializeField] AudioClip tasteSlowlyVoice;
         [SerializeField] AudioClip feelsRightVoice;
+        [SerializeField] AudioClip footprintsVoice;
         [SerializeField] AudioClip glowingPlaceVoice;
         [SerializeField] AudioClip moveOnVoice;
+        [Tooltip("食べ物が生まれたあとに、名前を言う声です。食べ物ごとに 1 つ入れます。")]
+        [SerializeField] FoodVoice[] nameVoices = new FoodVoice[0];
+
+        /// <summary>食べ物 1 つと、その名前を言う声です。</summary>
+        [Serializable]
+        struct FoodVoice
+        {
+            [Tooltip("食べ物の Prefab です。")]
+            public GameObject food;
+
+            [Tooltip("この食べ物の名前を言う声です。")]
+            public AudioClip voice;
+        }
 
         /// <summary>巫女の催促 1 つです。</summary>
         protected readonly struct Hint
@@ -67,15 +94,69 @@ namespace MouthOfGod.Flow
             new Hint("Bring it to your mouth.", hintMouthVoice),
         };
 
-        /// <summary>決定しない人への催促です。</summary>
-        protected Hint[] ButtonHints => new[]
+        /// <summary>選ぶ食感がある段で、決定しない人への催促です。</summary>
+        protected Hint[] ChooseHints => new[]
         {
-            new Hint("Press the button. The cloud will become a blessing.", pressVoice),
+            new Hint("Taste it slowly. Trust your mouth.", tasteSlowlyVoice),
             new Hint("When it feels right, press the button.", feelsRightVoice),
         };
 
+        /// <summary>ボタンを押すよう伝えるセリフです。</summary>
+        protected Hint PressHint => new Hint("Press the button. The cloud will become a blessing.", pressVoice);
+
+        /// <summary>食感が 1 つの段で、決定しない人への 2 回目の催促です。</summary>
+        protected Hint GoOnHint => new Hint("Go on, press the button.", goOnVoice);
+
+        /// <summary>足あとの所へ行かない人への催促です。</summary>
+        protected Hint FootprintsHint => new Hint("Follow the footprints.", footprintsVoice);
+
         /// <summary>光っている所へ行かない人への催促です。</summary>
         protected Hint GlowingPlaceHint => new Hint("Go to the place that glows.", glowingPlaceVoice);
+
+        /// <summary>この段の食感に絞り、影を出せるようにします。場面の始めに呼びます。</summary>
+        protected void StartFeeling()
+        {
+            Textures.Use(textures, textureSeconds);
+            if (shadow != null) shadow.Show(shadowOpacity);
+        }
+
+        /// <inheritdoc/>
+        /// <remarks>食感・影・雲を、元に戻します。</remarks>
+        protected override void CleanUp()
+        {
+            Textures.UseAll();
+            if (shadow != null) shadow.Hide();
+            Clouds.Calm();
+        }
+
+        /// <summary>頼んだ食べ物を、食感で選んでもらいます。生まれるたびに、その食感の名前を言います。</summary>
+        /// <param name="watch">食べ物の記録です。</param>
+        /// <param name="wanted">頼んだ食べ物の Prefab です。</param>
+        /// <param name="findVoice">違う物が生まれたあとに、もう一度頼む声です。</param>
+        /// <param name="tasting">初めて雲を口に入れたときに呼びます。<see langword="null"/> なら呼びません。</param>
+        /// <returns>頼んだ物が生まれたら <see langword="true"/> です。試す回数を使い切るか、時間切れなら <see langword="false"/> です。</returns>
+        /// <remarks>
+        /// 試せる回数は、この段の食感の数と同じです。
+        /// 全部の食感を 1 回ずつ間違えても足りる回数で、正解を出すまで止めないためです。
+        /// </remarks>
+        protected async Awaitable<bool> LetChoose(FoodWatch watch, GameObject wanted, AudioClip findVoice, Action tasting = null)
+        {
+            for (int tried = 0; tried < textures.Length; tried++)
+            {
+                if (tried > 0) Miko.SayNow($"Now, find the {wanted.name}.", findVoice);
+                GameObject food = await WaitForFood(watch, ChooseHints, SayPierce, tried == 0 ? tasting : null);
+                if (food == null) return false;
+                await SayName($"That feel is the {food.name}.", food);
+                if (food == wanted) return true;
+            }
+            return false;
+        }
+
+        /// <summary>生まれた食べ物の名前を言い、言い終わるまで待ちます。</summary>
+        /// <param name="text">字幕に出すセリフです。</param>
+        /// <param name="food">生まれた食べ物の Prefab です。声を選ぶのに使います。</param>
+        protected Awaitable SayName(string text, GameObject food)
+            => Miko.Say(text, Array.Find(nameVoices, v => v.food == food).voice);
 
         /// <summary>条件が満たされるまで待ちます。動きがなければ、<paramref name="hints"/> を順に言います。</summary>
         /// <param name="done">待つ条件です。</param>
@@ -100,14 +181,11 @@ namespace MouthOfGod.Flow
         /// <summary>雲を刺し、口に入れ、決定して、食べ物が生まれるまで待ちます。</summary>
         /// <param name="watch">食べ物の記録です。呼ぶ前に生まれていた物も受け取ります。</param>
         /// <param name="decideHints">口に入れてから決定しない人への催促です。</param>
+        /// <param name="nothingBorn">決定しても何も生まれなかったときに呼びます。どの場所の前にもいないときです。</param>
         /// <param name="tasting">雲を口に入れるたびに呼びます。<see langword="null"/> なら呼びません。</param>
         /// <param name="stop">食べ物を待たずに終える条件です。<see langword="null"/> なら使いません。</param>
         /// <returns>生まれた食べ物の元の Prefab です。時間切れか、<paramref name="stop"/> で終えたときは <see langword="null"/> です。</returns>
-        /// <remarks>
-        /// どのフィールドの前にもいないと、決定しても何も生まれません。
-        /// そのときは、光る所へ行くよう伝えて、もう一度待ちます。
-        /// </remarks>
-        protected async Awaitable<GameObject> WaitForFood(FoodWatch watch, Hint[] decideHints, Action tasting = null, Func<bool> stop = null)
+        protected async Awaitable<GameObject> WaitForFood(FoodWatch watch, Hint[] decideHints, Action nothingBorn, Action tasting = null, Func<bool> stop = null)
         {
             bool IsOver() => watch.HasFood || (stop != null && stop());
             while (!IsOver())
@@ -117,7 +195,7 @@ namespace MouthOfGod.Flow
                 if (IsOver()) break;
                 tasting?.Invoke();
                 if (!await WaitWithHints(() => IsOver() || !Player.HasCloudOnFork, decideHints)) return null;
-                if (!IsOver()) SayGoToGlowingPlace();
+                if (!IsOver()) nothingBorn();
             }
             return watch.TakeFood();
         }
@@ -132,6 +210,9 @@ namespace MouthOfGod.Flow
             await Wait.Frame();
             await Wait.Until(() => watch.HasFood || !Miko.IsSpeaking);
         }
+
+        /// <summary>雲を刺すよう伝えます。</summary>
+        protected void SayPierce() => Miko.SayNow("Pierce a cloud with your fork.", hintPierceVoice);
 
         /// <summary>光っている所へ行くよう伝えます。</summary>
         protected void SayGoToGlowingPlace() => Miko.SayNow(GlowingPlaceHint.Text, GlowingPlaceHint.Voice);

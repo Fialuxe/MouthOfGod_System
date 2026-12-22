@@ -20,7 +20,7 @@ namespace MouthOfGod.Flow
     /// </remarks>
     public sealed class FoodWatch : IDisposable
     {
-        readonly Queue<GameObject> _born = new Queue<GameObject>();
+        readonly Queue<(GameObject Food, string Field)> _born = new Queue<(GameObject, string)>();
         readonly List<Delivery> _deliveries = new List<Delivery>();
         readonly List<IFieldRequests> _fields = new List<IFieldRequests>();
         readonly IFoodSpawner _spawner;
@@ -40,7 +40,17 @@ namespace MouthOfGod.Flow
 
         /// <summary>生まれた食べ物を、古い順に 1 つ受け取ります。</summary>
         /// <returns>食べ物の元の Prefab です。無ければ <see langword="null"/> です。</returns>
-        public GameObject TakeFood() => _born.Count > 0 ? _born.Dequeue() : null;
+        /// <remarks>生まれたときに立っていた場所は、<see cref="TakenFrom"/> に入ります。</remarks>
+        public GameObject TakeFood()
+        {
+            if (_born.Count == 0) return null;
+            (GameObject food, string field) = _born.Dequeue();
+            TakenFrom = field;
+            return food;
+        }
+
+        /// <summary>最後に <see cref="TakeFood"/> で受け取った食べ物が生まれたときに、立っていた場所です。どこでもなければ空文字です。</summary>
+        public string TakenFrom { get; private set; } = "";
 
         /// <summary>指定した食べ物が、指定したフィールドに一度でも届いたかを返します。</summary>
         /// <param name="field">フィールドの ID です。</param>
@@ -60,7 +70,7 @@ namespace MouthOfGod.Flow
             _fields.Clear();
         }
 
-        void Spawner_Spawned(SpawnedFood spawned) => _born.Enqueue(spawned.Food);
+        void Spawner_Spawned(SpawnedFood spawned) => _born.Enqueue((spawned.Food, Player.Field));
 
         void Field_Received(DeliveredFood delivered)
         {

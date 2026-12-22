@@ -29,10 +29,10 @@ namespace MouthOfGod.Device
     /// </remarks>
     public sealed class MockDevice : MonoBehaviour, IDevice
     {
-        [Tooltip("噛んでいる間に順に切り替わる食感 ID。既定はプレースホルダー。実際の ID に差し替える。Play 中に変えても反映されない")]
+        [Tooltip("噛んでいる間に切り替わる食感 ID。本編で使う。チュートリアルでは、各段が数を絞る。始まりと向きは、噛むたびにランダム。既定はプレースホルダー。実際の ID に差し替える。Play 中に変えても反映されない")]
         [SerializeField] string[] textureIds = { "placeholder-a", "placeholder-b", "placeholder-c", "placeholder-d", "placeholder-e", "placeholder-f" };
 
-        [Tooltip("食感が切り替わる間隔（秒）。暫定。Play 中に変えても反映されない")]
+        [Tooltip("本編で、食感が切り替わる間隔（秒）。暫定。チュートリアルの間隔は、各段の Texture Seconds。Play 中に変えても反映されない")]
         [SerializeField] float switchIntervalSeconds = 1.5f;
 
         [Tooltip("操作のしかた。Any: 手・コントローラのどちらでも。Hand: 両手のハンドトラッキング（右手で棒を持ち、左手のつまみで決定）。RightController: 右コントローラ 1 本（棒は右コントローラに付いたまま、右トリガーで噛み、右 A ボタンで決定）。キーボードとゲームパッドは、どのモードでも効く。Play 中に変えてもよい")]
@@ -97,6 +97,15 @@ namespace MouthOfGod.Device
             _logic?.Confirm();
         }
 
+        /// <summary>出す食感と間隔を、一時的に変えます。</summary>
+        /// <param name="ids">出す食感の ID です。配列への参照を持ち続けます。</param>
+        /// <param name="intervalSeconds">切り替わる間隔（秒）です。食感が 1 つなら使いません。</param>
+        /// <remarks>使い終わったら <see cref="UseAllTextures"/> で戻します。</remarks>
+        public void UseTextures(string[] ids, float intervalSeconds) => _logic?.UseTextures(ids, intervalSeconds);
+
+        /// <summary>出す食感と間隔を、Inspector で決めた物に戻します。</summary>
+        public void UseAllTextures() => _logic?.UseTextures(textureIds, switchIntervalSeconds);
+
         void Reset() => AddFallbackBindings();
 
         // Quest が無くても、キーボードやゲームパッドで試せるようにします。
@@ -126,7 +135,7 @@ namespace MouthOfGod.Device
 
         void Awake()
         {
-            _logic = new MockDeviceLogic(textureIds, switchIntervalSeconds);
+            _logic = new MockDeviceLogic(textureIds, switchIntervalSeconds, max => UnityEngine.Random.Range(0, max));
             _logic.TextureChanged += id => TextureChanged?.Invoke(id);
             _logic.Confirmed += id => Confirmed?.Invoke(id);
             _logic.Bitten += () => Bitten?.Invoke();

@@ -24,13 +24,13 @@
 - **Hand** では、コントローラの操作を受け付けません。**RightController** では、手の操作を受け付けません。手を下ろしたときの握りや、置いたコントローラのボタンで、意図せず噛んだり決定したりしないためです。
 - RightController では、片手で全部の操作ができます。フォークの先（`HandHeldPose`）も、同じ右手のアンカー（`RightHandAnchor`）を読むので、右コントローラの動きに付いてきます。握る位置が手と違うので、先の位置は C キーで測り直します。
 
-- 棒の先端に、デバイスの内容量（0〜100 %）が出る。`MockDevice` の `Content Percent`（Inspector のスライダー、またはコードの `ContentPercent`）で動かす。内容量を誰がどう変えるか（ゲームからの指令など）は未定なので、Mock は値を出すだけ。
+- `MockDeviceModel` の `Show Label` を入れると、棒の先端に、デバイスの内容量（0〜100 %）が出ます。ふだんは切っています。体験者が、食感の名前を読んで当てられるためです。内容量は `MockDevice` の `Content Percent`（Inspector のスライダー、またはコードの `ContentPercent`）で動かす。内容量を誰がどう変えるか（ゲームからの指令など）は未定なので、Mock は値を出すだけ。
 - 握っている間、棒は手に付いてくる。離すとその場に残る。手（`RightHandAnchor`）が無いシーンでは、G を押しても動かない。
-- 噛み始めると `Bitten` が出る。噛んでいる間は、既定 1.5 秒ごとに `TextureChanged` が出る。決定すると `Confirmed` が出て、そのときの食感が付く。キャンセルはない。
+- 噛み始めると `Bitten` が出る。噛んでいる間は、本編では既定 1.5 秒ごとに `TextureChanged` が出る。始まる食感と向きは、噛むたびにランダムです。チュートリアルでは、段ごとに食感の数と間隔が変わります。決定すると `Confirmed` が出て、そのときの食感が付く。キャンセルはない。
 - 実機の決定は、デバイスに付くハードのボタン 1 つです。Mock では、右 A ボタン、左手のつまみ、Enter で代わりにします。右手で握るのは、棒を手に持つ見た目のためだけです。
 
 ### 動いているかの見分け方
-- 棒の先端の 1 行目: いまの食感（まだ噛んでいなければ `-`）。噛んでいる間は `* placeholder-a` のように `*` が付く。決定すると 1 秒だけ `OK: placeholder-b` が出る。2 行目は内容量（%）。
+- 棒の先端の 1 行目（`Show Label` を入れたとき）: いまの食感（まだ噛んでいなければ `-`）。噛んでいる間は `* placeholder-a` のように `*` が付く。決定すると 1 秒だけ `OK: placeholder-b` が出る。2 行目は内容量（%）。
 - Console: `[MockDevice] Bitten`、`[MockDevice] TextureChanged: placeholder-a`、`[MockDevice] Confirmed: placeholder-b`（噛む前の決定は `(噛む前)`）が出る。うるさいときは `MockDevice` の `Log Events` を切る。
 
 ## 自分のコードで受け取る
