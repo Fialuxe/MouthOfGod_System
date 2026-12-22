@@ -67,3 +67,12 @@
 
 村人の動きは、Quaternius の Ultimate Animated Character Pack（CC0 1.0）の骨組みと基本の姿勢を元にしています。`Villager_Slump` は、同じパックの Defeat の途中の姿勢を使っています。
 ライセンスは、このリポジトリのほかの自作物と同じ扱いです。リポジトリ全体のライセンスは、まだ決まっていません。
+
+## 導入の動画
+
+`Assets/StreamingAssets/Begin_KeltPiano.mp4` に使っている素材です。作り方は [tools/intro-video/README.md](tools/intro-video/README.md) にあります。
+
+| 素材 | ライセンス | 使い方 |
+|---|---|---|
+| BGM「[金木犀](https://opentracks.com/bgm/detail/2958)」（はつか、OpenTracks） | [OpenTracks 音源利用ライセンス](https://opentracks.com/help/articles/license/) | 動画の背景音楽。mp3 はこのリポジトリに入れない（曲だけの配布が禁止されているため） |
+| [Yuji Syuku](https://github.com/Kinutafontfactory/Yuji)・[Shippori Mincho](https://github.com/fontdasu/ShipporiMincho) | SIL Open Font License 1.1 | 動画の中の文字。書体のファイルは入れていない |

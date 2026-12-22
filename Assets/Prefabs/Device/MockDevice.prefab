@@ -187,14 +187,6 @@ MonoBehaviour:
       m_Groups: 
       m_Action: Bite
       m_Flags: 0
-    - m_Name: 
-      m_Id: 18748f3e-dbcd-427a-a710-279eb1813f1e
-      m_Path: <HandInteraction>{LeftHand}/graspValue
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Bite
-      m_Flags: 0
     m_Flags: 0
   confirmAction:
     m_Name: Confirm

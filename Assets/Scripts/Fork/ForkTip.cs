@@ -44,14 +44,11 @@ namespace MouthOfGod.Fork
         [Tooltip("Quest なしで試すときの「刺す」。展示では使わない")]
         [SerializeField] InputAction pierceAction = new InputAction("Pierce", InputActionType.Button, "<Keyboard>/p");
 
-        [Tooltip("Quest なしで試すときの「口に入れる」（押している間）。M キーのほか、ハンドトラッキングで右手を握っている間も、口の中にあることにする。展示では使わない")]
+        [Tooltip("Quest なしで試すときの「口に入れる」（押している間）。展示では使わない")]
         [SerializeField] InputAction mouthAction = new InputAction("Mouth", InputActionType.Button, "<Keyboard>/m");
 
         [Tooltip("刺す・口に入った・口から出た・食べたを、Console に出す。動いているかを確かめるときに使う")]
         [SerializeField] bool logEvents = true;
-
-        // 試すときに、右手を握っている間も口の中とするための割り当てです。
-        const string MockMouthHandBinding = "<HandInteraction>{RightHand}/graspValue";
 
         ForkLogic _logic;
         IDevice _device;
@@ -89,7 +86,6 @@ namespace MouthOfGod.Fork
         void OnEnable()
         {
             pierceAction.Enable();
-            AddBindingOnce(mouthAction, MockMouthHandBinding);
             mouthAction.Enable();
 
             PlayerRig rig = PlayerRig.Of(this);
@@ -105,13 +101,6 @@ namespace MouthOfGod.Fork
             mouthAction.Disable();
             if (_device != null) _device.Confirmed -= OnConfirmed;
             _device = null;
-        }
-
-        static void AddBindingOnce(InputAction action, string path)
-        {
-            foreach (InputBinding binding in action.bindings)
-                if (binding.path == path) return;
-            action.AddBinding(path);
         }
 
         void OnConfirmed(TextureId texture) => _logic.Confirm(texture);

@@ -38,6 +38,9 @@ namespace MouthOfGod.Device
         [Tooltip("先端の内容量（%）の表示。Prefab に入っていればそれを使う。空なら Play 時に見た目を作る")]
         [SerializeField] TextMesh label;
 
+        [Tooltip("先端に、いまの食感の名前と内容量を出す。開発の確認用。出すと、体験者が感じずに読んで当てられるので、ふだんは切る")]
+        [SerializeField] bool showLabel;
+
         MockDevice _device;
         OVRCameraRig _rig;
         bool _holding;
@@ -140,6 +143,9 @@ namespace MouthOfGod.Device
             Transform hand = handAnchor != null ? handAnchor : _rig != null ? _rig.rightHandAnchor : null;
             _holding = hand != null && (_device.InputMode == MockInputMode.RightController || GraspValue() >= graspThreshold);
             if (_holding) transform.SetPositionAndRotation(hand.position, hand.rotation);
+
+            label.gameObject.SetActive(showLabel);
+            if (!showLabel) return;
 
             // 先端の 1 行目は、食感か決定した結果です。噛んでいる間は * を付けます。
             // 2 行目は内容量です。

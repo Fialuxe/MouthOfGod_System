@@ -26,13 +26,19 @@ namespace MouthOfGod.Flow
         /// <summary>いまの食感です。まだ噛んでいないか、デバイスが無ければ空文字です。</summary>
         public static string Texture => Rig?.Device == null || Rig.Device.Current.IsEmpty ? "" : Rig.Device.Current.ToString();
 
+        /// <summary>フォークの先に雲が付いているとき <see langword="true"/> です。</summary>
+        public static bool HasCloudOnFork => Rig?.Fork != null && Rig.Fork.IsLoaded;
+
+        /// <summary>フォークの先が口の中にあるとき <see langword="true"/> です。</summary>
+        public static bool HasForkInMouth => Rig?.Fork != null && Rig.Fork.InMouth;
+
         /// <summary>雲を刺すまで待ちます。もう刺してあれば、すぐ <see langword="true"/> を返します。</summary>
         public static Awaitable<bool> Pierced(float timeout = 0f)
-            => Wait.Until(() => Rig?.Fork != null && Rig.Fork.IsLoaded, timeout);
+            => Wait.Until(() => HasCloudOnFork, timeout);
 
         /// <summary>フォークの先を口に入れるまで待ちます。もう入っていれば、すぐ <see langword="true"/> を返します。</summary>
         public static Awaitable<bool> InMouth(float timeout = 0f)
-            => Wait.Until(() => Rig?.Fork != null && Rig.Fork.InMouth, timeout);
+            => Wait.Until(() => HasForkInMouth, timeout);
 
         /// <summary>指定したフィールドの前に立つまで待ちます。もう立っていれば、すぐ <see langword="true"/> を返します。</summary>
         /// <param name="field">フィールドの ID です。"sea" などです。</param>

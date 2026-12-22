@@ -1,0 +1,44 @@
+{
+  "fps": 30,
+  "size": [1920, 1080],
+  "lang": "en",
+
+  "bgm": "~/Downloads/金木犀.mp3",
+  "bgm_start": 47.182,
+
+  "game_footage": null,
+  "game_footage_start": 0.0,
+
+  "narration": null,
+  "narration_start": 0.0,
+  "narration_gain_db": 0.0,
+  "duck_db": -9.0,
+
+  "title": "Mitama",
+  "captions": {
+    "en": [
+      [0.8, 4.3, "Famine took everything from the village."],
+      [5.2, 7.7, "The villagers offered food to their god."],
+      [8.4, 10.9, "When the god eats, life returns to the land."],
+      [11.3, 14.1, "Now, you are the god.", [12.8, " Save the village."]],
+      [14.5, 17.4, "Catch a cloud, and eat it.", [16.0, " Bring back what was lost."]],
+      [18.0, 22.0, "Crops return to the fields."],
+      [22.8, 25.2, "Fish return to the sea."],
+      [26.0, 28.4, "And the village comes back to life."]
+    ],
+    "ja": [
+      [0.8, 4.3, "飢饉が、村からすべてを奪いました。"],
+      [5.2, 7.7, "村人は、神に食べ物を供えました。"],
+      [8.4, 10.9, "神が食べると、大地に命が戻ります。"],
+      [11.3, 14.1, "今、あなたがその神です。", [12.8, "村を救ってください。"]],
+      [14.5, 17.4, "雲を刺して、食べてください。", [16.0, "失われた恵みを取り戻すのです。"]],
+      [18.0, 22.0, "畑に、作物が戻ります。"],
+      [22.8, 25.2, "海に、魚が戻ります。"],
+      [26.0, 28.4, "村が、よみがえります。"]
+    ]
+  },
+  "call": {
+    "en": "Let's start.",
+    "ja": "さあ、始めましょう。"
+  }
+}
