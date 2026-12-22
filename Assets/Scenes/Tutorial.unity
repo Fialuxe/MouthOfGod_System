@@ -2949,7 +2949,8 @@ MonoBehaviour:
   firstHintSeconds: 10
   secondHintSeconds: 15
   pullOutHintSeconds: 0
-  rightFoodEffect: {fileID: 3038857129041772068, guid: 18366c79e7caf40cfa8b5f1566cf1631, type: 3}
+  rightFoodEffect: {fileID: 0}
+  rightFoodPlace: {fileID: 0}
   nearCloudVoice: {fileID: 8300000, guid: ff578eb5a96e46b9a75dc77b994aac81, type: 3}
   hintPierceVoice: {fileID: 8300000, guid: b14e4abfbb2b462085f22397c928580d, type: 3}
   tasteVoice: {fileID: 8300000, guid: 7058fa595cf34372ac46c8347752ce00, type: 3}
@@ -5394,6 +5395,7 @@ MonoBehaviour:
   secondHintSeconds: 15
   pullOutHintSeconds: 1.2
   rightFoodEffect: {fileID: 3038857129041772068, guid: 18366c79e7caf40cfa8b5f1566cf1631, type: 3}
+  rightFoodPlace: {fileID: 1638661179}
   nearCloudVoice: {fileID: 8300000, guid: ff578eb5a96e46b9a75dc77b994aac81, type: 3}
   hintPierceVoice: {fileID: 8300000, guid: b14e4abfbb2b462085f22397c928580d, type: 3}
   tasteVoice: {fileID: 8300000, guid: 7058fa595cf34372ac46c8347752ce00, type: 3}
@@ -5704,6 +5706,7 @@ MonoBehaviour:
   secondHintSeconds: 15
   pullOutHintSeconds: 1.2
   rightFoodEffect: {fileID: 3038857129041772068, guid: 18366c79e7caf40cfa8b5f1566cf1631, type: 3}
+  rightFoodPlace: {fileID: 1638661179}
   nearCloudVoice: {fileID: 8300000, guid: ff578eb5a96e46b9a75dc77b994aac81, type: 3}
   hintPierceVoice: {fileID: 8300000, guid: b14e4abfbb2b462085f22397c928580d, type: 3}
   tasteVoice: {fileID: 8300000, guid: 7058fa595cf34372ac46c8347752ce00, type: 3}
@@ -6128,7 +6131,8 @@ MonoBehaviour:
   firstHintSeconds: 10
   secondHintSeconds: 15
   pullOutHintSeconds: 1.2
-  rightFoodEffect: {fileID: 3038857129041772068, guid: 18366c79e7caf40cfa8b5f1566cf1631, type: 3}
+  rightFoodEffect: {fileID: 0}
+  rightFoodPlace: {fileID: 0}
   nearCloudVoice: {fileID: 8300000, guid: ff578eb5a96e46b9a75dc77b994aac81, type: 3}
   hintPierceVoice: {fileID: 8300000, guid: b14e4abfbb2b462085f22397c928580d, type: 3}
   tasteVoice: {fileID: 8300000, guid: 7058fa595cf34372ac46c8347752ce00, type: 3}
@@ -6982,6 +6986,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   offsetMeters: 0
   lowestMeters: -1.25
+--- !u!1 &1638661178
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1638661179}
+  m_Layer: 0
+  m_Name: Right Food Place
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1638661179
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1638661178}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.0035, z: -0.25}
+  m_LocalScale: {x: 2.6, y: 2.6, z: 2.6}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1727618057}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1644028998
 GameObject:
   m_ObjectHideFlags: 0
@@ -7274,6 +7309,7 @@ Transform:
   - {fileID: 1620700089}
   - {fileID: 410087041}
   - {fileID: 832575519}
+  - {fileID: 1638661179}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1730400001

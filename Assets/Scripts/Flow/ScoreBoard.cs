@@ -48,6 +48,7 @@ namespace MouthOfGod.Flow
         private const float AppearSeconds = 0.45f;
         private const float BannerHoldSeconds = 0.9f;
         private const float BannerFadeSeconds = 0.5f;
+        private const float BannerOverScoreFactor = 4f;  // 大きな文字の濃さが 4 分の 1 を切ってから、点数を戻します
         private const float BannerPopSeconds = 0.25f;
         private const float BadgeBreakSeconds = 0.35f;
         private const float PulseExtraScale = 0.06f;
@@ -531,8 +532,9 @@ namespace MouthOfGod.Flow
             _bannerText.color = color;
 
             // 真ん中の大きな文字は点数と同じ所に出る。重なると読めないので、出ている間は点数を隠す。
-            _scoreText.alpha = 1f - color.a;
-            _labelText.alpha = 1f - color.a;
+            float scoreAlpha = Mathf.Clamp01(1f - color.a * BannerOverScoreFactor);
+            _scoreText.alpha = scoreAlpha;
+            _labelText.alpha = scoreAlpha;
         }
 
         private void AnimateTimeWarning()
