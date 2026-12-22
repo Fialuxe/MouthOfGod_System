@@ -11,21 +11,22 @@ import shaders as G
 
 HERE = pathlib.Path(__file__).parent
 L = HERE / "layers"
-DUR = 32.8          # 締めの一打 (30.4) + 余韻 2.4 秒
+DUR = 36.8          # 曲の節が終わり、次の節が鳴り出す直前
 ASPECT = 9 / 16
 
 # 場面の切り替わり (秒)。すべて BGM の小節の頭にそろえてある。
-CUT = [0.0, 3.2, 4.8, 8.0, 11.2, 14.4, 17.6, 20.8, 24.0, 27.2]
+CUT = [0.0, 3.2, 4.8, 8.0, 11.2, 14.4, 17.6, 22.4, 25.6, 28.8]
 # つなぎ: 番号 → (種類, 始まり, 終わり, 中心)。種類は shaders.TRANS を参照。
 # 霞・巻物・水彩は、画面の半分が入れ替わる瞬間を拍に置く。障子は閉じきる瞬間、光も同じ。墨は、覆った所に次の絵が開く瞬間を拍に置く。
-TRANS = {1: (2, 2.72, 3.68, (.5, .5)), 2: (3, 4.48, 5.28, (.5, .5)), 3: (4, 7.86, 8.55, (.5, .62)), 4: (6, 10.80, 11.62, (1., .5)),
-         5: (4, 14.24, 14.95, (.55, .66)), 6: (5, 17.26, 18.2, (.60, .47)), 7: (1, 20.45, 21.15, (.5, .5)), 8: (6, 23.62, 24.42, (.5, .5)),
-         9: (2, 26.72, 27.68, (.5, .5))}
+TRANS = {1: (2, 2.90, 3.50, (.5, .5)), 2: (3, 4.52, 5.22, (.5, .5)), 3: (4, 7.88, 8.40, (.5, .62)), 4: (6, 10.94, 11.50, (1., .5)),
+         5: (4, 14.28, 14.82, (.56, .42)), 6: (5, 17.30, 18.10, (.60, .47)), 7: (1, 22.14, 22.62, (.5, .5)), 8: (6, 25.34, 25.90, (.5, .5)),
+         9: (2, 28.50, 29.10, (.5, .5))}
 # 音の打点 (秒, 強さ)。曲の立ち上がりを測った値で、光と粒の強さを動かす。
 HITS = [(0, 1.0), (.8, .5), (1.2, .5), (1.6, .8), (3.2, .6), (4.0, .6), (4.8, .6), (7.6, .5), (7.8, .5), (8.0, 1.2), (8.8, .6), (9.2, .9), (9.6, .7),
         (10.0, .6), (10.8, .5), (11.2, .8), (12.8, .8), (13.6, .5), (14.0, .5), (14.4, .6), (15.6, .5), (16.0, 1.3), (17.6, 1.1), (19.2, .5),
         (20.0, .5), (20.4, .5), (20.8, .6), (21.4, .6), (22.0, .5), (22.4, .7), (23.6, .5), (24.0, .7), (24.8, .8), (25.2, .5), (25.6, .7),
-        (26.0, .7), (26.4, .6), (26.8, .5), (27.2, .5), (27.8, .6), (28.4, .5), (28.6, .5), (28.8, .8), (30.0, .7), (30.2, .7), (30.4, 1.2)]
+        (26.0, .7), (26.4, .6), (26.8, .5), (27.2, .5), (27.8, .6), (28.4, .5), (28.6, .5), (28.8, .8), (30.0, .7), (30.2, .7), (30.4, 1.2),
+        (31.2, .5), (32.0, .9), (33.6, .6), (34.0, .6), (34.4, .6), (35.2, .8), (35.6, .6)]
 
 
 def sm(a, b, t):
@@ -144,7 +145,7 @@ class Renderer:
             return
         self.c.enable(moderngl.BLEND)
         self.c.blend_func = moderngl.SRC_ALPHA, moderngl.ONE_MINUS_SRC_ALPHA, moderngl.ZERO, moderngl.ONE
-        self.put(self.points, mode=mode, t=t, t0=t0, amt=amt, beat=min(beat(t), 1.5), cam=self.cam, zoom=self.zoom, a=a, b=b, c=c, d=d)
+        self.put(self.points, mode=mode, t=t, t0=t0, amt=amt, beat=min(beat(self.now), 1.5), cam=self.cam, zoom=self.zoom, a=a, b=b, c=c, d=d)
         self.va[self.points].render(moderngl.POINTS, n)
         self.c.disable(moderngl.BLEND)
 
@@ -186,7 +187,7 @@ class Renderer:
         self.dots(1, 260, t, m, (.655, .065), (.72, .17), (.80, .13), (.93, .19), 9.2)
         self.dots(3, 60, t, .6)
 
-    def s4(self, t):   # 神の口: 12.8 で食べ、光が村へ流れ下るのを追う
+    def s4(self, t):   # 神の口: 12.8 (動画の 16.0、最も強い一打) で食べ、光が村へ流れ下るのを追う
         x = mix(.058, .020, sm(11.0, 12.0, t)) + (-.056 - .020) * inn(12.0, 12.8, t, 2.4) if t < 12.8 else mix(-.056, .030, sm(13.0, 14.6, t))
         e = out(12.72, 12.98, t, 2)
         fol = sm(12.95, 14.6, t)
@@ -198,7 +199,7 @@ class Renderer:
         self.dots(1, 620, t, 1.15 * (t >= 12.8), (.345, .155), (.36, .29), (.58, .32), (.62, .52), 12.8)
         self.dots(3, 50, t, .5)
 
-    def s5(self, t):   # フォークで雲を刺す: 溜めてから、最も強い一打 (16.0) で刺す
+    def s5(self, t):   # フォークで雲を刺す: 溜めてから、16.0 (動画の 12.8) で刺す
         lift = sm(14.4, 15.5, t)
         dn = inn(15.62, 16.0, t, 2.6)
         rec = .10 * math.exp(-max(t - 16, 0) / .12) * math.sin(max(t - 16, 0) * 30) if t > 16 else 0.
@@ -206,7 +207,7 @@ class Renderer:
         hit = math.exp(-max(t - 16, 0) / .5) * (t >= 16)
         z = 1.30 + .10 * lift + .07 * out(16.0, 17.6, t)
         self.draw("08", t, mix((.60, .275), (.57, .240), sm(14.4, 16.2, t)), z, (.006 * (t - 16), 0), .03, .3,
-                  lays=(("08_arm.png", (f, f * .72, 1., 1.), (.02, .20, 0., 0.)),), waterK=(.0012, .30, 3.), pulse=(.615, .232, .085, .10 + .85 * hit))
+                  lays=(("08_arm.png", (f, f * .72, 1., 1.), (.02, .20, 0., 0.)),), waterK=(.0012, .30, 3.), bright=1.02, pulse=(.615, .232, .085, .10 + .85 * hit))
         self.dots(2, 320, t, 1.3, (.618, .232), (1., .5), t0=16.0)
         self.dots(5, 150, t, 1.0, (.615, .245), (.07, .17), t0=16.0)
         self.dots(3, 40, t, .5)
@@ -244,15 +245,16 @@ class Renderer:
         x.release()
 
     # ゲーム画面が来るまでの絵: 口元から出た食べ物が、ゆっくり出てから加速して村へ届く
-    FOOD = [("02_apple.png", .072, 17.8, 19.2, (.735, .355), .9), ("02_onigiri.png", .098, 18.5, 20.0, (.495, .375), -.6), ("02_bream.png", .150, 19.0, 20.4, (.60, .335), .5)]
+    FOOD = [("01_red.png", .074, 17.8, 19.2, (.735, .355), .9), ("01_green.png", .084, 18.6, 20.0, (.495, .375), -.6), ("01_orange.png", .078, 19.2, 20.4, (.60, .335), .5),
+            ("01_green.png", .080, 20.0, 21.4, (.70, .425), -.7), ("01_red.png", .076, 20.7, 22.0, (.53, .335), .8)]
 
     def s6(self, t):
         if self.cfg["game_footage"]:
             return self.footage(t)
-        k = (t - 17.1) / 4.0
-        self.draw("08", t, mix((.63, .395), (.60, .365), k), 1.86 + .14 * k, (-.014 * (k - .5), 0), .05, .3, waterK=(.0016, .30, 3.4), bright=1.10, pulse=(.6, .23, .10, .15))
+        k = (t - 17.3) / 5.4
+        self.draw("08", t, mix((.63, .395), (.60, .365), k), 1.86 + .14 * k, (-.014 * (k - .5), 0), .05, .3, waterK=(.0016, .30, 3.4), bright=1.16, pulse=(.6, .23, .10, .15))
         for nm, w, a, b, to, r in self.FOOD:
-            fr = (.60 + {'02_bream.png': .06, '02_onigiri.png': -.03}.get(nm, 0), .462)
+            fr = (.60, .462)
             def path(u):
                 m = .16 * sm(0, .45, u) + .84 * inn(.40, 1, u, 2.0)
                 return m, mix(fr[0], to[0], m), mix(fr[1], to[1], m) - .075 * math.sin(math.pi * min(m * 1.02, 1)) - .015 * sm(0, .4, u)
@@ -272,7 +274,7 @@ class Renderer:
         from prep import FISH
         base = (.625, .345)
         for i, (x0, y0, x1, y1) in enumerate(FISH):
-            at = [20.8, 21.0, 21.4, 21.6, 22.0, 22.2, 22.4, 22.8, 23.0][i]
+            at = [20.8, 21.2, 21.4, 22.0, 22.2, 22.4, 22.8, 23.2, 23.4][i]
             if t < at - .14:
                 continue
             u = out(at - .14, at + .34, t, 2.4)
@@ -286,15 +288,16 @@ class Renderer:
     def s8(self, t):   # 村人の喜び: 手の高さから、雨と光の空へ
         k = (t - 23.6) / 4.1
         self.draw("09", t, mix((.36, .275), (.47, .235), sm(0, 1, k)), 1.42 - .17 * sm(0, 1, k), (.026 * (k - .5), .006 * (.5 - k)), .04, .45,
-                  waterK=(.0012, .36, 4.), pulse=(.86, .03, .22, .22 + .16 * min(beat(t), 1.2)), sat=1.05, warm=.25)
+                  waterK=(.0012, .36, 4.), pulse=(.86, .03, .22, .22 + .16 * min(beat(self.now), 1.2)), sat=1.05, warm=.25)
         self.dots(3, 190, t, 1.15)
 
-    def s9(self, t):   # 栄える村: 引いて、締めの一打で止まる
+    def s9(self, t):   # 栄える村: 引いて、呼びかけが出る時に止まる
         k = out(26.7, 30.4, t, 2.6)
         self.draw("03", t, mix((.62, .27), (.50, .237), k), 1.60 - .37 * k, (.022 * (1 - k), 0), .04 * (1 - k), .2, waterK=(.0012, .30, 2.4),
-                  wind=.0008, sat=1.10, bright=1.03, warm=.2, pulse=(.832, .066, .10, .16 + .10 * min(beat(t), 1.2)))
+                  wind=.0008, sat=1.10, bright=1.03, warm=.2, pulse=(.832, .066, .10, .16 + .10 * min(beat(self.now), 1.2)))
         self.dots(3, 110, t, .9)
-        self.dots(2, 260, t, 1.2, (.50, .245), (1.5, .25), t0=30.37)   # 締めの一打
+        self.dots(2, 260, t, 1.2, (.50, .245), (1.5, .25), t0=28.77)   # 題 (動画の 30.4)
+        self.dots(2, 120, t, 1.0, (.50, .285), (1.3, .25), t0=30.37)   # 呼びかけ (動画の 32.0)
 
     # ---- 1 枚 ----
     def paper(self):
@@ -302,7 +305,10 @@ class Renderer:
 
     def frame(self, t):
         i = max(n for n, c in enumerate(CUT) if t >= c - 1e-6)
-        S = [self.s0, self.s1, self.s2, self.s3, self.s4, self.s5, self.s6, self.s7, self.s8, self.s9]
+        self.now = t
+        # (絵, ずらし)。各カットの中の時刻は、動画の時刻 + ずらし で書いてある。
+        S = [lambda t, f=f, d=d: f(t + d) for f, d in ((self.s0, 0), (self.s1, 0), (self.s2, 0), (self.s3, 0), (self.s5, 3.2), (self.s4, -3.2),
+                                                       (self.s6, 0), (self.s7, -1.6), (self.s8, -1.6), (self.s9, -1.6))]
         tr = next(((n, *v) for n, v in TRANS.items() if v[1] <= t < v[2]), None)
         if t < 1.5:                                   # 冒頭は、巻物が開く
             tr = (0, 1, -.25, 1.5, (.5, .5))
@@ -329,17 +335,17 @@ class Renderer:
         self.outfb.use()
         src.color_attachments[0].use(0)
         txt, ink, mist = self.blank, [(0, 1)] * 3, (0., 1., 0., 0.)
-        if t >= 28.3:
+        if t >= 29.9:
             txt = self.end
-            ink = [(1.05 * out(28.72, 29.7, t, 1.6), 0.), (1.05 * out(30.30, 30.75, t, 1.6), 0.), (0, 1)]
-            mist = (.24, .68, .80 * sm(28.3, 29.0, t), .42)
+            ink = [(1.05 * out(30.22, 30.58, t, 1.8), 0.), (1.05 * out(31.82, 32.18, t, 1.8), 0.), (0, 1)]
+            mist = (.24, .68, .80 * sm(29.9, 30.4, t), .42)
         else:
             for a, b, x in self.lines:
-                if a <= t < b + .3:
-                    txt, ink = x, [(1.05 * out(a, a + .9, t, 1.4), sm(b, b + .3, t)), (0, 1), (0, 1)]
-                    mist = (.855, .915, .74 * sm(a - .0, a + .35, t) * (1 - sm(b, b + .3, t)), .42)
+                if a - .08 <= t < b + .2:
+                    txt, ink = x, [(1.05 * out(a - .08, a + .42, t, 1.6), sm(b, b + .2, t)), (0, 1), (0, 1)]
+                    mist = (.855, .915, .74 * sm(a - .08, a + .2, t) * (1 - sm(b, b + .2, t)), .42)
         txt.use(1)
-        rain = sm(23.9, 24.8, t) * (1 - sm(26.9, 27.5, t))
+        rain = sm(25.5, 26.2, t) * (1 - sm(28.5, 29.1, t))
         self.put(self.final, src=0, txt=1, t=t, rain=rain, mist=mist, ink=ink, fade=1.)
         self.va[self.final].render(moderngl.TRIANGLES, 3)
         return np.frombuffer(self.outfb.read(components=3, alignment=1), np.uint8).reshape(self.H, self.W, 3)[::-1]
@@ -360,20 +366,8 @@ def audio(cfg, dst):
     if cfg["bgm"]:
         x = load(cfg["bgm"], cfg["bgm_start"])[:n].astype(np.float64)
         T = np.arange(len(x)) / sr
-        # 締めの一打 (30.4) の後は次のメロディーを鳴らさず、その一打の響きだけを 2.4 秒かけて消す。
-        dry = np.interp(T, [0, .008, 30.60, 30.98], [0, 1, 1, 0])
-        send = np.interp(T, [30.36, 30.40, 30.62, 30.80], [0, 1, 1, 0])[:, None] * x
-        rng = np.random.default_rng(7)
-        m = int(2.4 * sr)
-        ir = rng.standard_normal((m, 2)) * np.exp(-np.arange(m) / sr / .55)[:, None]
-        F = np.fft.rfft(ir, axis=0)
-        f = np.fft.rfftfreq(m, 1 / sr)
-        ir = np.fft.irfft(F * (1 / (1 + (f / 3200) ** 2))[:, None], m, axis=0)
-        ir /= np.sqrt((ir ** 2).sum(0))
-        N = 1 << int(np.ceil(np.log2(len(x) + m)))
-        wet = np.fft.irfft(np.fft.rfft(send, N, axis=0) * np.fft.rfft(ir, N, axis=0), N, axis=0)[:len(x)]
-        end = np.interp(T, [DUR - .5, DUR - .02], [1, 0])
-        mixd[:len(x)] = (x * dry[:, None] + .55 * wet) * end[:, None]
+        # 曲の節が引いていく所で終える。次の節の頭が混ざらないように、鳴り出す前に消しきる。
+        mixd[:len(x)] = x * np.interp(T, [0, .004, DUR - .45, DUR - .06], [0, 1, 1, 0])[:, None]
     if cfg["narration"]:
         v = load(cfg["narration"])
         a = round(cfg["narration_start"] * sr)

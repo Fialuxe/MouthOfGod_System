@@ -18,7 +18,7 @@ g = v.astype(np.float32).mean(3)
 d = np.r_[0, np.abs(np.diff(g, axis=0)).mean((1, 2))]
 print(f"長さ {len(v) / FPS:.2f} 秒 / 音 {len(au) / 16000:.2f} 秒")
 print("予定の拍 | 音の立ち上がり | 画面変化の重心 | 最大の変化 | 前後の平常時との比")
-for t in [*CUT[1:], 12.8, 16.0, 30.4]:
+for t in [*CUT[1:], 12.8, 16.0, 30.4, 32.0]:
     a = np.arange(max(int((t - .08) * 200), 0), int((t + .08) * 200))
     ta = a[on[a].argmax()] / 200
     i = np.arange(round((t - .5) * FPS), min(round((t + .5) * FPS) + 1, len(d)))
@@ -28,13 +28,13 @@ for t in [*CUT[1:], 12.8, 16.0, 30.4]:
 print("カット | L | a | b | 隣との差 ΔE")
 prev = None
 for n, a in enumerate(CUT):
-    b = CUT[n + 1] if n + 1 < len(CUT) else 28.9      # 最後は、文字の霞が出る前まで
+    b = CUT[n + 1] if n + 1 < len(CUT) else 30.4      # 最後は、文字の霞が出る前まで
     f = v[round((a + .6) * FPS):round((b - .55) * FPS):6]
     lab = cv2.cvtColor(f.reshape(-1, W, 3).astype(np.float32) / 255, cv2.COLOR_RGB2LAB).reshape(-1, 3).mean(0)
     print(n + 1, *(f"{x:6.1f}" for x in lab), "" if prev is None else f"{np.linalg.norm(lab - prev):6.1f}")
     prev = lab
-print("静止への近さ (1 コマの平均変化) 27.8〜28.3:", d[834:849].mean().round(2), " 最後の 2 秒:", d[-58:].mean().round(2))
+print("静止への近さ (1 コマの平均変化) 29.2〜29.8:", d[876:894].mean().round(2), " 最後の 2 秒:", d[-58:].mean().round(2))
 db = lambda a, b: 20 * np.log10(np.sqrt((au[int(a * 16000):int(b * 16000)] ** 2).mean()) + 1e-9)
-print("音量 dB 0-0.3:", db(0, .3).round(1), "30.4-30.7:", db(30.4, 30.7).round(1), "31.5-31.8:", db(31.5, 31.8).round(1), "最後 0.1:", db(DUR - .1, DUR).round(1))
+print("音量 dB 0-0.3:", db(0, .3).round(1), "30.4-30.7:", db(30.4, 30.7).round(1), "36.0-36.3:", db(36.0, 36.3).round(1), "最後 0.1:", db(DUR - .1, DUR).round(1))
 b = g.mean((1, 2))
 print("明るさの急変 (1 秒に 10% 以上の上下) 最大回数:", max(int((np.abs(np.diff(b[i:i + 31:3])) > 25).sum()) for i in range(0, len(b) - 31, 5)))

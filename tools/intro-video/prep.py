@@ -190,15 +190,25 @@ def main(model, only=()):
                 tot = np.maximum(tot, a)
             im = fill(im, tot, 9)
             d = np.where(cv2.resize(tot, d.shape[::-1]) > 0.01, cv2.erode(d, np.ones((61, 61))), d)
-        elif n == "02":
-            k = 2048 / 1529
-            q = lambda *p: [(x * k, (y - 60) * k) for x, y in p]
-            for nm, box, fg in (
-                ("bream", (172, 718, 490, 822), q((190, 768), (260, 742), (400, 755), (470, 745), (400, 775), (300, 808), (200, 795))),
-                ("onigiri", (520, 668, 714, 814), q((610, 680), (650, 725), (700, 800), (540, 798), (575, 715))),
-                ("apple", (880, 716, 992, 812), q((900, 745), (970, 740), (975, 785), (930, 802), (895, 780)))):
-                bx = [round(v * k) for v in (box[0], box[1] - 60, box[2], box[3] - 60)]
-                save_cut(f"02_{nm}", im, cut(im, bx, fg=[fg], it=4), (bx[0] - 6, bx[1] - 6, bx[2] + 6, bx[3] + 6))
+        elif n == "01":      # 村の前で生まれる作物。元の絵で 35 画素ほどなので、4 倍に拡大してから切る
+            src = cv2.imread(str(A / name))
+            for nm, (x0, y0, x1, y1), c, rad, bad in (("red", (1174, 562, 1218, 606), (1196, 585), (13, 11), [(1174, 562), (1188, 562), (1184, 572), (1174, 578)]),
+                                                      ("green", (1200, 548, 1248, 592), (1225, 571), (15, 13), [(1200, 578), (1208, 578), (1214, 592), (1200, 592)])):
+                big = cv2.resize(src[y0:y1, x0:x1], None, fx=6, fy=6, interpolation=cv2.INTER_LANCZOS4)
+                m = np.full(big.shape[:2], cv2.GC_PR_BGD, np.uint8)
+                m[:6], m[-6:], m[:, :6], m[:, -6:] = 0, 0, 0, 0
+                e = ((c[0] - x0) * 6, (c[1] - y0) * 6)
+                cv2.ellipse(m, e, (round(rad[0] * 7.6), round(rad[1] * 7.8)), 0, 0, 360, cv2.GC_PR_FGD, -1)
+                cv2.ellipse(m, e, (rad[0] * 5, rad[1] * 5), 0, 0, 360, cv2.GC_FGD, -1)
+                cv2.fillPoly(m, [np.array([((x - x0) * 6, (y - y0) * 6) for x, y in bad], np.int32)], cv2.GC_BGD)
+                cv2.grabCut(big, m, None, np.zeros((1, 65)), np.zeros((1, 65)), 5, cv2.GC_INIT_WITH_MASK)
+                a = cv2.morphologyEx(((m == 1) | (m == 3)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((9, 9), np.uint8))
+                sharp = np.clip(big.astype(np.float32) * 1.9 - cv2.GaussianBlur(big, (0, 0), 5).astype(np.float32) * .9, 0, 255).astype(np.uint8)
+                hsv = cv2.cvtColor(sharp, cv2.COLOR_BGR2HSV).astype(np.float32)
+                # 村の緑に埋もれないように濃くする。緑のかぼちゃからは、色違いの橙も作る。(色相のずらし, 彩度, 明るさ)
+                for nm2, dh, ks, kv in ((nm, 0, 1.3, 1.0),) if nm == "red" else (("green", 12, 1.1, .78), ("orange", -7, 1.45, 1.05)):
+                    v = np.dstack([(hsv[..., 0] + dh) % 180, np.clip(hsv[..., 1] * ks, 0, 255), np.clip(hsv[..., 2] * kv, 0, 255)]).astype(np.uint8)
+                    save_cut(f"01_{nm2}", cv2.cvtColor(v, cv2.COLOR_HSV2BGR), cv2.GaussianBlur(a.astype(np.float32), (0, 0), 2))
         cv2.imwrite(str(L / f"{n}.jpg"), im, [cv2.IMWRITE_JPEG_QUALITY, 92])
         cv2.imwrite(str(L / f"{n}_d.png"), (np.clip(d, 0, 1) * 255).astype(np.uint8))
         print(n, "ok", flush=True)

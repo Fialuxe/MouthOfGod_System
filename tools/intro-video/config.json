@@ -4,7 +4,7 @@
   "lang": "en",
 
   "bgm": "~/Downloads/金木犀.mp3",
-  "bgm_start": 47.215,
+  "bgm_start": 47.182,
 
   "game_footage": null,
   "game_footage_start": 0.0,
@@ -17,24 +17,28 @@
   "title": "Mitama",
   "captions": {
     "en": [
-      [0.8, 4.5, "Famine fell upon the village."],
-      [5.1, 7.7, "The villagers offered food to their god."],
-      [8.4, 13.8, "What the god eats becomes a blessing."],
-      [14.6, 17.0, "Now, you are the god."],
-      [18.0, 23.6, "Where you stand decides what is born."],
-      [24.2, 26.6, "And the village flourishes again."]
+      [0.8, 4.3, "Famine fell upon the village."],
+      [5.2, 7.7, "The villagers offered food to their god."],
+      [8.4, 10.9, "When the god eats, new food is born."],
+      [11.6, 13.4, "Now, you are the god."],
+      [13.8, 17.1, "Catch a cloud, and eat it."],
+      [18.0, 22.0, "By the village, crops are born."],
+      [22.8, 25.2, "By the sea, fish are born."],
+      [26.0, 28.4, "And the village flourishes again."]
     ],
     "ja": [
-      [0.8, 4.5, "村を、飢えが襲いました。"],
-      [5.1, 7.7, "村人は、神に食べ物を供えました。"],
-      [8.4, 13.8, "神が食べると、恵みが生まれます。"],
-      [14.6, 17.0, "今、あなたがその神です。"],
-      [18.0, 23.6, "立つ場所で、生まれる恵みが変わります。"],
-      [24.2, 26.6, "村に、実りが戻ります。"]
+      [0.8, 4.3, "村を、飢えが襲いました。"],
+      [5.2, 7.7, "村人は、神に食べ物を供えました。"],
+      [8.4, 10.9, "神が食べると、食べ物が生まれます。"],
+      [11.6, 13.4, "今、あなたがその神です。"],
+      [13.8, 17.1, "雲を刺して、食べてください。"],
+      [18.0, 22.0, "村の前では、作物が生まれます。"],
+      [22.8, 25.2, "海の前では、魚が生まれます。"],
+      [26.0, 28.4, "村に、実りが戻ります。"]
     ]
   },
   "call": {
-    "en": "Please rise, and take the fork.",
+    "en": "Please stand up, and take the fork.",
     "ja": "立って、フォークを取ってください。"
   }
 }
