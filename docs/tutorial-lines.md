@@ -6,7 +6,7 @@
 
 | 段 | 食感 | 影 | 体験者がすること | 覚えること |
 |---|---|---|---|---|
-| 導入 | なし | なし | 動画を見て、立つ | 世界観と、自分の役割 |
+| 導入 | なし | なし | 動画を見て、立ち、巫女の名乗りを聞く | 世界観と、自分の役割と、巫女が誰か |
 | 一 TASTE | e の 1 つ | はっきり | 雲を刺し、口に入れ、ボタンを押す | 操作の順番 |
 | 二 CREATE | a・e の 2 つ | はっきり | りんごの食感で決定する | 食感と物の対応 |
 | 三 CHOOSE | a・c・e の 3 つ | 薄い | くりの食感で決定する | 影に頼らず感じ分けること |
@@ -99,6 +99,9 @@ WCAG の基準は [Understanding SC 1.4.11](https://www.w3.org/WAI/WCAG21/Unders
 
 | 段 | 文 | 言う条件 | 欄 | 声 |
 |---|---|---|---|---|
+| 導入 | Please stand up and follow the booth staff. | 動画が終わった | Stand Up Voice | 済 |
+| 導入 | Welcome, our god. I am the village shrine maiden. | 上の文の 2 秒後 | Introduce Voice | 新 |
+| 導入 | I will teach you to use your power. | 上の文のあと | Teach Voice | 新 |
 | 一 | Take your fork, and pierce the glowing cloud. | 段の始まり | Take Fork Voice | 新 |
 | 一 | Now bring it to your mouth. | 刺した | Mouth Voice | 済 |
 | 一 | Can you feel it? | 口に入れた | Feel Voice | 新 |
@@ -119,6 +122,14 @@ WCAG の基準は [Understanding SC 1.4.11](https://www.w3.org/WAI/WCAG21/Unders
 | 四 | The fish are back! | 魚が届いた | 下の節の、魚の欄 | 新 |
 | 四 | Go where they call, and create what they need. | 段の終わり | Where They Call Voice | 新 |
 | 四 | Now you are a true god. The village awaits you. | 魚を届けた人だけ | Awaits Voice | 新 |
+
+### 巫女の名乗り
+
+立ってもらう文のあと、巫女が 2 文で名乗ります。操作を頼む前に、「誰か」と「何をしてくれるか」を伝えるためです。元の依頼は #357 のコメントにあります。
+
+- 笑顔で言います。体験者を「our god」と呼び、体験者が神であることも伝えます。
+- 名前の「Miko」は使いません。英語の人には、巫女のことだと伝わらないおそれがあるためです。
+- 字幕だけのとき、2 文で約 8 秒です。プロローグを飛ばすと、名乗りも飛びます。
 
 ### 恵みが戻ったときの文
 
@@ -149,7 +160,7 @@ WCAG の基準は [Understanding SC 1.4.11](https://www.w3.org/WAI/WCAG21/Unders
 
 ### 声の作り直し
 
-作る声は 43 本です。ElevenLabs の「Ivy」の利用条件は確認済みで、作り直してよいと決まっています。
+作る声は 45 本です。ElevenLabs の「Ivy」の利用条件は確認済みで、作り直してよいと決まっています。
 
 ElevenLabs の鍵も、声を作るスクリプトも、このリポジトリにはありません。声は、ElevenLabs を使える人が作る必要があります。
 
@@ -202,11 +213,10 @@ ElevenLabs の鍵も、声を作るスクリプトも、このリポジトリに
 
 ## まだ決めていないこと
 
-次の 3 つは未定です。前の作りのままにしています。
+次の 2 つは未定です。前の作りのままにしています。
 
 - **声を途中で切るか**: いまは、次のセリフが来ると 1 秒で切れます。
 - **立ってもらう文**: いまは `Please stand up and follow the booth staff.` です。
-- **巫女の名乗り**: いまは名乗りません。
 
 関係する Issue は次のとおりです。
 
