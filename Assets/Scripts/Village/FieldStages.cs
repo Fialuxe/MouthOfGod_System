@@ -23,6 +23,11 @@ namespace MouthOfGod.Village
     /// いつ欲しい物を出すかは、呼ぶ側の Flow の場面が決めます。
     /// このクラスは、出す・受け取る・戻すだけを行います。
     /// </para>
+    /// <para>
+    /// 頼まれていない物が届くと、落ちた所にいちばん近い、困っている村人が倒れます。
+    /// 倒れた村人が助かるはずだったステップは、止めて出さなくなります。
+    /// 倒れた村人は、その村人の欲しい物を名指しで <see cref="Open(GameObject)"/> したときと、<see cref="Restart"/> で起き上がります。
+    /// </para>
     /// </remarks>
     public sealed class FieldStages : MonoBehaviour, IFieldRequests
     {
@@ -92,10 +97,13 @@ namespace MouthOfGod.Village
         /// <inheritdoc/>
         /// <remarks>
         /// <paramref name="food"/> が <see langword="null"/> のときは、出さずに <see langword="false"/> を返します。
+        /// 欲しがるはずの村人が倒れていたら、起こしてから出します。
         /// </remarks>
         public bool Open(GameObject food)
         {
-            if (_closing || !Progress.TryOpen(food, out var index)) return false;
+            if (_closing) return false;
+            ReviveFor(food);
+            if (!Progress.TryOpen(food, out var index)) return false;
             return Issue(index);
         }
 
@@ -104,11 +112,25 @@ namespace MouthOfGod.Village
         /// 欲しがっていた物なら、ステップを済ませて村人の吹き出しを閉じます。
         /// そのあと、<see cref="Received"/>、<see cref="StepDone"/> の順に出します。
         /// </remarks>
-        public DeliveryKind Receive(GameObject food)
+        public DeliveryKind Receive(GameObject food) => Receive(food, null);
+
+        /// <summary>
+        /// 落ちた所を添えて、物を受け取ります。
+        /// 頼まれていない物なら、<paramref name="landedAt"/> にいちばん近い、困っている村人を倒します。
+        /// </summary>
+        /// <param name="food">届いた食べ物の Prefab です。</param>
+        /// <param name="landedAt">食べ物が落ちた位置です。<see langword="null"/> なら、村人を倒しません。</param>
+        /// <returns><see cref="Receive(GameObject)"/> と同じです。</returns>
+        /// <remarks>
+        /// 村人は、<see cref="Received"/> を出す前に倒します。
+        /// 知らせを受けてすぐ <see cref="Open(GameObject)"/> したときに、起こす処理が後から打ち消されないようにするためです。
+        /// </remarks>
+        public DeliveryKind Receive(GameObject food, Vector3? landedAt)
         {
             if (!Progress.TryResolve(food, out var index))
             {
                 var kind = Progress.Wants(food) ? DeliveryKind.Own : DeliveryKind.Foreign;
+                if (landedAt.HasValue) Collapse(NearestWorried(landedAt.Value));
                 Received?.Invoke(new Delivered(food, Field, kind));
                 return kind;
             }
@@ -129,6 +151,7 @@ namespace MouthOfGod.Village
         /// <inheritdoc/>
         public void Restart()
         {
+            foreach (var mood in GetComponentsInChildren<VillagerMood>(includeInactive: true)) mood.Revive();
             var closes = Progress.CloseAll();
             Progress.Reset();
             ApplyThenClose(closes, resolved: false, celebrate: false);
@@ -172,6 +195,72 @@ namespace MouthOfGod.Village
             var item = food.GetComponent<IFoodItem>();
             VillagerOf(index)?.ShowWant(item?.Icon, food.name);
             return true;
+        }
+
+        /// <summary>
+        /// 村人を倒し、その村人が助かるはずだったステップを止めます。
+        /// 止めたステップの欲しい物が出ていたら、吹き出しを閉じます。
+        /// </summary>
+        /// <param name="mood">倒す村人です。<see langword="null"/> か、倒れる動きが無ければ何もしません。</param>
+        /// <returns>倒したときは <see langword="true"/> を返します。</returns>
+        public bool Collapse(VillagerMood mood)
+        {
+            if (mood == null || mood.IsCollapsed || !mood.Collapse()) return false;
+            var steps = StepsInOrder;
+            for (var i = 0; i < steps.Length; i++)
+            {
+                if (Progress.IsDone(i) || !HelpedBy(steps[i], mood)) continue;
+                if (Progress.SetBlocked(i, true)) VillagerOf(i)?.CloseWant(resolved: false);
+            }
+            return true;
+        }
+
+        // 落ちた所に、水平の距離でいちばん近い、倒れられる困っている村人を返します。いなければ null です。
+        VillagerMood NearestWorried(Vector3 position)
+        {
+            VillagerMood nearest = null;
+            var best = float.PositiveInfinity;
+            foreach (var mood in GetComponentsInChildren<VillagerMood>())
+            {
+                if (!mood.IsWorried || !mood.CanCollapse) continue;
+                var offset = mood.transform.position - position;
+                offset.y = 0f;
+                if (offset.sqrMagnitude >= best) continue;
+                best = offset.sqrMagnitude;
+                nearest = mood;
+            }
+            return nearest;
+        }
+
+        // food を欲しがる、まだのステップのうち、止めている最初のステップの村人を起こします。
+        // そのあと、倒れた人がもういないステップは、止めるのをやめます。
+        void ReviveFor(GameObject food)
+        {
+            if (food == null) return;
+            var steps = StepsInOrder;
+            for (var i = 0; i < steps.Length; i++)
+            {
+                if (Progress.IsDone(i) || !Progress.IsBlocked(i) || Progress.WantOf(i) != food) continue;
+                foreach (var mood in steps[i].Helped)
+                    if (mood != null) mood.Revive();
+                break;
+            }
+            for (var i = 0; i < steps.Length; i++)
+                if (Progress.IsBlocked(i) && !AnyCollapsed(steps[i])) Progress.SetBlocked(i, false);
+        }
+
+        static bool HelpedBy(FieldStep step, VillagerMood mood)
+        {
+            foreach (var helped in step.Helped)
+                if (helped == mood) return true;
+            return false;
+        }
+
+        static bool AnyCollapsed(FieldStep step)
+        {
+            foreach (var mood in step.Helped)
+                if (mood != null && mood.IsCollapsed) return true;
+            return false;
         }
 
         // ステップで助かる村人のうち、最初の人を返します。吹き出しはこの人が出します。
