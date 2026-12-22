@@ -4,85 +4,114 @@ using UnityEngine;
 namespace MouthOfGod.Flow
 {
     /// <summary>チュートリアル 4「届ける」（シナリオブック S6）です。海の前まで歩き、魚を海に届けてもらいます。</summary>
-    public sealed class Tutorial4Deliver : Chapter
+    /// <remarks>生まれる食べ物は、本編と同じ規則で決まります。ここでは決め直しません。</remarks>
+    public sealed class Tutorial4Deliver : TutorialChapter
     {
+        // 食べ物が落ちるまでの時間に、届いた判定の 1 秒を足しても、余る長さです。
+        const float LandingSeconds = 3f;
+
         [Tooltip("食べ物を届ける先のフィールドの ID です（village / mountain / sea / grassland）。チュートリアル 3 の Field と同じにします。")]
         [SerializeField] string field = "sea";
         [Tooltip("届けてほしい食べ物です。食べ物の Prefab を入れます。")]
         [SerializeField] GameObject wantedFood;
 
-        [Tooltip("この場面の間、どこに立っていても Wanted Food を生む食感の ID です。placeholder- で始まる値は仮の ID です。")]
-        [SerializeField] string wantedTexture = "placeholder-e";
-
         [Header("声（空なら字幕だけ）")]
-        [SerializeField] AudioClip walkVoice;
-        [SerializeField] AudioClip hereVoice;
-        [SerializeField] AudioClip notHereVoice;
+        [SerializeField] AudioClip goToSeaVoice;
+        [SerializeField] AudioClip footprintsVoice;
+        [SerializeField] AudioClip sameFeelHereVoice;
+        [SerializeField] AudioClip waitForFishVoice;
+        [SerializeField] AudioClip faceVoice;
+        [SerializeField] AudioClip notYetVoice;
+        [SerializeField] AudioClip soCloseVoice;
         [SerializeField] AudioClip splendidVoice;
-        [SerializeField] AudioClip trueGodVoice;
+        [SerializeField] AudioClip whereTheyCallVoice;
+        [SerializeField] AudioClip awaitsVoice;
 
         protected override async Awaitable Run()
         {
+            Foods.Clear(); // 前の場面の食べ物が、あとから届かないようにします。
+
             // チュートリアル 3 で魚がもう海に届いていたら、歩く所を飛ばして締めくくります。
-            if (Memory.Contains(Tutorial3Recognize.DeliveredEarly))
+            bool isDelivered = Memory.Contains(Tutorial3Recognize.DeliveredEarly);
+            if (!isDelivered)
             {
-                Foods.Clear();
-                await Miko.Say("Find what each place needs, go there, and create it. Now you are a true god.", trueGodVoice);
-                return;
+                using var watch = new FoodWatch();
+                isDelivered = await DeliverToSea(watch);
+                if (isDelivered) await Miko.Say("Splendid!", splendidVoice);
+                else await SayMoveOn();
             }
 
-            // 間違えるとどうなるかを、ここで覚えてもらいます。村人は、また欲しがるときに起き上がります。
-            WrongFoodReactions.ForChapter = WrongFoodReaction.Fire | WrongFoodReaction.Collapse;
-
-            // 1. 前の場面の食べ物を片付け、海を光らせ、足あとを出して、巫女がついてきます。
-            Foods.Clear();
             Field target = Field.Get(field);
-            target.Want(wantedFood);
-            Foods.Override(wantedTexture, wantedFood);
-            target.Glow(true);
-            target.Footprint(true);
-            Miko.Follow();
-            Miko.SayNow("Walk to the sea, and create the fish there.", walkVoice);
-
-            // 2. 海の前に着いたら、ひと言そえます。海に魚が届くまで待ちます。
-            bool arrived = false;
-            bool delivered = false;
-            while (!GaveUp)
-            {
-                if (!arrived && Player.Field == field)
-                {
-                    arrived = true;
-                    target.Footprint(false);
-                    Miko.SayNow("Now, create it here.", hereVoice);
-                }
-
-                Delivery? got = await Player.Delivered(1f); // 1 秒ごとに、着いたかどうかも見直します。
-                if (got == null) continue;
-                if (got.Value.Field == field && got.Value.Food == wantedFood) { delivered = true; break; }
-                if (got.Value.Field == field) { target.Want(wantedFood); continue; } // 違う物が届いたので、また欲しがらせます。
-
-                // よその場所に届いたので、足あとをもう一度出します。
-                Miko.SayNow("Not here — go to the place that glows.", notHereVoice);
-                target.Footprint(true);
-                arrived = false;
-            }
-
-            // 3. 喜んで、締めくくります。
-            if (delivered) await Miko.Say("Splendid!", splendidVoice);
             target.Footprint(false);
             target.Glow(false);
             Miko.Stay();
-            await Miko.Say("Find what each place needs, go there, and create it. Now you are a true god.", trueGodVoice);
+            await Miko.Say("Go where they call, and create what they need.", whereTheyCallVoice);
+            if (isDelivered) await Miko.Say("Now you are a true god. The village awaits you.", awaitsVoice);
+        }
+
+        // 魚が海に届いたら true、時間切れなら false を返します。
+        async Awaitable<bool> DeliverToSea(FoodWatch watch)
+        {
+            // 間違えるとどうなるかを、ここで覚えてもらいます。村人は、また欲しがるときに起き上がります。
+            WrongFoodReactions.ForChapter = WrongFoodReaction.Fire | WrongFoodReaction.Collapse;
+
+            Field target = Field.Get(field);
+            target.Want(wantedFood);
+            target.Glow(true);
+            Miko.Follow();
+
+            if (Player.Field != field) Miko.SayNow("Now, go to the sea.", goToSeaVoice);
+            if (!await WaitToStandAtSea(target)) return false;
+            string here = "Here, that same feel brings fish.";
+            AudioClip hereVoice = sameFeelHereVoice;
+            if (!Memory.Contains(AppleCreated))
+            {
+                here = "Here, wait for the fish. It comes late.";
+                hereVoice = waitForFishVoice;
+            }
+            await SayUntilFoodIsBorn(watch, here, hereVoice);
+            if (!watch.HasFood) Miko.SayNow("Face the one who wants it, and create the fish.", faceVoice);
+
+            bool IsDelivered() => watch.HasDelivered(field, wantedFood);
+            while (!GaveUp)
+            {
+                GameObject food = await WaitForFood(watch, ButtonHints, stop: IsDelivered);
+                if (IsDelivered()) return true;
+                if (food == null) return false;
+
+                bool isWanted = food == wantedFood;
+                bool isAtSea = Player.Field == field;
+                if (!isWanted && isAtSea) Miko.SayNow("Not yet. Wait a little longer.", notYetVoice);
+                else if (!isWanted) SayGoToGlowingPlace();
+
+                if (await Wait.Until(IsDelivered, LandingSeconds)) return true;
+                target.Want(wantedFood); // 違う物が届いて倒れた人がいたら、起き上がってまた欲しがります。
+                if (isWanted) Miko.SayNow("So close! Let it fall beside the one who wants it.", soCloseVoice);
+                else if (!isAtSea && !await WaitToStandAtSea(target)) return false;
+            }
+            return false;
+        }
+
+        // 海の前に立つまで、足あとを出して待ちます。時間切れなら false を返します。
+        async Awaitable<bool> WaitToStandAtSea(Field target)
+        {
+            if (Player.Field == field) return true;
+            target.Footprint(true);
+            bool isThere = await WaitWithHints(() => Player.Field == field,
+                new Hint("Follow the footprints to the sea.", footprintsVoice),
+                GlowingPlaceHint);
+            target.Footprint(false);
+            return isThere;
         }
 
         protected override void CleanUp()
         {
             WrongFoodReactions.ForChapter = null;
-            Foods.ClearOverrides();
             Field target = Field.Get(field);
             target.Footprint(false);
             target.Glow(false);
             Miko.Stay();
+            Clouds.Calm();
         }
     }
 }

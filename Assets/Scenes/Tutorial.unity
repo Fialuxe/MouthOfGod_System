@@ -3228,12 +3228,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   giveUpSeconds: 90
-  pierceVoice: {fileID: 8300000, guid: 49db76d12a354264b64b04e5a374dce2, type: 3}
   mouthVoice: {fileID: 8300000, guid: c22dcbf083224cbca40ef7fe1b9208b9, type: 3}
-  mouthAgainVoice: {fileID: 8300000, guid: 54d2615863bc411d95fc4814c26e48e7, type: 3}
-  changingVoice: {fileID: 8300000, guid: ff1ba8986ff741e596e57d6dc2c3d7bb, type: 3}
   buttonVoice: {fileID: 8300000, guid: 987241dc6a5e44ca82fa07680591565f, type: 3}
-  goodVoice: {fileID: 8300000, guid: 46b219343526494d9ede05bce68f08a7, type: 3}
+  hintPierceVoice: {fileID: 8300000, guid: b14e4abfbb2b462085f22397c928580d, type: 3}
+  hintMouthVoice: {fileID: 8300000, guid: 54d2615863bc411d95fc4814c26e48e7, type: 3}
+  feelsRightVoice: {fileID: 8300000, guid: 987241dc6a5e44ca82fa07680591565f, type: 3}
 --- !u!1 &533832979
 GameObject:
   m_ObjectHideFlags: 0
@@ -5496,12 +5495,11 @@ MonoBehaviour:
   giveUpSeconds: 90
   field: sea
   wantedFood: {fileID: 5556158422024356725, guid: a53700841e218e940bfdf95f54d47041, type: 3}
-  wantedTexture: placeholder-e
   troubledVoice: {fileID: 8300000, guid: aa6b14dba5ef4b9784a4dc494ed439db, type: 3}
-  whichFeelVoice: {fileID: 8300000, guid: 4cf89a4680444f519673e394b5a50ce5, type: 3}
-  wrongVoice: {fileID: 8300000, guid: 525e941a57e34667945e53217912eb14, type: 3}
-  fishHereVoice: {fileID: 8300000, guid: 8e76b63042a04e85b34fc6f49542c10f, type: 3}
-  alreadyDeliveredVoice: {fileID: 8300000, guid: 485b6e504a4a4b1bbc060e0cea969e4e, type: 3}
+  hintPierceVoice: {fileID: 8300000, guid: b14e4abfbb2b462085f22397c928580d, type: 3}
+  hintMouthVoice: {fileID: 8300000, guid: 54d2615863bc411d95fc4814c26e48e7, type: 3}
+  feelsRightVoice: {fileID: 8300000, guid: 987241dc6a5e44ca82fa07680591565f, type: 3}
+  splendidVoice: {fileID: 8300000, guid: ef98789a763e4cf295366ad11937c006, type: 3}
 --- !u!1 &1264407080
 GameObject:
   m_ObjectHideFlags: 0
@@ -5781,14 +5779,13 @@ MonoBehaviour:
   giveUpSeconds: 90
   offering: {fileID: 1077053935460138054}
   wantedFood: {fileID: 5680947829894292994, guid: e8ab356fc01797d46beae35a3378db54, type: 3}
-  wantedTexture: placeholder-b
-  rememberVoice: {fileID: 8300000, guid: 0c3ed731fbbf40b99059348549ccf3ae, type: 3}
-  rememberShortVoice: {fileID: 8300000, guid: 213bf9eb259f41118203bdab23968460, type: 3}
+  wrongVoice: {fileID: 8300000, guid: 13d7e1b240b94dfdabaa266859957372, type: 3}
   hintPierceVoice: {fileID: 8300000, guid: b14e4abfbb2b462085f22397c928580d, type: 3}
   hintMouthVoice: {fileID: 8300000, guid: 54d2615863bc411d95fc4814c26e48e7, type: 3}
-  waitAppleVoice: {fileID: 8300000, guid: 3a7538c5f94e4c3dbc287f02f8c81152, type: 3}
-  wrongVoice: {fileID: 8300000, guid: 13d7e1b240b94dfdabaa266859957372, type: 3}
-  bornVoice: {fileID: 8300000, guid: 8a00f108262b459fb1c8dee351007b7c, type: 3}
+  feelsRightVoice: {fileID: 8300000, guid: 987241dc6a5e44ca82fa07680591565f, type: 3}
+  wantedTextures:
+  - placeholder-e
+  - placeholder-f
 --- !u!1 &1302027473
 GameObject:
   m_ObjectHideFlags: 0
@@ -6321,12 +6318,10 @@ MonoBehaviour:
   giveUpSeconds: 90
   field: sea
   wantedFood: {fileID: 5556158422024356725, guid: a53700841e218e940bfdf95f54d47041, type: 3}
-  wantedTexture: placeholder-e
-  walkVoice: {fileID: 8300000, guid: 2d8223b23e544634af405c2170a5a257, type: 3}
-  hereVoice: {fileID: 8300000, guid: 010fccb83d4e4ea680049c7566d801b7, type: 3}
-  notHereVoice: {fileID: 8300000, guid: 454cc21a837141abb4095d69c8b2cd25, type: 3}
   splendidVoice: {fileID: 8300000, guid: ef98789a763e4cf295366ad11937c006, type: 3}
-  trueGodVoice: {fileID: 8300000, guid: 69c4493cfed44946a97feaeb8701b5b1, type: 3}
+  hintPierceVoice: {fileID: 8300000, guid: b14e4abfbb2b462085f22397c928580d, type: 3}
+  hintMouthVoice: {fileID: 8300000, guid: 54d2615863bc411d95fc4814c26e48e7, type: 3}
+  feelsRightVoice: {fileID: 8300000, guid: 987241dc6a5e44ca82fa07680591565f, type: 3}
 --- !u!1 &1489260791
 GameObject:
   m_ObjectHideFlags: 0
@@ -8873,9 +8868,9 @@ MonoBehaviour:
       m_Calls: []
   m_text: 'They want fish.
 
-    Which feel
+    Each place has
 
-    is the fish?'
+    its own blessing.'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 45e4f7335d3e04edab291bcd6c0aaa77, type: 2}
   m_sharedMaterial: {fileID: 4663196238880307985, guid: 45e4f7335d3e04edab291bcd6c0aaa77, type: 2}

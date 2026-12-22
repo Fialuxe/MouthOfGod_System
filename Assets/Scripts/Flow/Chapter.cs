@@ -39,7 +39,7 @@ namespace MouthOfGod.Flow
         /// </value>
         protected float Remaining => giveUpSeconds > 0f ? Mathf.Max(0.01f, giveUpSeconds - (Time.time - _startedAt)) : 0f;
 
-        /// <summary>場面をまたいで覚えておくことです（例: "fork-learned"）。最初からやり直すと消えます。</summary>
+        /// <summary>場面をまたいで覚えておくことです（例: "apple-created"）。最初からやり直すと消えます。</summary>
         protected static System.Collections.Generic.HashSet<string> Memory => TutorialHandler.Memory;
 
         // TutorialHandler から呼びます。例外で抜けても、必ず CleanUp を呼びます。

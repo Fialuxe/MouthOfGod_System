@@ -35,9 +35,9 @@ Inspector で変えられる値は次のとおりです。
 
 | 項目 | 既定 | 意味 |
 |---|---|---|
-| `textureIds` | `placeholder-a` 〜 `placeholder-f`（6 つ） | 噛んでいる間に、順に切り替わる食感 ID です。いまはプレースホルダーです。実際の ID に差し替えます。a〜d は各フィールドの食べ物、e はリンゴ、f は魚に使います（docs/decisions.md 2026-10-25） |
+| `textureIds` | `placeholder-a` 〜 `placeholder-f`（6 つ） | 噛んでいる間に、順に切り替わる食感 ID です。いまはプレースホルダーです。実際の ID に差し替えます。どの食べ物が生まれるかは、立つ場所との組で決まります。割り当ては、食べ物の Prefab の `FoodItem` にあります |
 | `switchIntervalSeconds` | 1.5 | 食感が切り替わる間隔（秒）です。最小値は 0.05 秒です |
-| `biteAction` | Quest 右トリガー / 左手を握る / Space / ゲームパッド A | 噛む操作（`InputAction`）です。Inspector でバインドを変えられます |
+| `biteAction` | Quest 右トリガー / Space / ゲームパッド A | フォークを口に入れずに試すときの、噛む操作（`InputAction`）です。Inspector でバインドを変えられます |
 | `confirmAction` | Quest 右 A ボタン / 左手のつまみ / Enter / ゲームパッド Start | 決定操作です（同上） |
 
 ## ほかの機能とのつなぎ方
@@ -58,9 +58,9 @@ Prefab は、メニュー **MouthOfGod > Device > Create MockDevice Prefab** で
 
 | キー | 動作 |
 |---|---|
-| 右トリガー(Quest) / 左手を握る / A / Space を押す | 噛み始めます。まず `Bitten` を出します。続けて、最初の食感の `TextureChanged` をすぐ出します |
+| 雲の付いたフォークを口に入れる。または、右トリガー(Quest) / A / Space を押す | 噛み始めます。まず `Bitten` を出します。続けて、最初の食感の `TextureChanged` をすぐ出します |
 | 同上を押し続ける | 間隔ごとに、次の食感へ切り替わります。最後の次は、最初に戻ります |
-| 同上を離す | 噛むのをやめ、切替が止まります。次に押すと、最初の食感から始まります |
+| 口から出す、決定する。または、同上を離す | 噛むのをやめ、切替が止まります。次に押すと、最初の食感から始まります |
 | 右 A ボタン(Quest) / 左手のつまみ / Start / Enter | 決定します。いまの食感を付けて `Confirmed` を出します。噛んでいなくても出ます。噛む前なら、空の ID を付けます。離した後なら、最後の食感を付けます |
 
 - キャンセルはありません。決定はボタン操作で行います。

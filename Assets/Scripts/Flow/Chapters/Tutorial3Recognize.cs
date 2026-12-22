@@ -3,23 +3,25 @@ using UnityEngine;
 
 namespace MouthOfGod.Flow
 {
-    /// <summary>チュートリアル 3「食感で変わる・欲しい物」（シナリオブック S5）です。海の人が欲しがる魚を、食感で選んで生んでもらいます。</summary>
-    public sealed class Tutorial3Recognize : Chapter
+    /// <summary>
+    /// チュートリアル 3「場所で変わる・欲しい物」（シナリオブック S5）です。
+    /// りんごと同じ食感を今いる所で試してもらい、場所ごとに恵みが違うことを見せます。
+    /// </summary>
+    /// <remarks>生まれる食べ物は、本編と同じ規則で決まります。ここでは決め直しません。</remarks>
+    public sealed class Tutorial3Recognize : TutorialChapter
     {
         [Tooltip("食べ物を欲しがるフィールドの ID です（village / mountain / sea / grassland）。")]
         [SerializeField] string field = "sea";
         [Tooltip("届けてほしい食べ物です。食べ物の Prefab を入れます。")]
         [SerializeField] GameObject wantedFood;
 
-        [Tooltip("この場面の間、どこに立っていても Wanted Food を生む食感の ID です。placeholder- で始まる値は仮の ID です。")]
-        [SerializeField] string wantedTexture = "placeholder-e";
-
         [Header("声（空なら字幕だけ）")]
         [SerializeField] AudioClip troubledVoice;
-        [SerializeField] AudioClip whichFeelVoice;
-        [SerializeField] AudioClip wrongVoice;
-        [SerializeField] AudioClip fishHereVoice;
-        [SerializeField] AudioClip alreadyDeliveredVoice;
+        [SerializeField] AudioClip sameFeelVoice;
+        [SerializeField] AudioClip tryPlaceVoice;
+        [SerializeField] AudioClip differentBlessingVoice;
+        [SerializeField] AudioClip fishBySeaVoice;
+        [SerializeField] AudioClip splendidVoice;
 
         /// <summary>この場面で魚がたまたま海に届いたときに、<see cref="Chapter.Memory"/> に入れる印です。</summary>
         /// <remarks>チュートリアル 4 は、これがあると歩く所を飛ばします。</remarks>
@@ -27,45 +29,45 @@ namespace MouthOfGod.Flow
 
         protected override async Awaitable Run()
         {
-            WrongFoodReactions.ForChapter = WrongFoodReaction.Fire | WrongFoodReaction.Collapse;
+            // 頼まれて試しただけの人の前で、村人を倒さないためです。
+            WrongFoodReactions.ForChapter = WrongFoodReaction.None;
 
             // 1. 海の人に、魚を欲しがらせます。
+            using var watch = new FoodWatch();
             Field target = Field.Get(field);
             target.Want(wantedFood);
-            Foods.Override(wantedTexture, wantedFood);
             target.Glow(true);
-            await Miko.Say("Oh, the people by the sea are troubled. They want fish.", troubledVoice);
-
-            // 2. 魚が生まれるまで待ちます。違う物が生まれたら、もう一度頼みます。
             Clouds.Glow();
-            Miko.SayNow("Pierce a new cloud. Which feel was the fish?", whichFeelVoice);
-            while (!GaveUp)
-            {
-                GameObject got = await Player.Spawned(Remaining);
-                target.Want(wantedFood); // 前に違う物が海に落ちて、倒れた人がいたら、起き上がってまた欲しがります。
-                if (got == null || got == wantedFood) break;
-                Miko.SayNow("Not that one. Which feel was the fish?", wrongVoice);
-            }
+            await SayUntilFoodIsBorn(watch, "Oh, the people by the sea are troubled. They want fish.", troubledVoice);
 
-            // 3. 生まれた魚が落ちるまで待ちます。届いた判定には 1 秒の間があるので、少し長めに待ちます。
-            //    たまたま海に届いたらほめて、チュートリアル 4 の歩く所を飛ばします。
-            Delivery? landed = GaveUp ? null : await Player.Delivered(3f);
-            if (landed is { } d && d.Field == field && d.Food == wantedFood)
+            // 2. 今いる所で、何か 1 つ生んでもらいます。
+            if (!watch.HasFood)
             {
-                Memory.Add(DeliveredEarly);
-                await Miko.Say("Oh! The fish reached the sea already. Splendid!", alreadyDeliveredVoice);
+                if (Memory.Contains(AppleCreated)) Miko.SayNow("Try the feel of the apple again.", sameFeelVoice);
+                else Miko.SayNow("Pierce a cloud, and see what this place gives.", tryPlaceVoice);
+            }
+            GameObject food = await WaitForFood(watch, ButtonHints);
+            if (food == null)
+            {
+                await SayMoveOn();
                 return;
             }
 
-            // 恵みは立っている場所に落ちる、と教えます。
-            // 魚の欲しい物は出したままにして、チュートリアル 4 で海に届けてもらいます。
-            await Miko.Say("That's the fish — but blessings fall where you stand. Fish belong in the sea.", fishHereVoice);
+            // 3. 目の前の結果に、場所の規則を 1 つだけ添えます。
+            if (food != wantedFood)
+            {
+                await Miko.Say("A different blessing! Each place has its own.", differentBlessingVoice);
+                return;
+            }
+            await Miko.Say("A fish! By the sea, that feel brings fish.", fishBySeaVoice);
+            if (!watch.HasDelivered(field, wantedFood)) return;
+            Memory.Add(DeliveredEarly);
+            await Miko.Say("Splendid!", splendidVoice);
         }
 
         protected override void CleanUp()
         {
             WrongFoodReactions.ForChapter = null;
-            Foods.ClearOverrides();
             Clouds.Calm();
         }
     }
