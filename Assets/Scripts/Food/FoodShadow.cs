@@ -16,7 +16,7 @@ namespace MouthOfGod.Food
     /// </remarks>
     public sealed class FoodShadow : MonoBehaviour
     {
-        // 字幕（MikoSpeech の Pitch Range）が見下ろす頭を追うのは、ここまでです。同じ角度で止めて、字幕と重ならないようにします。
+        // 真下を見ても、影が足元へ回り込まないよう、ここで止めます。字幕（SubtitleScroll）は視線の下に出るので、重なりません。
         const float LowestPitchDegrees = -55f;
 
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -30,10 +30,10 @@ namespace MouthOfGod.Food
         [Tooltip("食感が変わってから、影を出すまでの秒数です。実機のモーターが 100 % 動くのに約 1 秒かかるので（MS_PER_PERCENT = 10）、感じ終わる前に影で答えを見せない値にしています。モーターの速さを測り直したら、合わせて直します。")]
         [SerializeField, Min(0f)] float appearAfterSeconds = 1f;
 
-        [Tooltip("目から影までの距離（m）です。字幕（MikoSpeech の 0.7 m）と同じにして、目のピントを合わせ直さずに済むようにします。")]
+        [Tooltip("目から影までの距離（m）です。字幕（SubtitleSettings の 0.7 m）と同じにして、目のピントを合わせ直さずに済むようにします。")]
         [SerializeField, Min(0.1f)] float distanceMeters = 0.7f;
 
-        [Tooltip("視線より、この角度だけ上に出します（度）。字幕は 12 度下に出ます。上下を同じだけ空けて、狙う相手を影でふさがないようにします。")]
+        [Tooltip("視線より、この角度だけ上に出します（度）。字幕は 20 度下に出ます。視線の中央を空けて、狙う相手を影でふさがないようにします。")]
         [SerializeField] float aboveGazeDegrees = 12f;
 
         [Tooltip("影のいちばん長い辺（m）です。0.7 m 先で約 10 度の大きさになり、視線の中央の上下 7 度には掛かりません。")]
