@@ -290,6 +290,7 @@ namespace MouthOfGod.Flow
                     if (_chapter == chapterRun)
                     {
                         Miko.Hush();
+                        Foods.DropHeld();
                         _chapter = null;
                     }
                     chapterRun.Dispose();

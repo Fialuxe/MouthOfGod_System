@@ -60,7 +60,7 @@ namespace MouthOfGod.Flow
                 if (!await WaitToStandAt(first, () => watch.HasFood, FootprintsHint, VillageHint)) return false;
                 GameObject food = await WaitForFood(watch, new[] { PressHint, GoOnHint }, SayStandBeforeVillage);
                 if (food == null) return false;
-                await SayName($"Here, that feel is the {food.name}.", food);
+                await SayName($"Here, that feel becomes the {food.name}.", food);
                 if (watch.TakenFrom == firstField) return true;
                 SayStandBeforeVillage();
             }
@@ -89,7 +89,7 @@ namespace MouthOfGod.Flow
                 if (food == null) return false;
                 if (food == wantedFood)
                 {
-                    await SayName($"Here, that feel is the {food.name}.", food);
+                    await SayName($"Here, that feel becomes the {food.name}.", food);
                     return true;
                 }
                 SayGoToGlowingPlace();

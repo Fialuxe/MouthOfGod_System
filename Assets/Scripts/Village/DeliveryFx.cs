@@ -10,7 +10,7 @@ namespace MouthOfGod.Village
     /// </summary>
     /// <remarks>
     /// <para>
-    /// 欲しい物が届くと、助かった村人の頭の上に演出を出して音を鳴らします。
+    /// 欲しい物が届くと、助かった村人の足もとに演出を出して音を鳴らします。
     /// 頼まれていない物が届くと、がっかりした音を鳴らします。
     /// 村人を倒すのは <see cref="FieldStages"/> で、ここでは村人を動かしません。
     /// </para>
@@ -89,10 +89,10 @@ namespace MouthOfGod.Village
                 foreach (var mood in step.Helped)
                 {
                     if (mood == null) continue;
-                    Burst(HeadOf(mood));
+                    Burst(mood.transform.position);
                     any = true;
                 }
-                if (!any) Burst(step.Anchor.position);
+                if (!any) Burst(step.transform.position);
             }
             Play(reactions != null ? reactions.RequestFulfilledSound : null);
             onRequested.Invoke();
@@ -110,9 +110,6 @@ namespace MouthOfGod.Village
         {
             if (clip != null && _audio != null) _audio.PlayOneShot(clip, reactions.Volume);
         }
-
-        static Vector3 HeadOf(VillagerMood mood)
-            => mood.WorryMark != null ? mood.WorryMark.transform.position : mood.transform.position;
 
         void Burst(Vector3 position) => Instantiate(reactions.HelpedVillagerVisualEffect, position, Quaternion.identity, fxParent);
     }

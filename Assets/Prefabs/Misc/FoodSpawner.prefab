@@ -76,6 +76,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _cloudPrefab: {fileID: 6153140309803316911, guid: 9e1da80801de84794b90e8b875564ae9, type: 3}
+  _gatherPrefab: {fileID: 2601584405682024284, guid: c2822e2ff156448a4a1d11fe57a721de, type: 3}
+  _inhaleVolume: 0.45
+  _drumVolume: 0.6
   _volume: 0.7
   _breathVolume: 0.5
   _comboWindowSeconds: 6

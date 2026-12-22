@@ -2476,54 +2476,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   giveUpSeconds: 90
   screen: {fileID: 8987292626593525737}
---- !u!1 &1730400001
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1730400002}
-  - component: {fileID: 1730400003}
-  m_Layer: 0
-  m_Name: Introduction
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1730400002
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1730400001}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 243415661}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1730400003
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1730400001}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a044e70d2fdd48dfa321cca48f38ca71, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  giveUpSeconds: 90
-  standUpVoice: {fileID: 8300000, guid: 95978c1891fa4522ab547a580aff3762, type: 3}
-  introduceVoice: {fileID: 8300000, guid: 50e8d032fc614d5a9d89f615cd342373, type: 3}
-  teachVoice: {fileID: 8300000, guid: fa89355fd54840ada565be02cce8cd0e, type: 3}
 --- !u!1 &438493080
 GameObject:
   m_ObjectHideFlags: 0
@@ -2996,12 +2948,15 @@ MonoBehaviour:
   shadow: {fileID: 726374705}
   firstHintSeconds: 10
   secondHintSeconds: 15
+  pullOutHintSeconds: 0
+  rightFoodEffect: {fileID: 3038857129041772068, guid: 18366c79e7caf40cfa8b5f1566cf1631, type: 3}
   nearCloudVoice: {fileID: 8300000, guid: ff578eb5a96e46b9a75dc77b994aac81, type: 3}
   hintPierceVoice: {fileID: 8300000, guid: b14e4abfbb2b462085f22397c928580d, type: 3}
   tasteVoice: {fileID: 8300000, guid: 7058fa595cf34372ac46c8347752ce00, type: 3}
   hintMouthVoice: {fileID: 8300000, guid: 54d2615863bc411d95fc4814c26e48e7, type: 3}
   pressVoice: {fileID: 8300000, guid: bf6a2675725541558aae5b1719228834, type: 3}
   goOnVoice: {fileID: 8300000, guid: 5be03c754c9d480b8ea89d5a192b8fb6, type: 3}
+  pullOutVoice: {fileID: 8300000, guid: d9dbac68dcc2841e7953caa1553d4a33, type: 3}
   tasteSlowlyVoice: {fileID: 8300000, guid: 0827b6838e4d4a478b8ae9bc89f09d70, type: 3}
   feelsRightVoice: {fileID: 8300000, guid: 987241dc6a5e44ca82fa07680591565f, type: 3}
   footprintsVoice: {fileID: 8300000, guid: 06c4cfaafc7a42f2b30f75a884ab0af9, type: 3}
@@ -5437,12 +5392,15 @@ MonoBehaviour:
   shadow: {fileID: 726374705}
   firstHintSeconds: 10
   secondHintSeconds: 15
+  pullOutHintSeconds: 1.2
+  rightFoodEffect: {fileID: 3038857129041772068, guid: 18366c79e7caf40cfa8b5f1566cf1631, type: 3}
   nearCloudVoice: {fileID: 8300000, guid: ff578eb5a96e46b9a75dc77b994aac81, type: 3}
   hintPierceVoice: {fileID: 8300000, guid: b14e4abfbb2b462085f22397c928580d, type: 3}
   tasteVoice: {fileID: 8300000, guid: 7058fa595cf34372ac46c8347752ce00, type: 3}
   hintMouthVoice: {fileID: 8300000, guid: 54d2615863bc411d95fc4814c26e48e7, type: 3}
   pressVoice: {fileID: 8300000, guid: bf6a2675725541558aae5b1719228834, type: 3}
   goOnVoice: {fileID: 8300000, guid: 5be03c754c9d480b8ea89d5a192b8fb6, type: 3}
+  pullOutVoice: {fileID: 8300000, guid: d9dbac68dcc2841e7953caa1553d4a33, type: 3}
   tasteSlowlyVoice: {fileID: 8300000, guid: 0827b6838e4d4a478b8ae9bc89f09d70, type: 3}
   feelsRightVoice: {fileID: 8300000, guid: 987241dc6a5e44ca82fa07680591565f, type: 3}
   footprintsVoice: {fileID: 8300000, guid: 06c4cfaafc7a42f2b30f75a884ab0af9, type: 3}
@@ -5744,12 +5702,15 @@ MonoBehaviour:
   shadow: {fileID: 726374705}
   firstHintSeconds: 10
   secondHintSeconds: 15
+  pullOutHintSeconds: 1.2
+  rightFoodEffect: {fileID: 3038857129041772068, guid: 18366c79e7caf40cfa8b5f1566cf1631, type: 3}
   nearCloudVoice: {fileID: 8300000, guid: ff578eb5a96e46b9a75dc77b994aac81, type: 3}
   hintPierceVoice: {fileID: 8300000, guid: b14e4abfbb2b462085f22397c928580d, type: 3}
   tasteVoice: {fileID: 8300000, guid: 7058fa595cf34372ac46c8347752ce00, type: 3}
   hintMouthVoice: {fileID: 8300000, guid: 54d2615863bc411d95fc4814c26e48e7, type: 3}
   pressVoice: {fileID: 8300000, guid: bf6a2675725541558aae5b1719228834, type: 3}
   goOnVoice: {fileID: 8300000, guid: 5be03c754c9d480b8ea89d5a192b8fb6, type: 3}
+  pullOutVoice: {fileID: 8300000, guid: d9dbac68dcc2841e7953caa1553d4a33, type: 3}
   tasteSlowlyVoice: {fileID: 8300000, guid: 0827b6838e4d4a478b8ae9bc89f09d70, type: 3}
   feelsRightVoice: {fileID: 8300000, guid: 987241dc6a5e44ca82fa07680591565f, type: 3}
   footprintsVoice: {fileID: 8300000, guid: 06c4cfaafc7a42f2b30f75a884ab0af9, type: 3}
@@ -6166,12 +6127,15 @@ MonoBehaviour:
   shadow: {fileID: 726374705}
   firstHintSeconds: 10
   secondHintSeconds: 15
+  pullOutHintSeconds: 1.2
+  rightFoodEffect: {fileID: 3038857129041772068, guid: 18366c79e7caf40cfa8b5f1566cf1631, type: 3}
   nearCloudVoice: {fileID: 8300000, guid: ff578eb5a96e46b9a75dc77b994aac81, type: 3}
   hintPierceVoice: {fileID: 8300000, guid: b14e4abfbb2b462085f22397c928580d, type: 3}
   tasteVoice: {fileID: 8300000, guid: 7058fa595cf34372ac46c8347752ce00, type: 3}
   hintMouthVoice: {fileID: 8300000, guid: 54d2615863bc411d95fc4814c26e48e7, type: 3}
   pressVoice: {fileID: 8300000, guid: bf6a2675725541558aae5b1719228834, type: 3}
   goOnVoice: {fileID: 8300000, guid: 5be03c754c9d480b8ea89d5a192b8fb6, type: 3}
+  pullOutVoice: {fileID: 8300000, guid: d9dbac68dcc2841e7953caa1553d4a33, type: 3}
   tasteSlowlyVoice: {fileID: 8300000, guid: 0827b6838e4d4a478b8ae9bc89f09d70, type: 3}
   feelsRightVoice: {fileID: 8300000, guid: 987241dc6a5e44ca82fa07680591565f, type: 3}
   footprintsVoice: {fileID: 8300000, guid: 06c4cfaafc7a42f2b30f75a884ab0af9, type: 3}
@@ -6192,7 +6156,6 @@ MonoBehaviour:
   createHereVoice: {fileID: 8300000, guid: 010fccb83d4e4ea680049c7566d801b7, type: 3}
   faceVoice: {fileID: 8300000, guid: e849b982a72a499695b8052e5e0e01f1, type: 3}
   missedVoice: {fileID: 8300000, guid: 04b6dd764e044a828a603012fcf97d18, type: 3}
-  splendidVoice: {fileID: 8300000, guid: ef98789a763e4cf295366ad11937c006, type: 3}
   whereTheyCallVoice: {fileID: 8300000, guid: 31a387d18b4641baa67ecdd024668461, type: 3}
   awaitsVoice: {fileID: 8300000, guid: a1e34e6a889a471697ef70e884dbff46, type: 3}
 --- !u!1 &1489260791
@@ -7313,6 +7276,54 @@ Transform:
   - {fileID: 832575519}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1730400001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1730400002}
+  - component: {fileID: 1730400003}
+  m_Layer: 0
+  m_Name: Introduction
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1730400002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1730400001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 243415661}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1730400003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1730400001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a044e70d2fdd48dfa321cca48f38ca71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  giveUpSeconds: 90
+  standUpVoice: {fileID: 8300000, guid: 95978c1891fa4522ab547a580aff3762, type: 3}
+  introduceVoice: {fileID: 8300000, guid: 50e8d032fc614d5a9d89f615cd342373, type: 3}
+  teachVoice: {fileID: 8300000, guid: fa89355fd54840ada565be02cce8cd0e, type: 3}
 --- !u!1 &1803682124
 GameObject:
   m_ObjectHideFlags: 0

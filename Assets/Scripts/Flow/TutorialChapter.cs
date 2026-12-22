@@ -36,6 +36,13 @@ namespace MouthOfGod.Flow
         [Tooltip("1 回目の催促から、2 回目の催促までの秒数です。")]
         [SerializeField, Min(0.1f)] float secondHintSeconds = 15f;
 
+        [Tooltip("決定してから、フォークを口から抜くよう言うまでの秒数です。一の段は 0 にして、すぐに言います。ほかの段は、抜かずに待っている人にだけ言います。FoodLaunchSettings の Max Hold Seconds より短くします。")]
+        [SerializeField, Min(0f)] float pullOutHintSeconds = 1.2f;
+
+        [Header("正解したとき")]
+        [Tooltip("頼んだ食べ物が生まれて落ちた所に、一度だけ出す演出です。終わると自分で消える物にします。空なら出しません。")]
+        [SerializeField] GameObject rightFoodEffect;
+
         [Header("どの段でも使う声（空なら字幕だけ）")]
         [SerializeField] AudioClip nearCloudVoice;
         [SerializeField] AudioClip hintPierceVoice;
@@ -43,6 +50,7 @@ namespace MouthOfGod.Flow
         [SerializeField] AudioClip hintMouthVoice;
         [SerializeField] AudioClip pressVoice;
         [SerializeField] AudioClip goOnVoice;
+        [SerializeField] AudioClip pullOutVoice;
         [SerializeField] AudioClip tasteSlowlyVoice;
         [SerializeField] AudioClip feelsRightVoice;
         [SerializeField] AudioClip footprintsVoice;
@@ -147,12 +155,31 @@ namespace MouthOfGod.Flow
                 if (tried > 0) Miko.SayNow($"Now, find the {wanted.name}.", findVoice);
                 GameObject food = await WaitForFood(watch, ChooseHints, SayPierce, tried == 0 ? tasting : null);
                 if (food == null) return false;
+                if (food == wanted) _ = BloomWhereItLands(watch.TakenFlight);
                 if (food == wanted) await Miko.Say(back.Text, back.Voice);
-                await SayName($"That feel is the {food.name}.", food);
+                await SayName(NameLine(food), food);
                 if (food == wanted) return true;
             }
             return false;
         }
+
+        // 食べ物が落ちた所に、正解の演出を出します。どこにも落ちずに消えた食べ物には、出しません。
+        async Awaitable BloomWhereItLands(FoodFlight flight)
+        {
+            if (flight == null || rightFoodEffect == null) return;
+            var landedAt = Vector3.zero;
+            // 場面が替わっても困らないよう、場面の取り消しではなく、食べ物があるかで待つのをやめます。
+            while (flight != null && flight.IsFlying)
+            {
+                landedAt = flight.transform.position;
+                await Awaitable.NextFrameAsync(destroyCancellationToken);
+            }
+            if (flight != null) Instantiate(rightFoodEffect, landedAt, Quaternion.identity);
+        }
+
+        /// <summary>食感と食べ物の対応を伝えるセリフです。</summary>
+        /// <param name="food">生まれた食べ物の Prefab です。</param>
+        protected static string NameLine(GameObject food) => $"That is how the {food.name} feels.";
 
         /// <summary>生まれた食べ物の名前を言い、言い終わるまで待ちます。</summary>
         /// <param name="text">字幕に出すセリフです。</param>
@@ -197,12 +224,23 @@ namespace MouthOfGod.Flow
                 if (IsOver()) break;
                 tasting?.Invoke();
                 if (!await WaitWithHints(() => IsOver() || !Player.HasCloudOnFork, decideHints)) return null;
+                await WaitToPullOut(IsOver);
                 if (!IsOver()) nothingBorn();
             }
             return watch.TakeFood();
         }
 
-        /// <summary>セリフを言い終わるまで待ちます。その間に食べ物が生まれたら、待つのをやめます。</summary>
+        // 決定したあと、フォークを口から抜いて食べ物が飛び出すまで待ちます。抜かない人には、抜くよう言います。
+        // 抜かなくても、FoodSpawner が Max Hold Seconds で飛び出させるので、必ず終わります。
+        async Awaitable WaitToPullOut(Func<bool> isOver)
+        {
+            bool IsDone() => isOver() || !Foods.IsHeld;
+            if (pullOutHintSeconds > 0f && await Wait.Until(IsDone, pullOutHintSeconds)) return;
+            if (!IsDone()) Miko.SayNow("Now, pull it out!", pullOutVoice);
+            await Wait.Until(IsDone);
+        }
+
+        /// <summary>セリフを言い終わるまで待ちます。その間に決定するか、食べ物が生まれたら、待つのをやめます。</summary>
         /// <param name="watch">食べ物の記録です。</param>
         /// <param name="text">字幕に出すセリフです。</param>
         /// <param name="voice">声です。<see langword="null"/> なら字幕だけです。</param>
@@ -210,7 +248,7 @@ namespace MouthOfGod.Flow
         {
             if (!Miko.SayNow(text, voice)) return;
             await Wait.Frame();
-            await Wait.Until(() => watch.HasFood || !Miko.IsSpeaking);
+            await Wait.Until(() => watch.HasFood || Foods.IsHeld || !Miko.IsSpeaking);
         }
 
         /// <summary>雲を刺すよう伝えます。</summary>

@@ -88,7 +88,7 @@ namespace MouthOfGod.Fork
         /// <param name="texture">決定したときの食感です。空なら噛む前の決定なので、何もしません。</param>
         /// <remarks>
         /// 先が口の中かどうかは見ません。
-        /// 食べ物は、決定すれば口の位置に生まれるので、それに合わせています。
+        /// 口に入れずに決定しても、食べ物は口の位置に生まれるので、それに合わせています。
         /// </remarks>
         public void Confirm(TextureId texture)
         {

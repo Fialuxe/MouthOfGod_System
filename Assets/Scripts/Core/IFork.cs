@@ -40,7 +40,7 @@ namespace MouthOfGod.Core
         /// <summary>先が口から出たときに出ます。</summary>
         event Action MouthLeft;
 
-        /// <summary>かけらがなくなったときに出ます。決定して、食べ物が生まれたときです。</summary>
+        /// <summary>かけらがなくなったときに出ます。決定したときです。食べ物は、そのあと先を口から抜いたときに生まれます。</summary>
         event Action Emptied;
     }
 }

@@ -18,6 +18,16 @@ namespace MouthOfGod.Food
     [CreateAssetMenu(fileName = "FoodLaunchSettings", menuName = "MouthOfGod/Food/Food Launch Settings")]
     public sealed class FoodLaunchSettings : ScriptableObject
     {
+        [Header("0. フォークを口から抜くのを待つ")]
+        [SerializeField]
+        [Tooltip("オンなら、決定してもすぐには生まず、フォークを口から抜いたときに飛び出させます。オフなら、決定したときに飛び出させます。")]
+        private bool _waitsForPullOut = true;
+
+        [SerializeField]
+        [Range(0.5f, 6f)]
+        [Tooltip("決定してから、フォークを抜かなくても飛び出させるまでの秒数です。抜くのに気づかない人や、フォークの位置を見失ったときのためです。短くすると、抜く前に飛び出しやすくなります。")]
+        private float _maxHoldSeconds = 3f;
+
         [Header("1. 口から出して見せる")]
         [SerializeField]
         [Range(0.2f, 2f)]
@@ -65,6 +75,12 @@ namespace MouthOfGod.Food
         [Range(0f, 1f)]
         [Tooltip("着地したときに残す、横の速さの割合です。大きくすると、落ちた所から滑って離れます。届いたかは、滑ったあとの位置で決まります。")]
         private float _landingSlide = 0.25f;
+
+        /// <summary>フォークを口から抜くまで、食べ物を生まずに待つなら <see langword="true"/> です。</summary>
+        public bool WaitsForPullOut => _waitsForPullOut;
+
+        /// <summary>フォークを抜かなくても、決定からこの秒数で食べ物を生みます。</summary>
+        public float MaxHoldSeconds => _maxHoldSeconds;
 
         /// <summary>口から出てから、飛び始めるまでの秒数です。</summary>
         public float ShowSeconds => _showSeconds;
