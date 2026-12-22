@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e97f627aba9a1ec548b78d68b6b3f1d, type: 3}
+  m_Name: FoodLaunchSettings
+  m_EditorClassIdentifier: 
+  _showSeconds: 0.7
+  _showDistance: 0.35
+  _maxShowSize: 0.14
+  _turnDegrees: 75
+  _launchSpeed: 4
+  _accelerateSeconds: 0.2
+  _gravityScale: 0.2
+  _liftDegrees: 8
+  _landingSlide: 0.25

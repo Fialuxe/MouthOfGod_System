@@ -99,6 +99,8 @@ MonoBehaviour:
   - field: grassland
     texture: placeholder-c
   icon: {fileID: 2800000, guid: 1177c37d1c4283844b4cc6ee38dff197, type: 3}
+  backLine: The sheep are back!
+  backVoice: {fileID: 8300000, guid: 333f9104475b49219398c3b1fc9f426c, type: 3}
 --- !u!1001 &5855609193486097119
 PrefabInstance:
   m_ObjectHideFlags: 0

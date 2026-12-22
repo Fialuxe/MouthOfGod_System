@@ -8,7 +8,7 @@ namespace MouthOfGod.Miko
     /// <remarks>
     /// 古い待ちは捨てます。
     /// 早く進める体験者でも、いま起きたことへの反応が遅れないようにするためです。
-    /// たとえば「Splendid!」が、古いセリフのあとに回らないようにします。
+    /// たとえば「The fish are back!」が、古いセリフのあとに回らないようにします。
     /// </remarks>
     public sealed class MikoLineQueue
     {

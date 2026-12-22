@@ -6,7 +6,7 @@ namespace MouthOfGod.Flow
     /// 場面 1 つの土台です。プロローグ・チュートリアル・本編・エンディングは、これを継いで <see cref="Run"/> を書きます。
     /// </summary>
     /// <remarks>
-    /// <see cref="TutorialHandler"/> の子に並べた順に、上から流れます。
+    /// <see cref="Stage"/> の子に並べた順に、上から流れます。
     /// </remarks>
     public abstract class Chapter : MonoBehaviour
     {
@@ -21,6 +21,13 @@ namespace MouthOfGod.Flow
         /// 後片付けは <see cref="CleanUp"/> に書きます。
         /// </remarks>
         protected abstract Awaitable Run();
+
+        /// <summary>この場面が、自分で霞を晴らすとき <see langword="true"/> です。</summary>
+        /// <remarks>
+        /// 舞台の最初の場面だけに効きます。
+        /// 動画から始まる場面では、先に霞を晴らすと、動画の前に部屋が一瞬見えてしまうためです。
+        /// </remarks>
+        protected internal virtual bool OpensCurtainItself => false;
 
         /// <summary>場面が終わったとき、飛ばされたときに呼ばれます。出した物を片付けます。</summary>
         protected virtual void CleanUp() { }
@@ -39,7 +46,7 @@ namespace MouthOfGod.Flow
         /// </value>
         protected float Remaining => giveUpSeconds > 0f ? Mathf.Max(0.01f, giveUpSeconds - (Time.time - _startedAt)) : 0f;
 
-        /// <summary>場面をまたいで覚えておくことです（例: "fork-learned"）。最初からやり直すと消えます。</summary>
+        /// <summary>場面をまたいで覚えておくことです。最初からやり直すと消えます。</summary>
         protected static System.Collections.Generic.HashSet<string> Memory => TutorialHandler.Memory;
 
         // TutorialHandler から呼びます。例外で抜けても、必ず CleanUp を呼びます。

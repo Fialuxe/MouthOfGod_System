@@ -153,3 +153,5 @@ MonoBehaviour:
   - field: sea
     texture: placeholder-d
   icon: {fileID: 2800000, guid: 209c88dcdec60664dba7d84b1996090a, type: 3}
+  backLine: The shrimp are back!
+  backVoice: {fileID: 8300000, guid: 734aa3c572d54e88b297c21abb6b9f96, type: 3}

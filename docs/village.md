@@ -41,6 +41,7 @@
 |---|---|---|
 | `House_Ruined`（屋根が無い家）→ `House_Sample`（屋根がある家）。4 軒。道か広場に正面を向けます | `House_Sample` は既存の Prefab です（Medieval Village MegaKit の組み立て例）。`House_Ruined` は、生成メニューが `House_Sample` から `Roof_` で始まる部品を外して作ります | 0 → 1〜4（1 軒ずつ） |
 | `Well` `Barn` `Fence` | Farm Buildings | 常に。`Windmill` `ChickenCoop` の Prefab は残りますが、いまの配置では使いません |
+| `VillageFence`（村を囲む竹垣と、しめ縄の門）。南と西の端に竹垣、東西の大通りに門を置きます。東の竹垣は、端から 6 cm 内側に置きます。`Main` の尾根の岩に埋まらないようにするためです。北は山に接するので空けます | 自作です（`Original/VillageFence.fbx`） | 常に |
 | `Wagon` `Crate` | Medieval Village MegaKit（`Prop_Wagon` `Prop_Crate`） | 常に |
 | `Farmland`（畑: 土の板と畝 4 本）、`Path`（道: 土の板）、`Plaza`（広場: 円盤） | 素材に無いので、生成メニューが箱・円柱・球で作ります（マテリアルも） | 常に |
 | `Tree_Bare`（葉が茶色い木）→ `Tree`（緑の木）。4 本 | 同上 | 0 → 1〜4（1 本ずつ） |
@@ -68,37 +69,23 @@
 
 ## 村人のアニメーション
 
-次の 3 段で決めました。
+`Villager.controller` のステートは次のとおりです。クリップは `Assets/Prefabs/Village/` にあります。
 
-### 1. あるか
+| ステート | クリップ | 動き |
+|---|---|---|
+| `Idle` | `Casual_Male.fbx` の Idle | 元気に立ちます |
+| `Worried` | `Villager_Hungry` | 腹を押さえ、背を丸めて揺れます |
+| `Slump` | `Villager_Slump` | 頭を抱えてうなだれ続けます |
+| `Victory` | `Casual_Male.fbx` の Victory | 欲しい物が届いて喜びます |
+| `Startle` | `Villager_Startle` | 違う物に驚き、身を引きます |
+| `Collapse` | `Villager_Collapse` | 膝をつき、前へ倒れます |
+| `Collapsed` | `Villager_Collapsed` | 倒れたまま、浅く息をします |
+| `GetUp` | `Villager_GetUp` | 手をついて起き上がります |
 
-`Casual_Male.fbx`（Ultimate Animated Character Pack）には、17 種のクリップがあります。`CharacterArmature|Idle` `Walk` `Walk_Carry` `PickUp` `Victory` `Defeat` などです。FBX の中の名前を読んで確かめました。「頭を抱える」動きはありません。
-
-### 2. 場面に合うか
-
-飢饉の村で、村人は困っています。欲しい物が届くと、村人の困りごとが解けます。すると元気になります。届くたびに喜びます。
-
-- 使う: `Idle` は元気なときです（ループ）。悩んでいる間は、0.6 倍でゆっくり動かします。
-- 使う: `Defeat` は、ときどきうなだれる動きです。最後の姿勢で止まります。
-- 使う: `Victory` は喜ぶ動きです（1 回）。
-- 悩んでいる間ずっとうなだれたままだと、時間が止まったように見えました。そこで、ゆっくり立つ動きと、うなだれる動きをくり返します。間隔は人ごとに違います。
-- 使わない: `Walk` `Run` は、どこかへ行ってしまうためです。`Death` は暗すぎます。
-- 使わない: `Punch` `SwordSlash` `Shoot_OneHanded` `Roll` `RecieveHit` は、戦闘の動きです。
-- 使わない: `PickUp` は、拾う物が無いと不自然です。`Jump` `SitDown` `StandUp` は、意味がありません。
-- 後で使える: `Walk_Carry`（物を運ぶ）です。
-- 頭を抱える動きが要るなら、Mixamo などの外の動きを試します。その場合は、村人の取り込みを Humanoid にする必要があります。
-
-### 3. 実装
-
-生成メニューが `Villager.controller` を作り、村人の Prefab に付けます。
-
-- 状態は、`Idle` ⇄ `Worried`（bool の `Worried`）です。
-- `Worried` ⇄ `Slump`（bool の `Slump`）があります。`Slump` は `Defeat` を使います。
-- `Idle` → `Victory`（トリガーの `Delivered`）→ `Idle` で喜びます。
-- 村人の Prefab には、`VillagerMood` が入っています。頭の骨の子に、悩んでいる印 `WorryMark`（暗い縦線 3 本）も入っています。
-- `VillagerMood` が、`Worried` `Slump` と印を切り替えます。ステップが済んだら、`Delivered` を引きます。
-
-見て確かめること: `Defeat` が、最後にうなだれたままで止まるか、立ち上がってしまうか。印の位置と大きさも見ます。
+- `Worried` と `Slump` は、`VillagerMood` が人ごとに違う間隔で切り替えます。
+- 喜ぶ・驚く・倒れる動きは、`VillagerMood` が今の動きから 0.12 秒でつなぎます。遷移の順番を待たないので、届いた物にすぐ反応します。
+- 倒れる動きは、死ではなく飢えに見せます。腹を押さえた姿勢から膝をつき、倒れたあとも息をします。素材の `Death` は使いません。
+- 4 つのフィールドの村人は骨の名前が同じなので、同じクリップを使えます。
 
 ## Prefab を作る（最初の 1 回）
 
@@ -130,7 +117,8 @@
 
 - 配置の座標と大きさは、実物の寸法で書きます。VR で見て決め直します。
   - 家と納屋は 10 cm、井戸は 5 cm です。
-  - 畑は 15 cm です。柵は 5 cm で、3 辺に 8 枚です。
+  - 畑は 15 cm です。畑の柵は 5 cm で、3 辺に 8 枚です。
+  - 村の竹垣は高さ 2.7 cm で、村人の膝ほどです。門は高さ 9 cm です。
   - 村人は 8.5 cm、作物は 5〜6 cm です。
   - 大通りの幅は 3.5 cm、小道は 2.2 cm、広場の直径は 13 cm です。
 - 村人は 4 人で、大きさは 8.5 cm です。家 10 cm に対して、実際より大きく誇張しています。

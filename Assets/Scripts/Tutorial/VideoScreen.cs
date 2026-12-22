@@ -120,23 +120,36 @@ namespace MouthOfGod.Tutorial
         bool _ended;
         bool _skip;
         bool _shown; // 画面を出したかです。出していなければ、隠す物を戻しません
+        bool _behindCurtain;
         Vector3 _flatForward = Vector3.forward;
 
         /// <summary>流しているとき <see langword="true"/> です。読み込みとフェードの間も含みます。</summary>
         public bool IsBusy { get; private set; }
 
+        /// <summary>画面が出きって、周りの物が見えないとき <see langword="true"/> です。</summary>
+        public bool IsFullyShown { get; private set; }
+
+        /// <summary>終わりまで流し、最後の画のまま <see cref="Skip"/> を待っているとき <see langword="true"/> です。</summary>
+        /// <remarks><see cref="Play"/> に <see langword="true"/> を渡したときだけ、この状態になります。</remarks>
+        public bool IsHoldingLastFrame { get; private set; }
+
         /// <summary>流せる動画が入っているとき <see langword="true"/> です。</summary>
         public bool HasVideo => clip != null || !string.IsNullOrEmpty(streamingAssetsFile);
 
         /// <summary>動画を流し始めます。</summary>
+        /// <param name="behindCurtain">
+        /// 霞の中で出し入れするなら <see langword="true"/> です。
+        /// フェードせずにすぐ出し、終わっても、霞が閉じて <see cref="Skip"/> が呼ばれるまで最後の画を残します。
+        /// </param>
         /// <remarks>
         /// 終わるまで <see cref="IsBusy"/> が <see langword="true"/> です。
         /// もう流していれば、何もしません。
         /// </remarks>
-        public void Play()
+        public void Play(bool behindCurtain = false)
         {
             if (IsBusy) return;
             IsBusy = true;
+            _behindCurtain = behindCurtain;
             _skip = false;
             StartCoroutine(Run());
         }
@@ -188,7 +201,8 @@ namespace MouthOfGod.Tutorial
             PlaceInFront(true);
             SetVisible(true);
             _player.Play();
-            yield return Fade(0f, 1f);
+            yield return Fade(0f, 1f, _behindCurtain ? 0f : fadeSeconds);
+            IsFullyShown = true;
 
             float played = 0f;
             while (!_ended && !_skip && (maxSeconds <= 0f || played < maxSeconds))
@@ -197,7 +211,14 @@ namespace MouthOfGod.Tutorial
                 yield return null;
             }
 
-            yield return Fade(1f, 0f);
+            if (_behindCurtain && !_skip)
+            {
+                IsHoldingLastFrame = true;
+                while (!_skip) yield return null;
+                Cleanup();
+                yield break;
+            }
+            yield return Fade(1f, 0f, fadeSeconds);
             Cleanup();
         }
 
@@ -260,17 +281,12 @@ namespace MouthOfGod.Tutorial
             => videoWidth > 0 && videoHeight > 0 ? width * videoHeight / videoWidth : width * 9f / 16f;
 
         // 画面と暗い球の透明度、動画の音量を、from から to へ変えます。
-        IEnumerator Fade(float from, float to)
+        IEnumerator Fade(float from, float to, float seconds)
         {
-            if (fadeSeconds <= 0f)
+            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
             {
-                SetAlpha(to);
-                yield break;
-            }
-            for (float t = 0f; t < fadeSeconds; t += Time.unscaledDeltaTime)
-            {
-                SetAlpha(Mathf.Lerp(from, to, t / fadeSeconds));
-                if (_player != null) _player.SetDirectAudioVolume(0, volume * Mathf.Lerp(from, to, t / fadeSeconds));
+                SetAlpha(Mathf.Lerp(from, to, t / seconds));
+                if (_player != null) _player.SetDirectAudioVolume(0, volume * Mathf.Lerp(from, to, t / seconds));
                 yield return null;
             }
             SetAlpha(to);
@@ -421,6 +437,8 @@ namespace MouthOfGod.Tutorial
         {
             if (_player != null) _player.Stop();
             if (_shown) SetVisible(false);
+            IsFullyShown = false;
+            IsHoldingLastFrame = false;
             IsBusy = false;
         }
 

@@ -44,7 +44,7 @@ Unity Hub の `Add project from disk` で開きます。初回は `Library/` を
 
 ### シーン
 
-- 体験を動かす共有のシーンは、`Assets/Scenes/Main.unity` の 1 つだけです。`feature/`・`fix/` では `Main` を編集しません。`Main` を触るときは `scene/` を使います。
+- 体験を動かす共有のシーンは、本編の `Assets/Scenes/Main.unity` と、チュートリアルの `Assets/Scenes/Tutorial.unity` の 2 つです。`feature/`・`fix/` では、この 2 つを編集しません。触るときは `scene/` を使います。
 - 動作の確認は、自分専用のシーン `Assets/Scenes/Sandbox/<名前>_<機能>.unity` で行います。人のサンドボックスは触りません。
 - `.unity`・`.prefab` は、Git でマージしません。競合したら、どちらかを採用します。Scene Fusion を使うときの決まりは [docs/scene-fusion.md](docs/scene-fusion.md) にあります。
 

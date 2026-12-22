@@ -155,3 +155,5 @@ MonoBehaviour:
   - field: mountain
     texture: placeholder-b
   icon: {fileID: 2800000, guid: cf96ebf4b4f358f44a0aaacbdc77ad0b, type: 3}
+  backLine: The chestnuts are back!
+  backVoice: {fileID: 8300000, guid: 4da0c51a77d4411ba9f3a877be8e1063, type: 3}

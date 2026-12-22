@@ -984,6 +984,7 @@ GameObject:
   - component: {fileID: 6938386719692447895}
   - component: {fileID: 2842539237835768984}
   - component: {fileID: 7631751102214086151}
+  - component: {fileID: 7919295495834099231}
   m_Layer: 0
   m_Name: QuestRig
   m_TagString: Untagged
@@ -1622,3 +1623,16 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4821094751236805102, guid: 7b3d1e5a9c2f4086a1d4e8f06c5b2a93, type: 3}
   m_PrefabInstance: {fileID: 8818633911344834809}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7919295495834099231
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6352577637771783817}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed2e9adbc7bc40bda1826b7e94ae0ca3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  labelSeconds: 1.5

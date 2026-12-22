@@ -12,6 +12,10 @@ namespace MouthOfGod.Village
     /// 同時に出せる欲しい物は <see cref="MaxOpen"/> までです。
     /// </para>
     /// <para>
+    /// 止めたステップ（<see cref="SetBlocked"/>）は、済むまで欲しい物として出しません。
+    /// 助かるはずの村人が倒れたときに使います。
+    /// </para>
+    /// <para>
     /// ステップは、0 から始まる番号で指します。
     /// 範囲の外の番号を渡しても、例外は投げません。
     /// </para>
@@ -20,6 +24,7 @@ namespace MouthOfGod.Village
     {
         readonly GameObject[] _wants;
         readonly bool[] _done;
+        readonly bool[] _blocked;
         readonly List<int> _open = new List<int>(); // 出ているステップを、出した順（古い順）に持ちます
 
         /// <param name="wants">
@@ -33,6 +38,7 @@ namespace MouthOfGod.Village
             var count = wants?.Count ?? 0;
             _wants = new GameObject[count];
             _done = new bool[count];
+            _blocked = new bool[count];
             for (var i = 0; i < count; i++) _wants[i] = wants[i];
             MaxOpen = maxOpen < 1 ? 1 : maxOpen;
         }
@@ -67,6 +73,25 @@ namespace MouthOfGod.Village
         /// <returns>済んでいれば <see langword="true"/> です。範囲の外なら <see langword="false"/> を返します。</returns>
         public bool IsDone(int index) => index >= 0 && index < _done.Length && _done[index];
 
+        /// <summary>そのステップを止めているかを返します。</summary>
+        /// <param name="index">ステップの番号です。</param>
+        /// <returns>止めていれば <see langword="true"/> です。範囲の外なら <see langword="false"/> を返します。</returns>
+        public bool IsBlocked(int index) => index >= 0 && index < _blocked.Length && _blocked[index];
+
+        /// <summary>
+        /// ステップを止めるか、止めるのをやめます。
+        /// 止めると、出ていた欲しい物は届かないまま閉じます。
+        /// </summary>
+        /// <param name="index">ステップの番号です。範囲の外なら何もしません。</param>
+        /// <param name="blocked">止めるなら <see langword="true"/>、やめるなら <see langword="false"/> です。</param>
+        /// <returns>止めたことで欲しい物を閉じたときは <see langword="true"/> を返します。</returns>
+        public bool SetBlocked(int index, bool blocked)
+        {
+            if (index < 0 || index >= _blocked.Length) return false;
+            _blocked[index] = blocked;
+            return blocked && _open.Remove(index);
+        }
+
         public int DoneCount
         {
             get
@@ -77,14 +102,24 @@ namespace MouthOfGod.Village
             }
         }
 
-        public bool IsComplete => DoneCount == Count;
+        /// <summary>欲しい物があるステップが、すべて済んだとき <see langword="true"/> です。</summary>
+        /// <remarks>欲しい物が空のステップは出せないので、数えません。数えると、いつまでも済みません。</remarks>
+        public bool IsComplete
+        {
+            get
+            {
+                for (var i = 0; i < _wants.Length; i++)
+                    if (_wants[i] != null && !_done[i]) return false;
+                return true;
+            }
+        }
 
-        // まだ済んでおらず、出てもおらず、欲しい物があるステップだけを出せます。
-        bool CanIssue(int index) => !_done[index] && !_open.Contains(index) && _wants[index] != null;
+        // まだ済んでおらず、止めておらず、出てもおらず、欲しい物があるステップだけを出せます。
+        bool CanIssue(int index) => !_done[index] && !_blocked[index] && !_open.Contains(index) && _wants[index] != null;
 
         /// <summary>並び順で次に出すステップです。</summary>
         /// <value>
-        /// まだ済んでおらず、出てもおらず、欲しい物があるステップのうち、最初の物です。
+        /// まだ済んでおらず、止めておらず、出てもおらず、欲しい物があるステップのうち、最初の物です。
         /// 無ければ -1 です。
         /// </value>
         public int NextIndex
@@ -225,12 +260,13 @@ namespace MouthOfGod.Village
 
         /// <summary>
         /// すべてのステップを、まだの状態に戻します。
-        /// 出ていた欲しい物も閉じます。
+        /// 出ていた欲しい物を閉じ、止めていたステップも戻します。
         /// </summary>
         public void Reset()
         {
             _open.Clear();
             for (var i = 0; i < _done.Length; i++) _done[i] = false;
+            for (var i = 0; i < _blocked.Length; i++) _blocked[i] = false;
         }
     }
 }

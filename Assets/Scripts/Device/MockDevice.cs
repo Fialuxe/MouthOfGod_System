@@ -7,7 +7,7 @@ namespace MouthOfGod.Device
 {
     /// <summary>
     /// 触感デバイスが無くても動かせる <see cref="IDevice"/> です。
-    /// Quest の手やコントローラで、「噛む」「決定する」を代わりにします。
+    /// フォークを口に入れると噛み始め、コントローラやキーで決定します。
     /// </summary>
     /// <remarks>
     /// <para>
@@ -15,6 +15,8 @@ namespace MouthOfGod.Device
     /// 実機のデバイスができたら、リグの Device を差し替えます。
     /// </para>
     /// <para>
+    /// 雲の付いたフォークが口に入っている間は、噛んでいることにします。
+    /// フォークは、親のリグの <see cref="PlayerRig.Fork"/> から受け取ります。
     /// 噛み始めに <see cref="Bitten"/> を出します。
     /// 噛んでいる間は、一定間隔で食感を切り替えて <see cref="TextureChanged"/> を出します。
     /// 決定の操作で <see cref="Confirmed"/> を出します。
@@ -27,16 +29,16 @@ namespace MouthOfGod.Device
     /// </remarks>
     public sealed class MockDevice : MonoBehaviour, IDevice
     {
-        [Tooltip("噛んでいる間に順に切り替わる食感 ID。既定はプレースホルダー。実際の ID に差し替える。Play 中に変えても反映されない")]
+        [Tooltip("噛んでいる間に切り替わる食感 ID。本編で使う。チュートリアルでは、各段が数を絞る。始まりと向きは、噛むたびにランダム。既定はプレースホルダー。実際の ID に差し替える。Play 中に変えても反映されない")]
         [SerializeField] string[] textureIds = { "placeholder-a", "placeholder-b", "placeholder-c", "placeholder-d", "placeholder-e", "placeholder-f" };
 
-        [Tooltip("食感が切り替わる間隔（秒）。暫定。Play 中に変えても反映されない")]
+        [Tooltip("本編で、食感が切り替わる間隔（秒）。暫定。チュートリアルの間隔は、各段の Texture Seconds。Play 中に変えても反映されない")]
         [SerializeField] float switchIntervalSeconds = 1.5f;
 
-        [Tooltip("操作のしかた。Any: 手・コントローラのどちらでも。Hand: 両手のハンドトラッキング（右手で棒を持ち、左手を握って噛み、左手のつまみで決定）。RightController: 右コントローラ 1 本（棒は右コントローラに付いたまま、右トリガーで噛み、右 A ボタンで決定）。キーボードとゲームパッドは、どのモードでも効く。Play 中に変えてもよい")]
+        [Tooltip("操作のしかた。Any: 手・コントローラのどちらでも。Hand: 両手のハンドトラッキング（右手で棒を持ち、左手のつまみで決定）。RightController: 右コントローラ 1 本（棒は右コントローラに付いたまま、右トリガーで噛み、右 A ボタンで決定）。キーボードとゲームパッドは、どのモードでも効く。Play 中に変えてもよい")]
         [SerializeField] MockInputMode inputMode = MockInputMode.Any;
 
-        [Tooltip("噛む操作（押している間が噛んでいる間）。Inspector でバインドを変えられる。暫定: Quest 右トリガー / 左手を握る（ハンドトラッキング） / Space / ゲームパッド A")]
+        [Tooltip("フォークを口に入れずに試すときの、噛む操作（押している間が噛んでいる間）。ふだんは、雲の付いたフォークを口に入れるだけで噛み始める。Inspector でバインドを変えられる。暫定: Quest 右トリガー / Space / ゲームパッド A")]
         [SerializeField] InputAction biteAction = new InputAction("Bite", InputActionType.Button, "<XRController>{RightHand}/triggerPressed");
 
         [Tooltip("決定操作。Inspector でバインドを変えられる。暫定: Quest 右 A ボタン / 左手のつまみ（ハンドトラッキング） / Enter / ゲームパッド Start。実機の「ハードのボタン 1 つ」の代わり")]
@@ -46,6 +48,8 @@ namespace MouthOfGod.Device
         [SerializeField] bool logEvents = true;
 
         MockDeviceLogic _logic;
+        IFork _fork;
+        bool _isBiteHeld;
 
         [Tooltip("デバイスの内容量（0〜100 %）。先端に表示する。Inspector で動かして試せる")]
         [SerializeField, Range(0f, 100f)] float contentPercent;
@@ -69,7 +73,7 @@ namespace MouthOfGod.Device
         /// <inheritdoc/>
         public TextureId Current => _logic != null ? _logic.Current : TextureId.None;
 
-        /// <summary>噛む操作を押している間 <see langword="true"/> です。<see cref="MockDeviceModel"/> が表示に使います。</summary>
+        /// <summary>噛んでいる間 <see langword="true"/> です。<see cref="MockDeviceModel"/> が表示に使います。</summary>
         public bool IsBiting => _logic != null && _logic.IsBiting;
 
         /// <inheritdoc/>
@@ -81,6 +85,27 @@ namespace MouthOfGod.Device
         /// <inheritdoc/>
         public event Action Bitten;
 
+        /// <summary>
+        /// 実機のハードウェアの確定ボタンが押されたことを知らせます。決定の操作と同じに扱います。
+        /// </summary>
+        /// <remarks>
+        /// <see cref="DeviceActuator"/> が、実機から確定ボタンの知らせを受けたときに呼びます。
+        /// 噛んでいるかどうかは見ません。決定の操作と同じく、いまの食感を付けて <see cref="Confirmed"/> を出します。
+        /// </remarks>
+        public void PressConfirm()
+        {
+            _logic?.Confirm();
+        }
+
+        /// <summary>出す食感と間隔を、一時的に変えます。</summary>
+        /// <param name="ids">出す食感の ID です。配列への参照を持ち続けます。</param>
+        /// <param name="intervalSeconds">切り替わる間隔（秒）です。食感が 1 つなら使いません。</param>
+        /// <remarks>使い終わったら <see cref="UseAllTextures"/> で戻します。</remarks>
+        public void UseTextures(string[] ids, float intervalSeconds) => _logic?.UseTextures(ids, intervalSeconds);
+
+        /// <summary>出す食感と間隔を、Inspector で決めた物に戻します。</summary>
+        public void UseAllTextures() => _logic?.UseTextures(textureIds, switchIntervalSeconds);
+
         void Reset() => AddFallbackBindings();
 
         // Quest が無くても、キーボードやゲームパッドで試せるようにします。
@@ -89,7 +114,6 @@ namespace MouthOfGod.Device
         {
             AddBindingOnce(biteAction, "<Keyboard>/space");
             AddBindingOnce(biteAction, "<Gamepad>/buttonSouth");
-            AddBindingOnce(biteAction, "<HandInteraction>{LeftHand}/graspValue");  // 左手を握っている間。右手は棒を持つのに使います
             AddBindingOnce(confirmAction, "<Keyboard>/enter");
             AddBindingOnce(confirmAction, "<Gamepad>/startButton");
             AddBindingOnce(confirmAction, "<HandInteraction>{LeftHand}/pinchValue");  // 左手のつまみ
@@ -111,7 +135,7 @@ namespace MouthOfGod.Device
 
         void Awake()
         {
-            _logic = new MockDeviceLogic(textureIds, switchIntervalSeconds);
+            _logic = new MockDeviceLogic(textureIds, switchIntervalSeconds, max => UnityEngine.Random.Range(0, max));
             _logic.TextureChanged += id => TextureChanged?.Invoke(id);
             _logic.Confirmed += id => Confirmed?.Invoke(id);
             _logic.Bitten += () => Bitten?.Invoke();
@@ -125,6 +149,8 @@ namespace MouthOfGod.Device
 
         void OnEnable()
         {
+            PlayerRig rig = PlayerRig.Of(this);
+            _fork = rig != null ? rig.Fork : null;
             biteAction.started += OnBiteStarted;
             biteAction.canceled += OnBiteCanceled;
             confirmAction.performed += OnConfirm;
@@ -139,18 +165,34 @@ namespace MouthOfGod.Device
             confirmAction.performed -= OnConfirm;
             biteAction.Disable();
             confirmAction.Disable();
+            _isBiteHeld = false;
+            _fork = null;
             _logic.EndBite();  // 押したまま無効になっても、噛んでいる状態を残しません
         }
 
         // Any のときだけ、action の知らせで動かします。ほかのモードは Update で読みます。
         void OnBiteStarted(InputAction.CallbackContext _)
         {
-            if (inputMode == MockInputMode.Any) _logic.BeginBite();
+            if (inputMode == MockInputMode.Any) HoldBite(true);
         }
 
         void OnBiteCanceled(InputAction.CallbackContext _)
         {
-            if (inputMode == MockInputMode.Any) _logic.EndBite();
+            if (inputMode == MockInputMode.Any) HoldBite(false);
+        }
+
+        // 1 フレームの間に押して離しても噛んだことになるよう、Update を待たずに反映します。
+        void HoldBite(bool held)
+        {
+            _isBiteHeld = held;
+            RefreshBiting();
+        }
+
+        void RefreshBiting()
+        {
+            bool isCloudInMouth = _fork != null && _fork.IsLoaded && _fork.InMouth;
+            if (_isBiteHeld || isCloudInMouth) _logic.BeginBite();
+            else _logic.EndBite();
         }
 
         void OnConfirm(InputAction.CallbackContext _)
@@ -158,7 +200,7 @@ namespace MouthOfGod.Device
             if (inputMode == MockInputMode.Any) _logic.Confirm();
         }
 
-        bool _bitePressed, _confirmPressed;
+        bool _confirmPressed;
         MockInputMode _lastMode;
 
         void Update()
@@ -167,7 +209,8 @@ namespace MouthOfGod.Device
             if (inputMode != _lastMode)
             {
                 _lastMode = inputMode;
-                _bitePressed = _confirmPressed = false;
+                _isBiteHeld = false;
+                _confirmPressed = false;
                 _logic.EndBite();
             }
 
@@ -177,16 +220,14 @@ namespace MouthOfGod.Device
             // あとから押した操作（右トリガーなど）の知らせが来ず、噛めなくなるためです。
             if (inputMode != MockInputMode.Any)
             {
-                bool bite = MockInput.AnyPressed(inputMode, biteAction);
-                if (bite && !_bitePressed) _logic.BeginBite();
-                else if (!bite && _bitePressed) _logic.EndBite();
-                _bitePressed = bite;
+                _isBiteHeld = MockInput.AnyPressed(inputMode, biteAction);
 
                 bool confirm = MockInput.AnyPressed(inputMode, confirmAction);
                 if (confirm && !_confirmPressed) _logic.Confirm();
                 _confirmPressed = confirm;
             }
 
+            RefreshBiting();
             _logic.Tick(Time.deltaTime);
         }
     }

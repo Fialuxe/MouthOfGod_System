@@ -3,10 +3,11 @@ using UnityEngine;
 
 namespace MouthOfGod.Flow
 {
-    /// <summary>エンディングです。届けた数を伝え、巫女が締めくくります。</summary>
+    /// <summary>エンディングです。助かった村の前で、届けた数を伝え、巫女がお礼を言います。</summary>
     /// <remarks>
     /// セリフは仮です。#357 で確定します。
-    /// 結果の文字は場面が終わっても残し、やり直すときに消します。
+    /// ヘッドセットを外す案内は、このあとの <see cref="Farewell"/> が出します。
+    /// 結果の文字は、そこへ移る霞の中で消えます。
     /// </remarks>
     public sealed class Ending : Chapter
     {
@@ -18,7 +19,6 @@ namespace MouthOfGod.Flow
 
         [Header("声（空なら字幕だけ）")]
         [SerializeField] AudioClip thanksVoice;
-        [SerializeField] AudioClip byeVoice;
 
         protected override async Awaitable Run()
         {
@@ -31,13 +31,19 @@ namespace MouthOfGod.Flow
             }
 
             if (scoreBoard == null) scoreBoard = FindFirstObjectByType<ScoreBoard>();
-            if (scoreBoard != null) scoreBoard.ShowFinalScore(MainGame.Score, answered);
+            if (scoreBoard != null) scoreBoard.ShowFinalScore(MainGame.Score, answered, BannerFor(MainGame.End));
 
             Miko.Follow();
             await Miko.Say(result);
             await Miko.Say("Thank you, our god. The villagers will remember this day.", thanksVoice);
-            await Miko.Say("You may take off the headset now.", byeVoice);
         }
+
+        static string BannerFor(MainGame.EndKind end) => end switch
+        {
+            MainGame.EndKind.TimeUp => "TIME UP!",
+            MainGame.EndKind.AllAnswered => "ALL ANSWERED!",
+            _ => "FINISHED!",
+        };
 
         protected internal override void OnRestart()
         {

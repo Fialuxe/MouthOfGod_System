@@ -23,6 +23,14 @@ namespace MouthOfGod.Flow
         /// <summary>光と寄せをやめ、元に戻します。</summary>
         public static void Calm() => Part?.Calm();
 
+        /// <summary>雲を出すか、すべて隠します。</summary>
+        /// <param name="shown">出すなら <see langword="true"/> です。</param>
+        /// <remarks>体験の終わりに隠します。雲が残っていると、まだ続きがあるように見えるためです。</remarks>
+        public static void SetShown(bool shown)
+        {
+            if (Part != null) Part.gameObject.SetActive(shown);
+        }
+
         // シーンが変わって部品が消えていたら、探し直します。
         static CloudGlow Part
         {

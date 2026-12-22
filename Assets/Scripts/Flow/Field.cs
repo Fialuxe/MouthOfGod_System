@@ -30,6 +30,12 @@ namespace MouthOfGod.Flow
         /// <summary>欲しい物が 1 つ以上出ているとき <see langword="true"/> です。</summary>
         public bool IsOpen => _requests != null && _requests.IsOpen;
 
+        /// <summary>まだ出せる欲しい物があるとき <see langword="true"/> です。倒れた村人の欲しい物は、出せません。</summary>
+        public bool CanOpen => _requests != null && _requests.CanOpen;
+
+        /// <summary>欲しい物が、すべて届いたとき <see langword="true"/> です。</summary>
+        public bool IsAllAnswered => _requests is FieldStages stages && stages.IsAllAnswered;
+
         /// <summary>指定した ID のフィールドを引きます。</summary>
         /// <param name="id">フィールドの ID です。"village"・"sea" などです。</param>
         /// <returns>

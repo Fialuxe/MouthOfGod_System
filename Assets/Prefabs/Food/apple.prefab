@@ -101,6 +101,8 @@ MonoBehaviour:
   - field: mountain
     texture: placeholder-f
   icon: {fileID: 2800000, guid: 0b3279c6ff2c0a442a587ba110cc56c9, type: 3}
+  backLine: The apples are back!
+  backVoice: {fileID: 8300000, guid: 49dafee131954ce3b6823b15a19d180c, type: 3}
 --- !u!1001 &5142732853117680219
 PrefabInstance:
   m_ObjectHideFlags: 0
