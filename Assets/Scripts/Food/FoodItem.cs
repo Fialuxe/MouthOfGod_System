@@ -43,8 +43,20 @@ namespace MouthOfGod.Food
         [Tooltip("村人の吹き出しに出す、この食べ物の絵。空なら、吹き出しには名前の文字を出す")]
         [SerializeField] Texture2D icon;
 
+        [Tooltip("欲しがっていた人に届いたとき、巫女が言う文です。空なら何も言いません。続けて届いても間に合うよう、短くします。")]
+        [SerializeField] string backLine = "";
+
+        [Tooltip("上の文の声です。空なら字幕だけです。")]
+        [SerializeField] AudioClip backVoice;
+
         /// <inheritdoc/>
         public Texture2D Icon => icon;
+
+        /// <summary>欲しがっていた人に届いたとき、巫女が言う文です。空なら何も言いません。</summary>
+        public string BackLine => backLine;
+
+        /// <summary><see cref="BackLine"/> の声です。<see langword="null"/> なら字幕だけです。</summary>
+        public AudioClip BackVoice => backVoice;
 
         [NonSerialized] GameObject _source;
 

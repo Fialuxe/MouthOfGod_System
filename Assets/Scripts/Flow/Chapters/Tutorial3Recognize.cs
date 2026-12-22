@@ -11,6 +11,7 @@ namespace MouthOfGod.Flow
 
         [Header("声（空なら字幕だけ）")]
         [SerializeField] AudioClip askVoice;
+        [SerializeField] AudioClip backVoice;
         [SerializeField] AudioClip findVoice;
 
         protected override async Awaitable Run()
@@ -19,7 +20,8 @@ namespace MouthOfGod.Flow
             StartFeeling();
             Clouds.Glow();
             Miko.SayNow($"Now, the {wantedFood.name}. Trust your mouth.", askVoice);
-            if (!await LetChoose(watch, wantedFood, findVoice)) await SayMoveOn();
+            var back = new Hint($"The {wantedFood.name} is back, too!", backVoice);
+            if (!await LetChoose(watch, wantedFood, back, findVoice)) await SayMoveOn();
         }
     }
 }

@@ -48,12 +48,12 @@
 | 値 | いま | 場所 | 根拠 |
 |---|---|---|---|
 | 出す食感 | 上の表 | 各段の Textures | 上の節にあります |
-| 食感が入れ替わる間隔 | 4 秒 | 各段の Texture Seconds | 実機のモーターは、100 % 動くのに約 1 秒かかる設定です（`MS_PER_PERCENT` が 10）。残りの 3 秒以上が、味わう時間です。本編で味わえる時間は約 1.3 秒なので、その 2 倍を超えます |
+| 食感が入れ替わる間隔 | 4 秒 | 各段の Texture Seconds | 実機のモーターが動く時間は、長くて約 1 秒です。この速さは `MS_PER_PERCENT` で決まり、値は 10 です。4 秒からこの 1 秒を引いた 3 秒以上が、味わう時間です。本編で味わえる時間は約 1.3 秒なので、その 2 倍を超えます |
 | 影の濃さ（一・二・四） | 0.75 | 各段の Shadow Opacity | 霞との明るさの比が、画像の実測で 3.4〜3.6 対 1 です。WCAG 2.1 が図形に求める 3 対 1 を超えます |
 | 影の濃さ（三） | 0.35 | 同じ | 明るさの比が 1.6 対 1 です。3 対 1 を下回るように、はっきりした影の半分以下の濃さにしました |
 | 影が遅れて出る時間 | 1 秒 | `Food Shadow` の Appear After Seconds | モーターが動き終わるまでの、最長の時間に合わせました |
 | 影の位置と大きさ | 0.7 m 先、12 度上、0.12 m | `Food Shadow` | 字幕と同じ距離です。字幕は 12 度下に出るので、反対側に置きました |
-| 四の段の時間 | 180 秒 | 四の段の Give Up Seconds | 村の前と海の前で 2 回試します。前は 2 つの段に分かれていて、合計が 180 秒でした |
+| 四の段の時間 | 180 秒 | 四の段の Give Up Seconds | 村の前と海の前で、1 回ずつ試します。1 回を 90 秒と考え、合計を 180 秒にしています |
 | 催促 | 10 秒と、その 15 秒後 | 各段の First / Second Hint Seconds | 前からの仮の値です。根拠はありません |
 | 本編の間隔 | 1.5 秒 | `MockDevice` の Switch Interval Seconds | 前からの暫定の値です。変えていません |
 
@@ -103,10 +103,12 @@ WCAG の基準は [Understanding SC 1.4.11](https://www.w3.org/WAI/WCAG21/Unders
 | 一 | Now bring it to your mouth. | 刺した | Mouth Voice | 済 |
 | 一 | Can you feel it? | 口に入れた | Feel Voice | 新 |
 | 一 | Look! A blessing, born from your mouth! | 食べ物が生まれた | First Blessing Voice | 新 |
-| 二 | Now, create the apple the villagers once offered you. | 段の始まり | Create Apple Voice | 新 |
+| 二 | Now, create the apple again. | 段の始まり | Create Apple Voice | 新 |
 | 二 | When you feel the apple, press the button. | 初めて口に入れた | When You Feel Voice | 新 |
+| 二 | The apple is back! | りんごが生まれた。名前を言う文より先に言う | Back Voice | 新 |
 | 二 | Now, find the apple. | りんご以外が生まれた | Find Voice | 新 |
 | 三 | Now, the chestnut. Trust your mouth. | 段の始まり | Ask Voice | 新 |
+| 三 | The chestnut is back, too! | くりが生まれた。名前を言う文より先に言う | Back Voice | 新 |
 | 三 | Now, find the chestnut. | くり以外が生まれた | Find Voice | 新 |
 | 四 | Stand before the village, and taste a cloud. | 段の始まり | At Village Voice | 新 |
 | 四 | The village is before you, on the left. | 村の前に着かない。または別の場所で生んだ | Village Hint Voice | 新 |
@@ -114,13 +116,40 @@ WCAG の基準は [Understanding SC 1.4.11](https://www.w3.org/WAI/WCAG21/Unders
 | 四 | Now, go to the sea. | 上の文のあと、海の前にいない | Go To Sea Voice | 新 |
 | 四 | Face the one who wants it, and create the fish. | 初めて海の前に着いた | Face Voice | 新 |
 | 四 | Not quite. Face the one who wants it. | 魚が 3 秒たっても届かない | Missed Voice | 新 |
-| 四 | Splendid! | 魚が届いた | Splendid Voice | 済 |
+| 四 | The fish are back! | 魚が届いた | 下の節の、魚の欄 | 新 |
 | 四 | Go where they call, and create what they need. | 段の終わり | Where They Call Voice | 新 |
 | 四 | Now you are a true god. The village awaits you. | 魚を届けた人だけ | Awaits Voice | 新 |
 
+### 恵みが戻ったときの文
+
+欲しがっていた人に食べ物が届くと、巫女が「〇〇 are back!」と言います。何が変わったかを言葉でも伝え、変化に気づいてもらうためです。元の依頼は #392 です。
+
+| フィールド | 文 |
+|---|---|
+| 村 | The pumpkins are back! |
+| 村 | The carrots are back! |
+| 村 | The turnips are back! |
+| 村 | The tomatoes are back! |
+| 草原 | The pigs are back! |
+| 草原 | The sheep are back! |
+| 草原 | The cows are back! |
+| 海 | The shells are back! |
+| 海 | The shrimp are back! |
+| 海 | The fish are back! |
+| 山 | The mushrooms are back! |
+| 山 | The apples are back! |
+| 山 | The chestnuts are back! |
+
+- 文と声は、食べ物の Prefab（`Assets/Prefabs/Food/`）の `FoodItem` にあります。欄は Back Line と Back Voice です。
+- 本編と四の段が、同じ文と声を使います。
+- 違う物が届いたときは言いません。
+- 続けて届いたら、前の文を 1 秒は見せてから、新しい文に切り替えます。
+- 二の段と三の段だけは「The apple is back!」のように 1 つの形で言います。ここでは、食べ物を 1 つ生むだけだからです。
+- 鶏は、欲しがる人がまだいないので、文を入れていません。
+
 ### 声の作り直し
 
-作る声は 28 本です。ElevenLabs の「Ivy」の利用条件は確認済みで、作り直してよいと決まっています。
+作る声は 43 本です。ElevenLabs の「Ivy」の利用条件は確認済みで、作り直してよいと決まっています。
 
 ElevenLabs の鍵も、声を作るスクリプトも、このリポジトリにはありません。声は、ElevenLabs を使える人が作る必要があります。
 

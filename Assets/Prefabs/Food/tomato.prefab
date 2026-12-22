@@ -101,6 +101,8 @@ MonoBehaviour:
   - field: village
     texture: placeholder-b
   icon: {fileID: 2800000, guid: 073f0664e032ea5428bf1ec77fe92d8d, type: 3}
+  backLine: The tomatoes are back!
+  backVoice: {fileID: 0}
 --- !u!1001 &2305826227037726998
 PrefabInstance:
   m_ObjectHideFlags: 0
