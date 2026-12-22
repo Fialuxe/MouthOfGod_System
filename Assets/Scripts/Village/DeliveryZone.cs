@@ -166,7 +166,16 @@ namespace MouthOfGod.Village
 
         static void Emit(GameObject effect, GameObject food, DeliveryFx fx)
         {
-            if (effect != null) Instantiate(effect, food.transform.position, Quaternion.identity, fx.FxParent);
+            if (effect != null) Instantiate(effect, BottomOf(food), Quaternion.identity, fx.FxParent);
+        }
+
+        // 食べ物が地面に触れている高さです。墨のしみと焦げ跡を、地面に置くために使います。
+        static Vector3 BottomOf(GameObject food)
+        {
+            var position = food.transform.position;
+            foreach (var collider in food.GetComponentsInChildren<Collider>())
+                if (!collider.isTrigger) position.y = Mathf.Min(position.y, collider.bounds.min.y);
+            return position;
         }
 
         IFieldRequests ResolveField()

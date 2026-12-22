@@ -14,7 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   helpedVillagerVisualEffect: {fileID: 772552648908948963, guid: 1c69f29e0c297bf4ebdaebcff211bc15, type: 3}
   requestFulfilledSound: {fileID: 8300000, guid: 0bcc453625d2402cb5c033ed93376889, type: 3}
-  wrongFoodVisualEffect: {fileID: 6233896487566191122, guid: 6b970a0df6c0ec944badb25a95c1f71c, type: 3}
+  wrongFoodVisualEffect: {fileID: 3775727443753196815, guid: d21889baa7a5c2abd0beb2ec72d21625, type: 3}
+  wrongFoodParticles: {fileID: 383045910161563635, guid: 926de65ecd9289650c2815b473849f71, type: 3}
+  wrongFoodFire: {fileID: 104514937452438635, guid: e8090c0d3baae33baee6bb5615427121, type: 3}
+  burnSeconds: 2.6
   wrongFoodSounds:
   - {fileID: 8300000, guid: e6b17e44fadc4f2685229e48536f897f, type: 3}
   - {fileID: 8300000, guid: de0c996ce9f44d13964a39c9c9688418, type: 3}
