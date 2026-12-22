@@ -6,7 +6,7 @@ namespace MouthOfGod.Flow
     /// 場面 1 つの土台です。プロローグ・チュートリアル・本編・エンディングは、これを継いで <see cref="Run"/> を書きます。
     /// </summary>
     /// <remarks>
-    /// <see cref="TutorialHandler"/> の子に並べた順に、上から流れます。
+    /// <see cref="Stage"/> の子に並べた順に、上から流れます。
     /// </remarks>
     public abstract class Chapter : MonoBehaviour
     {

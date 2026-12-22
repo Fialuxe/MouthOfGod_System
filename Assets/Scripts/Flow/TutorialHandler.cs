@@ -1,18 +1,24 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using MouthOfGod.Tutorial;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 namespace MouthOfGod.Flow
 {
     /// <summary>
-    /// 体験の進行役です。子に並べた場面（<see cref="Chapter"/>）を、上から順に流します。
+    /// 体験の進行役です。舞台（<see cref="Stage"/>）ごとに、並べた場面（<see cref="Chapter"/>）を上から順に流します。
     /// </summary>
     /// <remarks>
     /// <para>
-    /// シーンに 1 つ置きます。
-    /// スタッフは、今の場面を飛ばすことと、最初からやり直すことができます。
+    /// Main シーンに 1 つ置きます。
+    /// スタッフは、今の場面を飛ばすこと、最初からやり直すこと、チュートリアルと本編を行き来することができます。
+    /// </para>
+    /// <para>
+    /// チュートリアルのシーンから Play すると、チュートリアルから本編へ続けて流します。
+    /// Main シーンから Play すると、本編だけを流します。
     /// </para>
     /// <para>
     /// 無効な子と、<see cref="Chapter"/> が付いていない子は飛ばします。
@@ -26,6 +32,17 @@ namespace MouthOfGod.Flow
 
         [Tooltip("最初からやり直す操作です。左のメニューボタンの 2 秒長押しと、開発用の Backspace キーです。空のままなら、この 2 つを自動で割り当てます。")]
         [SerializeField] InputAction restart = new InputAction("Restart", InputActionType.Button);
+
+        [Tooltip("チュートリアルと本編を行き来する操作です。左の Y の 1 秒長押しと、開発用の T キーです。空のままなら、この 2 つを自動で割り当てます。")]
+        [SerializeField] InputAction switchStage = new InputAction("SwitchStage", InputActionType.Button);
+
+        [Tooltip("チュートリアルのシーンの名前です。Build Settings に登録してあるシーンにします。Main から始めたときは、行き来する操作で初めて読み込みます。")]
+        [SerializeField] string tutorialScene = "Tutorial";
+
+        [Tooltip("舞台を切り替える間、体験者を包む霞です。空なら、すぐ切り替わります。")]
+        [SerializeField] MistCurtain curtain;
+
+        Stage _stage; // いま出している舞台です。
 
         CancellationTokenSource _run;     // 体験全体です。やり直すと取り消します。
         CancellationTokenSource _chapter; // 今の場面です。飛ばすと取り消します。
@@ -51,6 +68,13 @@ namespace MouthOfGod.Flow
                 restart.AddBinding("<XRController>{LeftHand}/menuButton").WithInteraction("hold(duration=2)");
                 restart.AddBinding("<Keyboard>/backspace");
             }
+            if (switchStage.bindings.Count == 0)
+            {
+                switchStage.AddBinding("<XRController>{LeftHand}/secondaryButton").WithInteraction("hold(duration=1)");
+                switchStage.AddBinding("<Keyboard>/t");
+            }
+            if (curtain != null) curtain.CloseNow();
+            switchStage.performed += _ => SwitchStage();
             skip.performed += _ => Skip();
             restart.performed += _ => Restart();
         }
@@ -59,12 +83,14 @@ namespace MouthOfGod.Flow
         {
             skip.Enable();
             restart.Enable();
+            switchStage.Enable();
         }
 
         void OnDisable()
         {
             skip.Disable();
             restart.Disable();
+            switchStage.Disable();
             _run?.Cancel();
         }
 
@@ -73,43 +99,113 @@ namespace MouthOfGod.Flow
         /// <summary>今の場面を飛ばして、次の場面へ進みます。</summary>
         public void Skip() => _chapter?.Cancel();
 
-        /// <summary>フィールドと覚えたことを戻し、最初の場面からやり直します。</summary>
+        /// <summary>覚えたことを消し、最初の場面からやり直します。</summary>
         /// <remarks>
-        /// 流れている場面は取り消します。巫女の声と、残っていた食べ物も消します。
+        /// チュートリアルのシーンが開いていれば、チュートリアルから始めます。開いていなければ、本編から始めます。
         /// Play を始めたときも、これで最初の場面を流します。
         /// </remarks>
+        [ContextMenu("Restart")]
         public void Restart()
+            => Begin(Stage.Find(Stage.StageKind.Tutorial) != null ? Stage.StageKind.Tutorial : Stage.StageKind.Main);
+
+        /// <summary>チュートリアルにいれば本編へ、本編にいればチュートリアルへ移り、その最初の場面から流します。</summary>
+        [ContextMenu("Switch Tutorial / Main")]
+        public void SwitchStage()
+            => Begin(_stage != null && _stage.Kind == Stage.StageKind.Tutorial ? Stage.StageKind.Main : Stage.StageKind.Tutorial);
+
+        // 流れている場面を取り消し、巫女の声と残っていた食べ物を消してから、first の舞台を始めます。
+        void Begin(Stage.StageKind first)
         {
             _run?.Cancel();
             _run = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
             Memory.Clear();
-            foreach (Field field in Field.All) field.Restart();
-            foreach (Chapter chapter in GetComponentsInChildren<Chapter>(true)) chapter.OnRestart();
+            Current = ""; // 前の場面の名前が、次の場面が始まるまで残らないようにします。
+            foreach (Stage stage in FindObjectsByType<Stage>(FindObjectsSortMode.None))
+                foreach (Chapter chapter in stage.GetComponentsInChildren<Chapter>(true)) chapter.OnRestart();
             Miko.Hush();
             Foods.Clear();
-            _ = RunAll(_run.Token);
+            Foods.ClearOverrides();
+            _ = RunAll(first, _run.Token);
         }
 
-        // 子の場面を上から順に流します。run が取り消されたら、途中で抜けます。
-        async Awaitable RunAll(CancellationToken run)
+        // first の舞台から、本編の終わりまで流します。run が取り消されたら、途中で抜けます。
+        async Awaitable RunAll(Stage.StageKind first, CancellationToken run)
         {
-            // ほかの部品の Start が済むよう、1 フレーム待ちます。
-            try { await Awaitable.NextFrameAsync(run); }
-            catch (OperationCanceledException) { return; }
-            foreach (Transform child in transform)
+            try
             {
-                if (!child.gameObject.activeInHierarchy || !child.TryGetComponent(out Chapter chapter)) continue;
-                if (run.IsCancellationRequested) return;
+                // ほかの部品の Start が済むよう、1 フレーム待ちます。
+                await Awaitable.NextFrameAsync(run);
+                if (first == Stage.StageKind.Tutorial)
+                {
+                    Stage tutorial = await FindOrLoadTutorial(run);
+                    if (tutorial != null)
+                    {
+                        await Enter(tutorial, run);
+                        await RunChapters(tutorial, run);
+                        await tutorial.OpenExit(run);
+                    }
+                }
+                Stage main = Stage.Find(Stage.StageKind.Main);
+                await Enter(main, run);
+                await RunChapters(main, run);
+                Current = "";
+                Debug.Log("[Flow] すべての場面が終わりました。");
+            }
+            catch (OperationCanceledException) { } // やり直しです。新しい RunAll が始まっています。
+            catch (Exception e) { Debug.LogException(e); }
+        }
 
+        async Awaitable<Stage> FindOrLoadTutorial(CancellationToken run)
+        {
+            Stage tutorial = Stage.Find(Stage.StageKind.Tutorial);
+            if (tutorial != null) return tutorial;
+            if (!Application.CanStreamedLevelBeLoaded(tutorialScene))
+            {
+                Debug.LogError($"[Flow] シーン「{tutorialScene}」が Build Settings にないので、本編から始めます。", this);
+                return null;
+            }
+            // 読み込みの途中でやり直されたときに、同じシーンを 2 つ開かないようにします。
+            if (!SceneManager.GetSceneByName(tutorialScene).IsValid()) SceneManager.LoadSceneAsync(tutorialScene, LoadSceneMode.Additive);
+            while ((tutorial = Stage.Find(Stage.StageKind.Tutorial)) == null) await Awaitable.NextFrameAsync(run);
+            return tutorial;
+        }
+
+        // 霞で包んでいる間に、舞台を入れ替えます。もう出ている舞台なら、中の物を最初に戻すだけです。
+        async Awaitable Enter(Stage next, CancellationToken run)
+        {
+            if (_stage != next && _stage != null)
+            {
+                if (curtain != null) await curtain.Close(run);
+                Foods.Clear();
+                _stage.Leave();
+            }
+            _stage = next;
+            next.Enter();
+            await Awaitable.NextFrameAsync(run);
+            foreach (Field field in Field.All) field.Restart();
+            if (curtain != null) await curtain.Open(run);
+        }
+
+        // 舞台の場面を、上から順に流します。
+        async Awaitable RunChapters(Stage stage, CancellationToken run)
+        {
+            foreach (Chapter chapter in stage.Chapters)
+            {
+                run.ThrowIfCancellationRequested();
                 var chapterRun = CancellationTokenSource.CreateLinkedTokenSource(run);
                 _chapter = chapterRun;
                 Token = chapterRun.Token;
                 Current = chapter.name;
                 Debug.Log("[Flow] 場面: " + Current);
-                try { await chapter.Play(); }
+                stage.NotifyStarted(chapter);
+                bool completed = false;
+                try
+                {
+                    await chapter.Play();
+                    completed = true;
+                }
                 catch (OperationCanceledException) when (!run.IsCancellationRequested) { Debug.Log("[Flow] 飛ばしました: " + Current); }
-                catch (OperationCanceledException) { return; } // やり直しです。新しい RunAll が始まっています。
-                catch (Exception e) { Debug.LogException(e); } // 1 つの場面が壊れても、体験は止めずに次へ進みます。
+                catch (Exception e) when (e is not OperationCanceledException) { Debug.LogException(e); } // 1 つの場面が壊れても、体験は止めずに次へ進みます。
                 finally
                 {
                     // やり直したあとは、新しい RunAll の場面を消さないように、自分の分だけ片付けます。
@@ -120,9 +216,8 @@ namespace MouthOfGod.Flow
                     }
                     chapterRun.Dispose();
                 }
+                stage.NotifyFinished(chapter, completed);
             }
-            Current = "";
-            Debug.Log("[Flow] すべての場面が終わりました。");
         }
     }
 }
