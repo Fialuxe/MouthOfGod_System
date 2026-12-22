@@ -10,7 +10,7 @@
 | 一 TASTE | e の 1 つ | はっきり | 雲を刺し、口に入れ、ボタンを押す | 操作の順番 |
 | 二 CREATE | a・e の 2 つ | はっきり | りんごの食感で決定する | 食感と物の対応 |
 | 三 CHOOSE | a・c・e の 3 つ | 薄い | くりの食感で決定する | 影に頼らず感じ分けること |
-| 四 DELIVER | e の 1 つ | はっきり | 村の前と海の前で同じ食感を試し、海の人に魚を届ける | 場所で生まれる物が変わることと、狙い方 |
+| 四 DELIVER | e の 1 つ | はっきり | 村の前と海の前で同じ食感を試す。そのあと、海の人に頼まれて魚を届ける | 場所で生まれる物が変わることと、狙い方 |
 | 本編 | 6 つすべて | なし | 困っている人の願いに応える | なし |
 
 - 一から三の段で生まれる物は、本編の山の前と同じです。a はくり、c はきのこ、e はりんごです。
@@ -25,7 +25,7 @@
 正解するまで止めることはしません。次のどちらかで先へ進みます。
 
 - 食感の数と同じ回数だけ試したとき。二の段は 2 回、三の段は 3 回です。
-- 段の時間が切れたとき。一から三の段は 90 秒、四の段は 180 秒です。
+- 段の時間が切れたとき。一から三の段は 90 秒、四の段は 240 秒です。
 
 できなかった人には `Do not worry, our god. Let us go on.` と言います。ほめる文は言いません。
 
@@ -53,7 +53,7 @@
 | 影の濃さ（三） | 0.35 | 同じ | 明るさの比が 1.6 対 1 です。3 対 1 を下回るように、はっきりした影の半分以下の濃さにしました |
 | 影が遅れて出る時間 | 1 秒 | `Food Shadow` の Appear After Seconds | モーターが動き終わるまでの、最長の時間に合わせました |
 | 影の位置と大きさ | 0.7 m 先、12 度上、0.12 m | `Food Shadow` | 字幕と同じ距離です。字幕は 20 度下に出るので、反対側に置きました |
-| 四の段の時間 | 180 秒 | 四の段の Give Up Seconds | 村の前と海の前で、1 回ずつ試します。1 回を 90 秒と考え、合計を 180 秒にしています |
+| 四の段の時間 | 240 秒 | 四の段の Give Up Seconds | 村の前と海の前で 1 回ずつ試し、海でもう 1 回届けます。試す 2 回を 90 秒ずつ、歩かずに済む 3 回目を 60 秒と考えました。仮の値です |
 | 催促 | 10 秒と、その 15 秒後 | 各段の First / Second Hint Seconds | 前からの仮の値です。根拠はありません |
 | 本編の間隔 | 1.5 秒 | `MockDevice` の Switch Interval Seconds | 前からの暫定の値です。変えていません |
 
@@ -115,9 +115,10 @@ WCAG の基準は [Understanding SC 1.4.11](https://www.w3.org/WAI/WCAG21/Unders
 | 三 | Now, find the chestnut. | くり以外が生まれた | Find Voice | 仮 |
 | 四 | Stand before the village, and taste a cloud. | 段の始まり | At Village Voice | 仮 |
 | 四 | The village is before you, on the left. | 村の前に着かない。または別の場所で生んだ | Village Hint Voice | 仮 |
-| 四 | Oh, the people by the sea are troubled. They want fish. | 村の前で生んだ | Troubled Voice | 済 |
-| 四 | Now, go to the sea. | 上の文のあと、海の前にいない | Go To Sea Voice | 仮 |
-| 四 | Face the one who wants it, and create the fish. | 初めて海の前に着いた | Face Voice | 仮 |
+| 四 | Now, go to the sea. | 村の前で生んだ | Go To Sea Voice | 仮 |
+| 四 | Now, create it here. | 初めて海の前に着いた | Create Here Voice | 済 |
+| 四 | Oh, the people by the sea are troubled. They want fish. | 海の前で魚を生んだ | Troubled Voice | 済 |
+| 四 | Face the one who wants it, and create the fish. | 上の文のあと、海の前にいる | Face Voice | 仮 |
 | 四 | Not quite. Face the one who wants it. | 魚が 3 秒たっても届かない | Missed Voice | 仮 |
 | 四 | The fish are back! | 魚が届いた | 下の節の、魚の欄 | 仮 |
 | 四 | Go where they call, and create what they need. | 段の終わり | Where They Call Voice | 仮 |
@@ -181,6 +182,8 @@ ElevenLabs の鍵も、声を作るスクリプトも、このリポジトリに
 | 真下を見ると、影が字幕に重なりました | 影は、見下ろす角度が 55 度を超えると止めました。字幕は足元の側へ回るので、重なりません |
 | 口に入れたまま段を飛ばすと、食感より先に影が出ることがありました | `FoodShadow.Show` で、待つ時間を数え直すようにしました |
 | 四の段で先に海へ行くと、頼む前の魚が「届いた」と数えられました | `Tutorial4Deliver` で、海の記録を頼んだ時から始めました |
+| 四の段で、海では魚になると知る前に、魚を頼んでいました（#404） | 海の前で一度作り、`Here, that feel is the fish.` と聞いてから頼むようにしました |
+| 頼まれる前に試した食べ物でも、失敗の音が鳴り、村人が驚きました | 失敗の見せ方が None の間は、音も驚きも出さないようにしました |
 
 ### 残っていること
 
@@ -194,7 +197,7 @@ ElevenLabs の鍵も、声を作るスクリプトも、このリポジトリに
 |---|---|
 | 三の段で頼む物を、くりにしました | 表には「頼まれた物」とだけあります。りんごのままだと、二の段と同じ食感で決定するだけで済みます |
 | 試せる回数を、食感の数までにしました | 正解を出すまで止めないためです |
-| 四の段の時間を、180 秒にしました | 2 か所で試すので、90 秒では途中で切れやすくなります |
+| 四の段の時間を、240 秒にしました | 2 か所で試し、もう 1 回届けるので、90 秒では途中で切れやすくなります |
 | 影の後ろに、霞を敷きました | 背景で影の濃さが変わるのを防ぎます。[シナリオブック](scenario-book.md) の「霞の中に見せます」に合わせました |
 
 ## 確かめたことと、未確認のこと

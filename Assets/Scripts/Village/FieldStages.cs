@@ -221,7 +221,7 @@ namespace MouthOfGod.Village
 
         void ReactToWrongFood(VillagerMood mood)
         {
-            if (mood == null) return;
+            if (mood == null || WrongFoodReactions.Current == WrongFoodReaction.None) return;
             if (WrongFoodReactions.Current.HasFlag(WrongFoodReaction.Collapse)) Collapse(mood);
             else mood.Startle();
         }

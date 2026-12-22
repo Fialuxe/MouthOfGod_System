@@ -4,7 +4,7 @@ using UnityEngine;
 namespace MouthOfGod.Village
 {
     /// <summary>
-    /// 村人の頭の上に出す吹き出しです。村人の Prefab に付けます。
+    /// 村人の欲しい物を、頭のすぐ上に掲げた絵馬（<see cref="WishPlaque"/>）で見せます。村人の Prefab に付けます。
     /// </summary>
     /// <remarks>
     /// <para>
@@ -12,92 +12,114 @@ namespace MouthOfGod.Village
     /// 絵があれば絵だけを、無ければ名前の文字を出します。
     /// </para>
     /// <para>
-    /// 吹き出しはシーンの直下に作ります。
+    /// 絵馬はシーンの直下に作ります。
     /// ミニチュアの台の拡大縮小を受けないようにするためです。
     /// 位置は毎フレーム頭の上に合わせ、カメラへ向けます。
+    /// 近くの村人の絵馬と重なるときは、左右に分けます。
     /// </para>
     /// </remarks>
     public sealed class VillagerBubble : MonoBehaviour
     {
-        // 吹き出しの中の大きさです。Settings の Size を掛けて、ワールドの大きさになります。
-        const float CharWidth = 0.35f; // TextMesh の fontSize 64 × characterSize 0.1 のときの 1 文字の幅
-        const float LineHeight = 0.7f;
-        const float Padding = 0.3f;
-        const float IconSize = 1.2f; // 文字 1 行の高さの約 2 倍
-        const int CornerSegments = 6;
-        const float TailWidth = 0.4f; // しっぽ（話している人を指す三角）の幅
-        const float TailHeight = 0.35f;
+        const float RiseSeconds = 0.25f; // 背中から掲げるまでの時間
+        const float ShiftSeconds = 0.2f; // 左右に分かれるときの、なめらかさ
+        const int SpreadPasses = 8; // 4 人が並んでいても、押し合いが落ち着く回数
+        const float BoardAspect = 0.9f; // 絵馬の高さ ÷ 幅。屋根と紐を含みます
 
-        [Tooltip("見た目の設定です。Assets/Data/RequestBubbleSettings.asset をつなぎます。空だと吹き出しを出せず、エラーを出します。")]
+        // いま絵馬を掲げている村人です。重なりは、全員の位置がそろってから決めます。
+        static readonly List<VillagerBubble> Raised = new List<VillagerBubble>();
+        static int _spreadFrame = -1;
+
+        [Tooltip("見た目の設定です。Assets/Data/RequestBubbleSettings.asset をつなぎます。空だと絵馬を出せず、エラーを出します。")]
         [SerializeField] RequestBubbleSettings settings;
 
-        [Tooltip("吹き出しを出す位置です。空なら、VillagerMood の頭の上の印を使います。それも無ければ、この村人の位置です。")]
+        [Tooltip("絵馬を出す位置です。空なら、VillagerMood の頭の上の印を使います。それも無ければ、この村人の位置です。")]
         [SerializeField] Transform anchor;
 
-        GameObject _root;
-        Material _background;
-        readonly List<Object> _owned = new List<Object>(); // 吹き出しと一緒に消す物
-        float _hideAt = -1f; // この時刻（Time.time）になったら消します。-1 は消す予定なしです
+        WishPlaque _plaque;
+        float _raisedAt;
+        float _loweredAt = -1f; // 絵馬を下げ始めた時刻（Time.time）です。-1 は、まだ掲げています
+        float _shift; // 見る人から見て右へずらしている長さ（m）です
+        float _shiftTarget;
+        float _shiftVelocity;
         Camera _camera;
 
-        /// <summary>欲しい物を吹き出しで出します。前の吹き出しは消します。</summary>
+        /// <summary>欲しい物を絵馬で出します。前の絵馬は消します。</summary>
         /// <param name="icon">欲しい物の絵です。<see langword="null"/> なら、<paramref name="label"/> の文字を出します。</param>
-        /// <param name="label">絵が無いときに出す文字です。絵が無いのに <see langword="null"/> を渡すと、例外になります。</param>
+        /// <param name="label">絵が無いときに出す文字です。</param>
         public void Show(Texture2D icon, string label)
         {
             Hide();
-            if (settings == null)
+            if (settings == null || settings.Plaque == null)
             {
-                Debug.LogError($"[VillagerBubble] {name}: 見た目の設定（Settings）が空なので、吹き出しを出せません。", this);
+                Debug.LogError($"[VillagerBubble] {name}: 見た目の設定（Settings）か、その中の絵馬（Plaque）が空なので、欲しい物を出せません。", this);
                 return;
             }
-            Build(icon, label);
+            _plaque = Instantiate(settings.Plaque);
+            _plaque.name = $"Wish ({name})";
+            _plaque.Draw(icon, label);
+            _raisedAt = Time.time;
+            Raised.Add(this);
+            _spreadFrame = -1;
+            Spread();
+            _shift = _shiftTarget; // 出た瞬間から、分かれた位置に出します
             LateUpdate();
         }
 
         /// <summary>
-        /// 欲しい物が終わったことを、色で見せます。
-        /// 少し見せてから消えます。
+        /// 欲しい物が終わったことを見せます。
+        /// 掲げたときの逆の動きで、村人の背中へ下げて消します。
         /// </summary>
-        /// <param name="resolved">届いたら <see langword="true"/> で緑に、届かなかったら <see langword="false"/> で灰色にします。</param>
-        /// <remarks>吹き出しが出ていなければ、何もしません。</remarks>
+        /// <param name="resolved">届いたら <see langword="true"/> です。届かなかったら <see langword="false"/> で、暗くしてから下げます。</param>
+        /// <remarks>絵馬が出ていなければ、何もしません。</remarks>
         public void Close(bool resolved)
         {
-            if (_root == null) return;
-            if (_background != null) _background.color = Faded(resolved ? settings.ResolvedColor : settings.UnresolvedColor);
-            _hideAt = Time.time + settings.ClosedHoldSeconds;
+            if (_plaque == null || _loweredAt >= 0f) return;
+            if (!resolved) _plaque.Darken();
+            _loweredAt = Time.time;
         }
 
-        /// <summary>吹き出しを、すぐ消します。</summary>
+        /// <summary>絵馬を、すぐ消します。</summary>
         public void Hide()
         {
-            foreach (Object obj in _owned)
-                if (obj != null) Destroy(obj);
-            _owned.Clear();
-            _root = null;
-            _background = null;
-            _hideAt = -1f;
+            Raised.Remove(this);
+            if (_plaque != null) Destroy(_plaque.gameObject);
+            _plaque = null;
+            _loweredAt = -1f;
+            _shift = _shiftTarget = _shiftVelocity = 0f;
         }
 
         void LateUpdate()
         {
-            if (_root == null) return;
-            if (_hideAt >= 0f && Time.time >= _hideAt)
+            if (_plaque == null) return;
+            float lowered = _loweredAt < 0f ? 0f : (Time.time - _loweredAt) / Mathf.Max(settings.LowerSeconds, 1e-4f);
+            if (lowered >= 1f)
             {
                 Hide();
                 return;
             }
-            Transform at = Anchor;
-            Vector3 position = at.position + Vector3.up * settings.Height;
-            _root.transform.position = position;
-            _root.transform.localScale = Vector3.one * settings.Size; // 毎フレーム読むので、Play 中に設定を直しても効きます
-            if (_camera == null) _camera = Camera.main;
-            if (_camera == null) return;
-            Vector3 away = position - _camera.transform.position;
-            if (away.sqrMagnitude > 1e-6f) _root.transform.rotation = Quaternion.LookRotation(away, Vector3.up);
+            Spread();
+            _shift = Mathf.SmoothDamp(_shift, _shiftTarget, ref _shiftVelocity, ShiftSeconds);
+
+            // 設定は毎フレーム読むので、Play 中に直しても効きます。
+            float rise = Mathf.SmoothStep(0f, 1f, (Time.time - _raisedAt) / RiseSeconds) * Mathf.SmoothStep(1f, 0f, lowered);
+            Transform board = _plaque.transform;
+            board.localScale = Vector3.one * (settings.Width * Mathf.Lerp(0.15f, 1f, rise));
+            Vector3 head = Anchor.position;
+            board.position = head + Vector3.up * (settings.Height * rise);
+            Camera viewer = Viewer;
+            if (viewer == null) return;
+
+            board.position += RightFrom(viewer) * _shift;
+            Vector3 toViewer = viewer.transform.position - board.position;
+            if (toViewer.sqrMagnitude > 1e-6f) board.rotation = Quaternion.LookRotation(toViewer, Vector3.up);
+            // 棒は背中側に立てます。頭や体の手前を横切らないようにするためです。
+            toViewer.y = 0f;
+            _plaque.PlantStick(head - toViewer.normalized * settings.StickBack - Vector3.up * settings.StickDown);
         }
 
         void OnDisable() => Hide();
+
+        Camera Viewer => _camera != null ? _camera : _camera = Camera.main;
 
         Transform Anchor
         {
@@ -109,99 +131,44 @@ namespace MouthOfGod.Village
             }
         }
 
-        Color Faded(Color color) => new Color(color.r, color.g, color.b, settings.BackgroundOpacity);
+        // この村人を見る視線に対して、水平に右の向きです。
+        // カメラの右を使うと、画面の端に写る村人の絵馬を分けきれません。
+        Vector3 RightFrom(Camera viewer)
+            => Vector3.Cross(Vector3.up, Anchor.position - viewer.transform.position).normalized;
 
-        void Build(Texture2D icon, string label)
+        // 1 フレームに 1 回だけ、全員のずらす長さを決めます。
+        // 上へ逃がすと頭から離れてしまうので、左右にだけ分けます。
+        void Spread()
         {
-            // 絵は Sprites/Default でだけ描けます（代わりの Unlit/Color は絵を貼れません）。
-            Shader shader = Shader.Find("Sprites/Default");
-            if (shader == null) icon = null;
-            Shader fallback = shader != null ? shader : Shader.Find("Unlit/Color");
+            Camera viewer = Viewer;
+            if (viewer == null || _spreadFrame == Time.frameCount) return;
+            _spreadFrame = Time.frameCount;
 
-            _root = new GameObject($"Bubble ({name})");
-            _owned.Add(_root);
-
-            Vector2 size = icon != null
-                ? new Vector2(IconSize + settings.IconPadding * 2f, IconSize + settings.IconPadding * 2f)
-                : new Vector2(label.Length * CharWidth + Padding * 2f, LineHeight + Padding);
-            Mesh shape = BuildShape(size.x, size.y, settings.CornerRadius);
-            _owned.Add(shape);
-
-            var back = new GameObject("Background");
-            back.transform.SetParent(_root.transform, false);
-            back.transform.localPosition = new Vector3(0f, 0f, 0.01f); // 絵と文字の奥
-            back.AddComponent<MeshFilter>().sharedMesh = shape;
-            var backRenderer = back.AddComponent<MeshRenderer>();
-            if (fallback != null)
+            Vector3 up = viewer.transform.up;
+            Raised.RemoveAll(bubble => bubble._plaque == null); // シーンごと消えた絵馬は、押し合いに入れません
+            foreach (VillagerBubble bubble in Raised) bubble._shiftTarget = 0f;
+            for (int pass = 0; pass < SpreadPasses; pass++)
+            for (int i = 0; i < Raised.Count; i++)
+            for (int j = i + 1; j < Raised.Count; j++)
             {
-                _background = new Material(fallback) { color = Faded(settings.OpenColor), renderQueue = 3000 };
-                _owned.Add(_background);
-                backRenderer.sharedMaterial = _background;
+                VillagerBubble a = Raised[i];
+                VillagerBubble b = Raised[j];
+                Vector3 between = b.Anchor.position - a.Anchor.position;
+                float width = settings.Width;
+                // 離れた村人は、手前と奥の重なりとして自然に見えるので、動かしません。
+                if (between.magnitude > width * 2f) continue;
+                float apartUp = Mathf.Abs(Vector3.Dot(between, up)) / (width * BoardAspect);
+                if (apartUp >= 1f) continue;
+                float baseRight = Vector3.Dot(between, (a.RightFrom(viewer) + b.RightFrom(viewer)).normalized);
+                float side = baseRight >= 0f ? 1f : -1f;
+                float gap = (baseRight + b._shiftTarget - a._shiftTarget) * side;
+                float missing = width * settings.Spacing - gap;
+                if (missing <= 0f) continue;
+                // 上下に離れていくと、少しずつ元の位置へ戻します。急に動かさないためです。
+                float push = missing * Mathf.Clamp01((1f - apartUp) * 8f) * 0.5f * side;
+                a._shiftTarget = Mathf.Clamp(a._shiftTarget - push, -settings.MaxShift, settings.MaxShift);
+                b._shiftTarget = Mathf.Clamp(b._shiftTarget + push, -settings.MaxShift, settings.MaxShift);
             }
-            else backRenderer.enabled = false;
-
-            if (icon != null)
-            {
-                var picture = GameObject.CreatePrimitive(PrimitiveType.Quad);
-                picture.name = "Icon";
-                Destroy(picture.GetComponent<Collider>());
-                picture.transform.SetParent(_root.transform, false);
-                picture.transform.localScale = new Vector3(IconSize, IconSize, 1f);
-                var material = new Material(shader) { mainTexture = icon, color = Color.white, renderQueue = 3001 };
-                _owned.Add(material);
-                picture.GetComponent<Renderer>().sharedMaterial = material;
-                return;
-            }
-
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            var text = new GameObject("Text");
-            text.transform.SetParent(_root.transform, false);
-            var mesh = text.AddComponent<TextMesh>();
-            mesh.text = label;
-            mesh.font = font;
-            mesh.fontSize = 64;
-            mesh.characterSize = 0.1f;
-            mesh.anchor = TextAnchor.MiddleCenter;
-            mesh.alignment = TextAlignment.Center;
-            mesh.color = Color.black;
-            var textMaterial = new Material(font.material) { renderQueue = 3001 };
-            _owned.Add(textMaterial);
-            text.GetComponent<MeshRenderer>().sharedMaterial = textMaterial;
-        }
-
-        // 角の丸い四角と、下の辺の真ん中から出るしっぽを、重ならない 1 つの形にします。
-        // 別々の物にすると、半透明のときに重なった所だけ濃く見えるためです。
-        static Mesh BuildShape(float width, float height, float cornerRadius)
-        {
-            float radius = Mathf.Min(cornerRadius, width / 2f, height / 2f);
-            float halfW = width / 2f - radius;
-            float halfH = height / 2f - radius;
-            var vertices = new List<Vector3> { Vector3.zero };
-            var corners = new[] { new Vector2(halfW, halfH), new Vector2(halfW, -halfH), new Vector2(-halfW, -halfH), new Vector2(-halfW, halfH) };
-            for (int c = 0; c < 4; c++)
-            {
-                float start = 90f - 90f * c;
-                for (int i = 0; i <= CornerSegments; i++)
-                {
-                    float angle = (start - 90f * i / CornerSegments) * Mathf.Deg2Rad;
-                    vertices.Add(new Vector3(corners[c].x + Mathf.Cos(angle) * radius, corners[c].y + Mathf.Sin(angle) * radius, 0f));
-                }
-            }
-            var triangles = new List<int>();
-            int rim = vertices.Count - 1;
-            for (int i = 1; i <= rim; i++) triangles.AddRange(new[] { 0, i, i % rim + 1 });
-
-            int tail = vertices.Count;
-            vertices.Add(new Vector3(-TailWidth / 2f, -height / 2f, 0f));
-            vertices.Add(new Vector3(TailWidth / 2f, -height / 2f, 0f));
-            vertices.Add(new Vector3(0f, -height / 2f - TailHeight, 0f));
-            triangles.AddRange(new[] { tail, tail + 1, tail + 2 });
-
-            var mesh = new Mesh { name = "Bubble Shape", hideFlags = HideFlags.DontSave };
-            mesh.SetVertices(vertices);
-            mesh.SetTriangles(triangles, 0);
-            mesh.RecalculateBounds();
-            return mesh;
         }
     }
 }

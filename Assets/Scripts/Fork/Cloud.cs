@@ -39,6 +39,9 @@ namespace MouthOfGod.Fork
         /// <summary>隠れておらず、いま刺せるときに <see langword="true"/> です。</summary>
         public bool IsAvailable => !_hidden;
 
+        /// <summary>雲の形を映している部品です。形を映す部品が無い雲では <see langword="null"/> です。</summary>
+        public MeshFilter Shape => shapeFilter;
+
         /// <summary>雲の形を選びます。形の数を超えた番号は、最初の形に戻って数えます。</summary>
         /// <param name="index">0 から数えた番号です。</param>
         public void UseShape(int index)

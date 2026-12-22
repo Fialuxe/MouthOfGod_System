@@ -3,7 +3,7 @@ using UnityEngine;
 namespace MouthOfGod.Village
 {
     /// <summary>
-    /// 村人の吹き出し（<see cref="VillagerBubble"/>）の見た目の設定です。
+    /// 村人が掲げる絵馬（<see cref="VillagerBubble"/>）の見た目の設定です。
     /// </summary>
     /// <remarks>
     /// <para>
@@ -12,48 +12,44 @@ namespace MouthOfGod.Village
     /// </para>
     /// <para>
     /// Project でアセットを選び、Inspector で値を直します。
-    /// Play 中に直しても、すぐ吹き出しに効きます。Play を止めても値は残ります。
+    /// Play 中に直しても、すぐ絵馬に効きます。Play を止めても値は残ります。
     /// 変更はアセットのファイルの差分として残るので、誰が直しても PR で見えます。
     /// </para>
     /// </remarks>
     [CreateAssetMenu(fileName = "RequestBubbleSettings", menuName = "MouthOfGod/Village/Request Bubble Settings")]
     public sealed class RequestBubbleSettings : ScriptableObject
     {
-        [Tooltip("吹き出し全体の大きさです（ワールドでの倍率）。1 で、アイコンの一辺が約 1.2 m になります。ミニチュアに合わせて直します。")]
-        [SerializeField, Min(0.001f)] float _size = 0.07f;
+        [Tooltip("絵馬の Prefab です。Assets/Prefabs/Village/WishPlaque/WishPlaque.prefab をつなぎます。空だと、欲しい物を出せません。")]
+        [SerializeField] WishPlaque _plaque;
 
-        [Tooltip("村人の頭の目印（Anchor）から、吹き出しの中心までの高さ（m）です。")]
-        [SerializeField] float _height = 0.15f;
+        [Tooltip("絵馬の板の幅（m）です。村人の背丈は 0.08〜0.11 m です。")]
+        [SerializeField, Min(0.001f)] float _width = 0.09f;
 
-        [Tooltip("背景としっぽの不透明度です（0〜1）。下げると、吹き出しの後ろの物が透けて見えます。アイコンと文字は透けません。")]
-        [SerializeField, Range(0f, 1f)] float _backgroundOpacity = 0.75f;
+        [Tooltip("村人の頭の目印（Anchor）から、絵馬の下の辺までの高さ（m）です。目印は、頭の先のおよそ 0.015 m 下にあります。")]
+        [SerializeField] float _height = 0.045f;
 
-        [Tooltip("届いたとき・届かずに終わったとき、色を変えて残す秒数です。0 ですぐ消えます。")]
-        [SerializeField, Min(0f)] float _closedHoldSeconds = 0.6f;
+        [Tooltip("近くの絵馬どうしの間隔です。板の幅を 1 とします。1 でちょうど触れ合い、大きくすると隙間が空きます。")]
+        [SerializeField, Min(0f)] float _spacing = 1.12f;
 
-        [Tooltip("角の丸みの半径です。吹き出しの中の大きさで、アイコンの一辺が 1.2 です。吹き出しの短い辺の半分より大きくしても、半分で止まります。")]
-        [SerializeField, Min(0f)] float _cornerRadius = 0.25f;
+        [Tooltip("重なりを避けて、左右にずらしてよい長さの上限（m）です。大きくすると、だれの絵馬か分かりにくくなります。0 で、ずらしません。")]
+        [SerializeField, Min(0f)] float _maxShift = 0.06f;
 
-        [Tooltip("アイコンと吹き出しの縁のあいだです。吹き出しの中の大きさで、アイコンの一辺が 1.2 です。")]
-        [SerializeField, Min(0f)] float _iconPadding = 0.08f;
+        [Tooltip("棒の下の端を、頭の目印から下げる長さ（m）です。")]
+        [SerializeField, Min(0f)] float _stickDown = 0.04f;
 
-        [Tooltip("欲しい物が出ているときの背景の色です。不透明度は Background Opacity で決まり、ここの A は使いません。")]
-        [SerializeField] Color _openColor = new Color(1f, 0.95f, 0.7f);
+        [Tooltip("棒の下の端を、村人の背中側（カメラと反対側）へずらす長さ（m）です。小さくすると、棒が体の前に出ます。")]
+        [SerializeField, Min(0f)] float _stickBack = 0.018f;
 
-        [Tooltip("届いたときの背景の色です。不透明度は Background Opacity で決まります。")]
-        [SerializeField] Color _resolvedColor = new Color(0.6f, 0.95f, 0.6f);
+        [Tooltip("終わった絵馬を、下げて消すまでの秒数です。0 ですぐ消えます。")]
+        [SerializeField, Min(0f)] float _lowerSeconds = 0.4f;
 
-        [Tooltip("届かずに終わったときの背景の色です。不透明度は Background Opacity で決まります。")]
-        [SerializeField] Color _unresolvedColor = new Color(0.8f, 0.8f, 0.8f);
-
-        public float Size => _size;
+        public WishPlaque Plaque => _plaque;
+        public float Width => _width;
         public float Height => _height;
-        public float BackgroundOpacity => _backgroundOpacity;
-        public float ClosedHoldSeconds => _closedHoldSeconds;
-        public float CornerRadius => _cornerRadius;
-        public float IconPadding => _iconPadding;
-        public Color OpenColor => _openColor;
-        public Color ResolvedColor => _resolvedColor;
-        public Color UnresolvedColor => _unresolvedColor;
+        public float Spacing => _spacing;
+        public float MaxShift => _maxShift;
+        public float StickDown => _stickDown;
+        public float StickBack => _stickBack;
+        public float LowerSeconds => _lowerSeconds;
     }
 }
