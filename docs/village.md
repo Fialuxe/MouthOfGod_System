@@ -100,7 +100,7 @@
 ## 演出（出方・煙・音）
 
 - **出方**: ステップの子の物は、出るとき小さい所から「ぽんっ」と大きくなります（`PopInEffect`）。`Steps` の下に物を置くだけで効きます。出方を自分で作る物には、`SkipPopIn` を付けます。ステップごとにやめるには、`FieldStep` の `Pop In` を外します。
-- **喜びの粒と音**: `DeliveryFx`（Village の根に付きます）が、ステップが済むと、助かった村人の頭の上に星の粒を出し、短い音を鳴らします。粒は `Fx_Joy` です。音は `Assets/ArtisticResources/ThirdParty/Kenney/Audio/` の `jingles_PIZZI02` です。聞いて合わなければ、Inspector の `Done Clip` を `jingles_PIZZI00`〜`05` の別のものにします。
+- **喜びの粒と音**: ステップが済むと、`DeliveryFx` が助かった村人の頭の上に星の粒を出します。短い音も鳴らします。`DeliveryFx` は Village の根に付いています。粒は `Fx_Joy` です。音は `Assets/ArtisticResources/ThirdParty/Kenney/Audio/` の `jingles_PIZZI02` です。聞いて合わなければ、Inspector の `Done Clip` を `jingles_PIZZI00`〜`05` の別のものにします。
 - **作り方**: 粒の Prefab は、メニューの `MouthOfGod > Village > Generate Effects` で作ります（`Generate Prefabs` からも呼ばれます）。作り直すときは、`Fx_*.prefab` を消してから実行します。
 - **素材**: Kenney の Particle Pack と Music Jingles です（どちらも CC0。ライセンスは各フォルダの `License.txt`）。
 - **Quest 向け**: 粒の数は 20 までにします。衝突・軌跡・ライトは使いません。
