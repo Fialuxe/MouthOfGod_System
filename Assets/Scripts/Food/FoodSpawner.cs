@@ -6,7 +6,7 @@ using UnityEngine;
 namespace MouthOfGod.Food
 {
     /// <summary>
-    /// デバイスで決定した食感から食べ物を引いて生み、前へ飛ばします。
+    /// デバイスで決定した食感から食べ物を引いて、口から生みます。
     /// </summary>
     /// <remarks>
     /// <para>
@@ -17,6 +17,7 @@ namespace MouthOfGod.Food
     /// <see cref="IDevice.Confirmed"/> を受けると、<c>Foods</c> の一覧から合う物を選びます。
     /// 生む位置と向きは <c>Spawn Point</c> です。
     /// どの食べ物がいつ生まれるかは、各 Prefab の <see cref="FoodItem"/> が持っています。
+    /// 生んだあとの動きは、食べ物に付ける <see cref="FoodFlight"/> が決めます。
     /// 体験者の前のフィールドは、<see cref="Standing.Field"/> から読みます。
     /// </para>
     /// <para>
@@ -36,8 +37,8 @@ namespace MouthOfGod.Food
         [Tooltip("生んだ食べ物を、この子として置く（Hierarchy が散らからない・まとめて消せる）。位置と向きは Spawn Point のまま。空なら、シーンの直下。動く物や、拡大縮小した物（ミニチュアの台など）の子にすると、飛んでいる食べ物も一緒に動き・大きさが変わるので、動かない・倍率 1 の空の GameObject を入れる")]
         [SerializeField] Transform foodParent;
 
-        [Tooltip("生んだ食べ物に、Spawn Point の前向きに与える初速（m/s）。0 以下、または食べ物に Rigidbody がなければ、与えない。そのあとの動きは、食べ物の Rigidbody（Mass など）しだい")]
-        [SerializeField, Min(0f)] float launchSpeed = 2f;
+        [Tooltip("口から出て飛んでいく動きの設定（Assets/Data/FoodLaunchSettings）。速さ・見せる秒数・重力はそこで直す。空なら、警告を出して既定の値を使う")]
+        [SerializeField] FoodLaunchSettings launchSettings;
 
         [Tooltip("生める食べ物の一覧（Assets/Prefabs/Food の Prefab）。食べ物を足したら、ここにも足す。生まれる条件は、各食べ物の FoodItem が持つ")]
         [SerializeField] FoodItem[] foods = new FoodItem[0];
@@ -58,8 +59,20 @@ namespace MouthOfGod.Food
             set => foodParent = value;
         }
 
+        /// <summary>動きの設定です。Awake のあとは <see langword="null"/> になりません。</summary>
+        internal FoodLaunchSettings LaunchSettings => launchSettings;
+
+        /// <summary>食べ物を口から生む位置と向きです。</summary>
+        internal Transform Mouth => Origin();
+
         /// <inheritdoc/>
         public event Action<Spawned> Spawned;
+
+        /// <summary>
+        /// 食べ物が口から出始めたときに出ます。<see cref="Spawned"/> の直前です。
+        /// </summary>
+        /// <remarks>Rigidbody がないか、Is Kinematic の食べ物は飛ばないので、出ません。</remarks>
+        internal event Action<FoodFlight> FlightStarted;
 
         /// <inheritdoc/>
         /// <remarks>
@@ -149,16 +162,12 @@ namespace MouthOfGod.Food
             return null;
         }
 
-        // 初速（m/s）を返します。Spawn Point の前向きです。
-        internal static Vector3 LaunchVelocity(Transform origin, float speed) => origin.forward * speed;
-
         void Launch(GameObject instance, Transform origin)
         {
-            if (launchSpeed <= 0f) return;
-            Rigidbody body;
-            if (!instance.TryGetComponent<Rigidbody>(out body) || body.isKinematic) return;
-            // 質量によらず、速さそのものを与えます。そのあとは、重さ・空気抵抗・重力で動きます。
-            body.AddForce(LaunchVelocity(origin, launchSpeed), ForceMode.VelocityChange);
+            if (!instance.TryGetComponent(out Rigidbody body) || body.isKinematic) return;
+            FoodFlight flight = instance.AddComponent<FoodFlight>();
+            flight.ShowThenLaunch(launchSettings, origin);
+            FlightStarted?.Invoke(flight);
         }
 
         Transform Origin()
@@ -185,6 +194,9 @@ namespace MouthOfGod.Food
         void Awake()
         {
             if (foods.Length == 0) Debug.LogError("[FoodSpawner] 生める食べ物の一覧（Foods）が空です。", this);
+            if (launchSettings != null) return;
+            Debug.LogWarning("[FoodSpawner] 動きの設定（Launch Settings）が空なので、既定の値を使います。", this);
+            launchSettings = ScriptableObject.CreateInstance<FoodLaunchSettings>();
         }
 
         void OnEnable()

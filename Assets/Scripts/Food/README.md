@@ -9,10 +9,12 @@
 | 部品 | 付ける所 | 役割 |
 |---|---|---|
 | `FoodTable` | 共通の表は、`FoodSpawner` と同じオブジェクトです。専用の表は、そのフィールドの Prefab の一番上です | 「食感 → 食べ物の Prefab」の表です。**Field Id が空なら共通の表**です。フィールドの ID（`village` / `mountain` / `sea` / `grassland`）なら、そのフィールドの専用の表です。有効になると、自分で `FoodTables` に登録します |
-| `FoodSpawner` | シーンに 1 つ | 決定した食感（`IDevice.Confirmed`）で表を引きます。**Spawn Point** の位置に食べ物を生みます。食べ物に Rigidbody があれば、**Launch Speed** で、口の前（Spawn Point の前向き）へ飛ばします。そのあとの動きは、食べ物の Rigidbody（Mass など）しだいです |
+| `FoodSpawner` | シーンに 1 つ | 決定した食感（`IDevice.Confirmed`）で表を引きます。**Spawn Point** の位置に食べ物を生みます。食べ物に Rigidbody があれば、`FoodFlight` を付けて、口の前（Spawn Point の前向き）へ飛ばします |
 | `FoodTables` | （置き場です。付けません） | いまある `FoodTable` の掲示板です。`Resolve(FieldId, TextureId)` で引きます。そのフィールドの表、共通の表、なし、の順に探します |
 | `FoodItemTag` | （`FoodSpawner` が、生んだ食べ物に付けます） | Core の `IFoodItem` を実装し、どの食べ物かを渡します。届け先の判定などは、Food を参照せずに `IFoodItem` で読みます |
-| `SpawnFx` | `FoodSpawner` と同じオブジェクト | 食べ物が生まれた瞬間に、食べ物の色の粒と、短いベル音を出します。続けて生むほど音が 1 音ずつ高くなり、**Combo Window Seconds** より間が空くと戻ります。粒は **Burst Prefab**（一度だけ出て自分で消える物）で、空なら出しません。音は起動時にコードで作ります |
+| `FoodFlight` | （`FoodSpawner` が、生んだ食べ物に付けます） | 口の前でゆっくり見せてから、加速して飛ばします。値は `Assets/Data/FoodLaunchSettings.asset` で直します。理由は [docs/food-launch.md](../../../docs/food-launch.md) にあります |
+| `FoodCloud` | 雲の Prefab（`Assets/Prefabs/Effects/FoodCloud`）の一番上 | 食べ物を乗せる雲です。飛ぶと破れ、尾だけが付いていきます |
+| `SpawnFx` | `FoodSpawner` と同じオブジェクト | 食べ物ごとに雲を作り、ベル音と、飛び出すときの息の音を鳴らします。続けて生むほどベル音が 1 音ずつ高くなり、**Combo Window Seconds** より間が空くと戻ります。音はコードで作ります |
 
 ## ほかの機能とのつなぎ方
 
@@ -42,7 +44,7 @@
 
 ### 食べ物の Prefab とアイコンを作る
 
-- 飛ばしたいときは、Prefab に Rigidbody を付けます。Mass と Drag で動きが変わります。
+- 飛ばしたいときは、Prefab に Rigidbody と Box Collider を一番上に付けます。箱の大きさから、見せる大きさと向きを決めます。
 - いまある `carrot`・`pumpkin`・`sheep`・`pig`・`apple`・`fish`・`cow` は、素材から作りました。メニューは **MouthOfGod > Food > Generate Prefabs** です（`Editor/FoodPrefabGenerator.cs`）。
 - 大きさを変えるときは、そのスクリプトの表を直します。Prefab を消してから、作り直します。
 - 村人の吹き出しのアイコンは、**MouthOfGod > Food > Generate Icons** で作ります（`Editor/FoodIconGenerator.cs`）。Prefab を写して、`Assets/Resources/Icons/Food/` に作ります。既にあるアイコンは上書きしません。
@@ -63,7 +65,6 @@
 
 - `FieldStep` の欲しい物が、そのフィールドで引けるかは、まだ確かめていません。Food は Village を参照できないためです。置き場は [#31](https://github.com/Fialuxe/MouthOfGod_System/issues/31) で相談中です。
 - 口の位置の目印は、まだ置いていません。目印の名前は `MouthAnchor` です。#53 は 10/13 に閉じました。残っている作業は、ずれの扱い、目印を置くこと、見やすさの確認です。これらは #31 で扱います。
-- 届け先の判定は、まだありません。#63 で進めます。
 
 ## テスト
 

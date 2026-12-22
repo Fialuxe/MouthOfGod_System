@@ -17,5 +17,14 @@ namespace MouthOfGod.Core
 
         /// <summary>吹き出しに出す絵です。無ければ <see langword="null"/> です。</summary>
         Texture2D Icon { get; }
+
+        /// <summary>
+        /// 口から出て、まだどこにも着いていない間は <see langword="true"/> です。
+        /// </summary>
+        /// <remarks>
+        /// 奥へ飛ばした食べ物は、手前のフィールドの上を通ります。
+        /// 届け先を決める側は、この間の食べ物を届いたことにしません。
+        /// </remarks>
+        bool IsFlying { get; }
     }
 }

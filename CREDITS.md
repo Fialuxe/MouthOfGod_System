@@ -52,11 +52,12 @@
 
 ## このリポジトリで作った素材
 
-外部の素材・画像・モデルは使っていません。Claude Code が Blender と Python のスクリプトで作りました（#382）。
+外部の素材・画像・モデルは使っていません。Claude Code が Blender と Python のスクリプトで作りました。ライセンスの条件はありません。
 
 | 素材 | 使う所 | 置き場所 |
 |---|---|---|
 | 雲 3 種（`Cloud.fbx`、`Cloud_Gradient.png`） | 刺す雲 | `Assets/ArtisticResources/Original/` |
+| 食べ物を乗せる飛雲（`FoodCloud.fbx`、`FoodCloud_Gradient.png`） | 食べ物が口から出る演出 | 同上 |
 | 竹垣 3 種と門（`VillageFence.fbx`、`VillageFence_Palette.png`） | 村の囲い | 同上 |
 | 大地・岩の尾根・村の地面・松・鳥居と祠・石灯籠・しめ縄（`Land.fbx`、`Land_Palette.png`） | 4 つのフィールドを載せる大地 | 同上 |
 | 稽古の間の台・縄と紙垂・三方・掛け軸・額・柱（`TutorialRoom.fbx`。色は `Land_Palette.png`） | チュートリアルの部屋 | 同上 |

@@ -16,11 +16,13 @@ namespace MouthOfGod.Village
     /// そのため、Food のコードには依存しません。
     /// </para>
     /// <para>
+    /// 飛んでいる間は、届いたことにしません。
+    /// 奥のフィールドへ飛ばした食べ物が、上を通っただけのフィールドに届かないようにするためです。
     /// 1 つの食べ物は 1 回しか届けません。
     /// 届いたあとに残した物が、もう一度入っても数えません。
     /// </para>
     /// <para>
-    /// 入ってすぐには判定せず、<c>judgeDelaySeconds</c> だけ待ちます。
+    /// 落ちてすぐには判定せず、<c>judgeDelaySeconds</c> だけ待ちます。
     /// その間に、体験者は何を届けたかを目で確かめられます。
     /// 落ちた所が、困っている村人から <c>acceptRadiusMeters</c> より遠いときは、届いたことにしません。
     /// フィールドの中でも、村人から離れた所では受け入れないためです。
@@ -38,7 +40,7 @@ namespace MouthOfGod.Village
         [Tooltip("届けるフィールドの ID です（village など）。空なら、親にあるフィールド（FieldStages）に届けます。")]
         [SerializeField] string fieldId = "";
 
-        [Tooltip("食べ物が入ってから、判定するまでの秒数です。この間、食べ物は落ちたまま見えています。0 ならすぐ判定します。")]
+        [Tooltip("食べ物がこの中に落ちてから、判定するまでの秒数です。この間、食べ物は落ちたまま見えています。0 ならすぐ判定します。")]
         [SerializeField, Min(0f)] float judgeDelaySeconds = 1f;
 
         [Tooltip("困っている村人から、この距離（メートル）より近い所に落ちた食べ物だけを、届いたことにします。水平の距離で測ります。0 なら、フィールドのどこでも届いたことにします。")]
@@ -64,6 +66,12 @@ namespace MouthOfGod.Village
 
         void OnTriggerEnter(Collider other) => Deliver(other);
 
+        // 飛びながら入った食べ物は、中で落ちたときに届けます。
+        void OnTriggerStay(Collider other)
+        {
+            if (other.attachedRigidbody != null) Deliver(other);
+        }
+
         /// <summary>
         /// 入った物が食べ物なら、フィールドに届けます。
         /// 判定は <c>judgeDelaySeconds</c> のあとに行います。
@@ -71,7 +79,7 @@ namespace MouthOfGod.Village
         /// <param name="other">入った物の部品です。食べ物の子でもかまいません。</param>
         /// <returns>
         /// 届けたときは <see langword="true"/> を返します。
-        /// 食べ物でない・もう届けた・届け先が見つからないときは <see langword="false"/> を返します。
+        /// 食べ物でない・まだ飛んでいる・もう届けた・届け先が見つからないときは <see langword="false"/> を返します。
         /// </returns>
         /// <remarks>
         /// Play 中でないときは、待たずにすぐ判定します。
@@ -81,7 +89,7 @@ namespace MouthOfGod.Village
         {
             var item = other.GetComponentInParent<IFoodItem>();
             var component = item as Component;
-            if (component == null) return false;
+            if (component == null || item.IsFlying) return false;
 
             var food = component.gameObject;
             if (food.TryGetComponent<DeliveredMark>(out _)) return false;
