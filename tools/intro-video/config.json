@@ -21,7 +21,7 @@
       [5.2, 7.7, "The villagers offered food to their god."],
       [8.4, 10.9, "When the god eats, new food is born."],
       [11.3, 14.1, "Now, you are the god.", [12.8, " Save the village."]],
-      [14.5, 17.1, "Catch a cloud, and eat it."],
+      [14.5, 17.4, "Catch a cloud, and eat it.", [16.0, " Crops and fish appear."]],
       [18.0, 22.0, "By the village, crops are born."],
       [22.8, 25.2, "By the sea, fish are born."],
       [26.0, 28.4, "And the village flourishes again."]
@@ -31,14 +31,14 @@
       [5.2, 7.7, "村人は、神に食べ物を供えました。"],
       [8.4, 10.9, "神が食べると、食べ物が生まれます。"],
       [11.3, 14.1, "今、あなたがその神です。", [12.8, "村を救ってください。"]],
-      [14.5, 17.1, "雲を刺して、食べてください。"],
+      [14.5, 17.4, "雲を刺して、食べてください。", [16.0, "作物や魚が現れます。"]],
       [18.0, 22.0, "村の前では、作物が生まれます。"],
       [22.8, 25.2, "海の前では、魚が生まれます。"],
       [26.0, 28.4, "村に、実りが戻ります。"]
     ]
   },
   "call": {
-    "en": "Please stand up, and take the fork.",
-    "ja": "立って、フォークを取ってください。"
+    "en": "Let's start.",
+    "ja": "さあ、始めましょう。"
   }
 }
