@@ -46,7 +46,7 @@
 | `Farmland`（畑: 土の板と畝 4 本）、`Path`（道: 土の板）、`Plaza`（広場: 円盤） | 素材に無いので、生成メニューが箱・円柱・球で作ります（マテリアルも） | 常に |
 | `Tree_Bare`（葉が茶色い木）→ `Tree`（緑の木）。4 本 | 同上 | 0 → 1〜4（1 本ずつ） |
 | `Crop_Withered`（枯れた茎） | 同上 | 0 → 1〜4（畝 1 本ずつ消えます）。`Crop_Sprout`（芽）の Prefab は残りますが、いまの配置では使いません |
-| `Casual_Male` `Casual_Female` `Worker_Male` `Worker_Female`（困っている村人 4 人） | Ultimate Animated Character Pack です。骨組みが同じなので、`Casual_Male` のクリップと `Villager.controller` を共有します。`OldClassy_Male` の Prefab も作りますが、いまの配置では使いません | 常に |
+| `Casual_Male` `Casual_Female` `Worker_Male` `Worker_Female`（困っている村人 4 人） | 中のモデルは、自作の和装の `Villager_*.fbx` です。選んだ理由と、色や大きさの変え方は [villager-look.md](villager-look.md) にあります。骨組みは Ultimate Animated Character Pack と同じなので、`Casual_Male` のクリップと `Villager.controller` を共有します。`OldClassy_Male` の Prefab も作りますが、いまの配置では使いません | 常に |
 | `Pumpkin` `Carrot` `Turnip` `Tomato`（畑の作物。畝 1 本に 3 つずつ。この順に畝の西から東へ） | Ultimate Food Pack | 1〜4（畝 1 本ずつ） |
 | `Fx_Smoke`（屋根の煙）、`Lantern`（ランタン）、`Flowerbed`（花壇） | 煙は Kenney の Particle Pack（CC0）の絵で作る粒です。ランタンと花壇は、箱・球で作ります（光って見えますが、ライトは使いません） | 1〜4（直った家ごと） |
 
@@ -100,7 +100,7 @@
 ## 演出（出方・煙・音）
 
 - **出方**: ステップの子の物は、出るとき小さい所から「ぽんっ」と大きくなります（`PopInEffect`）。`Steps` の下に物を置くだけで効きます。出方を自分で作る物には、`SkipPopIn` を付けます。ステップごとにやめるには、`FieldStep` の `Pop In` を外します。
-- **喜びの粒と音**: `DeliveryFx`（Village の根に付きます）が、ステップが済むと、助かった村人の頭の上に星の粒を出し、短い音を鳴らします。粒は `Fx_Joy` です。音は `Assets/ArtisticResources/ThirdParty/Kenney/Audio/` の `jingles_PIZZI02` です。聞いて合わなければ、Inspector の `Done Clip` を `jingles_PIZZI00`〜`05` の別のものにします。
+- **喜びの粒と音**: ステップが済むと、`DeliveryFx` が助かった村人の頭の上に星の粒を出します。短い音も鳴らします。`DeliveryFx` は Village の根に付いています。粒は `Fx_Joy` です。音は `Assets/ArtisticResources/ThirdParty/Kenney/Audio/` の `jingles_PIZZI02` です。聞いて合わなければ、Inspector の `Done Clip` を `jingles_PIZZI00`〜`05` の別のものにします。
 - **作り方**: 粒の Prefab は、メニューの `MouthOfGod > Village > Generate Effects` で作ります（`Generate Prefabs` からも呼ばれます）。作り直すときは、`Fx_*.prefab` を消してから実行します。
 - **素材**: Kenney の Particle Pack と Music Jingles です（どちらも CC0。ライセンスは各フォルダの `License.txt`）。
 - **Quest 向け**: 粒の数は 20 までにします。衝突・軌跡・ライトは使いません。
