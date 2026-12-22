@@ -20,7 +20,7 @@
 | 動物（牛・羊など） | Quaternius Ultimate Animated Animals、Farm Animals | 入れた |
 | 魚 | Quaternius Animated Fish Pack | 入れた |
 | 村の村人 | 自作の和装の 4 人（[説明](villager-look.md)）。骨組みと動きは Quaternius Ultimate Animated Character Pack | 入れた |
-| ほかのフィールドの村人 | Quaternius Ultimate Animated Character Pack（52 体、歩く・座る・物を運ぶなどのアニメーション付き） | 入れた |
+| 海・草原・山の人 | 自作の和装の 14 人（[説明](villager-look.md)）。骨組みと動きは、村の村人と同じ | 入れた |
 | 川・海の水 | Uber Stylized Water（MIT、URP）。`Prefabs/Water Template/` のテンプレートから選ぶ。暗い色のもの以外は使いやすい | 入れた |
 | 山・地面 | Unity の Terrain で作ります。山のフィールドで使っています | 入れた |
 | 4 つのフィールドを載せる大地（岩の尾根・崖・松・鳥居・しめ縄） | 自作（[CREDITS.md](../CREDITS.md)）。`Assets/Prefabs/Land/Land.prefab` です | 入れた |

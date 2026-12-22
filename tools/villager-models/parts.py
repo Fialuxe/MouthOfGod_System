@@ -141,7 +141,7 @@ class Mesh:
                 around.setdefault(key[a], []).append(i)
         limit = math.cos(math.radians(crease))
         unit_n = [unit(n) for n in normals]
-        corner = [unit(sum(normals[j] for j in around[key[a]] if np.dot(unit_n[i], unit_n[j]) >= limit)) for i, f in enumerate(faces) for a in f]
+        corner = [unit(sum((normals[j] for j in around[key[a]] if np.dot(unit_n[i], unit_n[j]) >= limit), np.zeros(3))) for i, f in enumerate(faces) for a in f]
         weights = []
         for w in self.w:
             w = dict(sorted(w.items(), key=lambda x: -x[1])[:4])

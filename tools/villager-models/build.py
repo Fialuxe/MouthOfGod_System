@@ -283,8 +283,8 @@ class Villager:
             if not skip(a):
                 self.lock((a, hairline(a)), target, width, height, lift=1.2, puff=puff(a))
 
-    def hood(self, front=30.0, side=0.0, back=-38.0):
-        """姉さん被りの手ぬぐいです。額で折り返し、後ろへ垂らして、うなじで結びます。"""
+    def hood(self, front=30.0, side=0.0, back=-38.0, role=WHITE, plain=False):
+        """姉さん被りの手ぬぐいです。額で折り返し、後ろへ垂らして、うなじで結びます。plain なら無地です。"""
         cols, grid = 28, []
         for r, t in enumerate(np.linspace(0, 1, 9)):
             line = []
@@ -302,15 +302,15 @@ class Villager:
             d = p - HEAD
             flat = math.hypot(d[0], d[2]) or 1.0
             reach = math.atan2(flat, d[1]) / math.radians(150)
-            return 0.5 + 0.5 * reach * d[0] / flat, 0.77 + 0.21 * reach * d[2] / flat
+            return 0.5 + 0.5 * reach * d[0] / flat, (0.3 + 0.12 * reach * d[2] / flat if plain else 0.77 + 0.21 * reach * d[2] / flat)
 
-        self.mesh.sheet(grid, WHITE, bone("Head"), thickness=1.8, closed=True, uv=dots, out=HEAD)
+        self.mesh.sheet(grid, role, bone("Head"), thickness=1.8, closed=True, uv=dots, out=HEAD)
         fold = [self.scalp(a, side + (front - side) * smooth(math.cos(math.radians(a))) + 5, 7.5) for a in np.linspace(-88, 88, 15)]
-        self.mesh.tube(fold, [(5.0, 2.4)] * 15, WHITE, bone("Head"), sides=6, uv=((0, 0.1), (1, 0.4)))
+        self.mesh.tube(fold, [(5.0, 2.4)] * 15, role, bone("Head"), sides=6, uv=((0, 0.1), (1, 0.4)))
         nape = self.scalp(180, back + 6, 7)
-        self.ribbed(nape, (8, 6, 6), WHITE, bone("Head"), ribs=3, sides=10, uv=((0, 0.1), (1, 0.45)))
+        self.ribbed(nape, (8, 6, 6), role, bone("Head"), ribs=3, sides=10, uv=((0, 0.1), (1, 0.45)))
         for x in (-1, 1):
-            self.leaf(nape, nape + [x * 25, -14, -12], 19, WHITE, bone("Head"), (0, 0.4, -1), bend=3, uv=((0.3, 0.7), (0.45, 0.86)), thickness=1.6)
+            self.leaf(nape, nape + [x * 25, -14, -12], 19, role, bone("Head"), (0, 0.4, -1), bend=3, uv=((0.3, 0.1), (0.45, 0.4)) if plain else ((0.3, 0.7), (0.45, 0.86)), thickness=1.6)
 
     def tasuki(self):
         """袖をからげる、たすきです。背中で交わります。"""
@@ -480,7 +480,7 @@ def elder(v):
 VILLAGERS = {"Villager_Farmer": farmer, "Villager_FarmWoman": farm_woman, "Villager_Maiden": maiden, "Villager_Elder": elder}
 
 if __name__ == "__main__":
-    palette.draw().save(f"{OUT}/Villager_Palette.png")
+    palette.draw(palette.VILLAGE).save(f"{OUT}/Villager_Palette.png")
     for name, build in VILLAGERS.items():
         if len(sys.argv) > 1 and name not in sys.argv[1:]:
             continue
