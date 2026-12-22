@@ -12,6 +12,7 @@ import shaders as G
 HERE = pathlib.Path(__file__).parent
 L = HERE / "layers"
 DUR = 36.8          # 曲の節が終わり、次の節が鳴り出す直前
+FADE = 35.6         # 曲の最後の音。ここから黒へ消える
 ASPECT = 9 / 16
 
 # 場面の切り替わり (秒)。すべて BGM の小節の頭にそろえてある。
@@ -100,7 +101,7 @@ class Renderer:
         body = ImageFont.truetype(str(HERE / "fonts/shipporimincho_ShipporiMincho-SemiBold.ttf"), 62 if not ja else 58)
         self.blank = self._tex(np.zeros((4, 4, 3), np.uint8), 3)
 
-        def canvas(rows):
+        def canvas(rows, split=None):
             arr = np.zeros((self.H, self.W, 3), np.uint8)
             for i, (s, font, y, gap) in enumerate(rows):
                 m = Image.new("L", (1920, 1080))
@@ -113,9 +114,16 @@ class Renderer:
                 a = np.asarray(m.resize((self.W, self.H)))
                 arr[..., 0] = np.maximum(arr[..., 0], a)
                 arr[..., 1][cv2.dilate(a, np.ones((5, 5), np.uint8)) > 0] = round(i * 127.5)
+                if split:
+                    head = sum(d.textlength(ch, font=font) + gap for ch in s[:split])
+                    arr[:, round(((1920 - w) / 2 + head) * self.W / 1920):, 1] = 128
             return self._tex(arr, 3)
 
-        self.lines = [(a, b, canvas([(s, body, 968, 1.5)])) for a, b, s in self.cfg["captions"][self.cfg["lang"]]]
+        # 字幕は [出る, 消える, 文, [続きが出る, 続きの文]]。続きは、同じ行の右に後から現れる。
+        self.lines = []
+        for a, b, s, *more in self.cfg["captions"][self.cfg["lang"]]:
+            at, s2 = more[0] if more else (None, "")
+            self.lines.append((a, b, at, canvas([(s + s2, body, 968, 1.5)], len(s) if s2 else None)))
         title = ImageFont.truetype(str(HERE / "fonts/yujisyuku_YujiSyuku-Regular.ttf"), 210)
         call = ImageFont.truetype(str(HERE / "fonts/shipporimincho_ShipporiMincho-SemiBold.ttf"), 76)
         self.end = canvas([(self.cfg["title"], title, 500, 6), (self.cfg["call"][self.cfg["lang"]], call, 660, 2)])
@@ -340,13 +348,14 @@ class Renderer:
             ink = [(1.05 * out(30.22, 30.58, t, 1.8), 0.), (1.05 * out(31.82, 32.18, t, 1.8), 0.), (0, 1)]
             mist = (.24, .68, .80 * sm(29.9, 30.4, t), .42)
         else:
-            for a, b, x in self.lines:
+            for a, b, at, x in self.lines:
                 if a - .08 <= t < b + .2:
-                    txt, ink = x, [(1.05 * out(a - .08, a + .42, t, 1.6), sm(b, b + .2, t)), (0, 1), (0, 1)]
+                    txt, ink = x, [(1.05 * out(a - .08, a + .42, t, 1.6), sm(b, b + .2, t)),
+                                    (1.05 * out(at - .08, at + .30, t, 1.6), sm(b, b + .2, t)) if at else (0, 1), (0, 1)]
                     mist = (.855, .915, .74 * sm(a - .08, a + .2, t) * (1 - sm(b, b + .2, t)), .42)
         txt.use(1)
         rain = sm(25.5, 26.2, t) * (1 - sm(28.5, 29.1, t))
-        self.put(self.final, src=0, txt=1, t=t, rain=rain, mist=mist, ink=ink, fade=1.)
+        self.put(self.final, src=0, txt=1, t=t, rain=rain, mist=mist, ink=ink, fade=1 - sm(FADE, DUR - .08, t))
         self.va[self.final].render(moderngl.TRIANGLES, 3)
         return np.frombuffer(self.outfb.read(components=3, alignment=1), np.uint8).reshape(self.H, self.W, 3)[::-1]
 
@@ -367,7 +376,7 @@ def audio(cfg, dst):
         x = load(cfg["bgm"], cfg["bgm_start"])[:n].astype(np.float64)
         T = np.arange(len(x)) / sr
         # 曲の節が引いていく所で終える。次の節の頭が混ざらないように、鳴り出す前に消しきる。
-        mixd[:len(x)] = x * np.interp(T, [0, .004, DUR - .45, DUR - .06], [0, 1, 1, 0])[:, None]
+        mixd[:len(x)] = x * (np.interp(T, [0, .004], [0, 1]) * np.cos(np.pi / 2 * np.clip((T - FADE - .3) / (DUR - .06 - FADE - .3), 0, 1)))[:, None]
     if cfg["narration"]:
         v = load(cfg["narration"])
         a = round(cfg["narration_start"] * sr)

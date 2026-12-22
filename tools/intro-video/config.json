@@ -20,8 +20,8 @@
       [0.8, 4.3, "Famine fell upon the village."],
       [5.2, 7.7, "The villagers offered food to their god."],
       [8.4, 10.9, "When the god eats, new food is born."],
-      [11.6, 13.4, "Now, you are the god."],
-      [13.8, 17.1, "Catch a cloud, and eat it."],
+      [11.3, 14.1, "Now, you are the god.", [12.8, " Save the village."]],
+      [14.5, 17.1, "Catch a cloud, and eat it."],
       [18.0, 22.0, "By the village, crops are born."],
       [22.8, 25.2, "By the sea, fish are born."],
       [26.0, 28.4, "And the village flourishes again."]
@@ -30,8 +30,8 @@
       [0.8, 4.3, "村を、飢えが襲いました。"],
       [5.2, 7.7, "村人は、神に食べ物を供えました。"],
       [8.4, 10.9, "神が食べると、食べ物が生まれます。"],
-      [11.6, 13.4, "今、あなたがその神です。"],
-      [13.8, 17.1, "雲を刺して、食べてください。"],
+      [11.3, 14.1, "今、あなたがその神です。", [12.8, "村を救ってください。"]],
+      [14.5, 17.1, "雲を刺して、食べてください。"],
       [18.0, 22.0, "村の前では、作物が生まれます。"],
       [22.8, 25.2, "海の前では、魚が生まれます。"],
       [26.0, 28.4, "村に、実りが戻ります。"]
