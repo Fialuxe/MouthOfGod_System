@@ -318,17 +318,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   voiceSource: {fileID: 4627895042628842875}
-  font: {fileID: 0}
-  subtitleDistanceMeters: 0.7
+  subtitlePrefab: {fileID: 9132572207303908453, guid: 53f60134344014f44b35aff0d8d44ef8, type: 3}
   secondsPerCharacter: 0.06
   subtitlePaddingSeconds: 1.5
   minSubtitleSeconds: 2
   minShowSeconds: 1
-  subtitleBelowGaze: 12
-  pitchRange: {x: -55, y: 10}
-  subtitleWidthMeters: 0.55
-  followSpeed: 3
-  alwaysOnTop: 1
 --- !u!114 &5774498230310338509
 MonoBehaviour:
   m_ObjectHideFlags: 0

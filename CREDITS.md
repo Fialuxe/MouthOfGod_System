@@ -46,9 +46,17 @@
 
 | 書体 | ライセンス | 置き場所 |
 |---|---|---|
-| [Shippori Mincho B1](https://github.com/google/fonts/tree/main/ofl/shipporiminchob1) Bold（チュートリアルの部屋で使う文字だけを抜き出したもの） | SIL OFL 1.1 | `Assets/ArtisticResources/ThirdParty/FONTDASU/Shippori Mincho B1/` |
+| [Shippori Mincho B1](https://github.com/google/fonts/tree/main/ofl/shipporiminchob1) Bold（チュートリアルの部屋と字幕で使う文字だけを抜き出したもの） | SIL OFL 1.1 | `Assets/ArtisticResources/ThirdParty/FONTDASU/Shippori Mincho B1/` |
 
 ライセンスの原文は、フォルダの `OFL.txt`。
+
+## ambientCG
+
+作者: [ambientCG](https://ambientcg.com/)（Lennart Demes）。**CC0 1.0**（表示なしで使え、直して再配布できる）。[ライセンスの説明](https://docs.ambientcg.com/license/)。
+
+| 素材 | 使い方 | 置き場所 |
+|---|---|---|
+| [Paper 001](https://ambientcg.com/view?id=Paper001) | 字幕の巻物の紙のざらつき。繊維を描き足し、`SubtitlePaper.png` にした。元の絵は入れていない | `Assets/Prefabs/Miko/Subtitle/` |
 
 ## このリポジトリで作った素材
 
@@ -62,6 +70,7 @@
 | 大地・岩の尾根・村の地面・松・鳥居と祠・石灯籠・しめ縄（`Land.fbx`、`Land_Palette.png`） | 4 つのフィールドを載せる大地 | 同上 |
 | 稽古の間の台・縄と紙垂・三方・掛け軸・額・柱（`TutorialRoom.fbx`。色は `Land_Palette.png`） | チュートリアルの部屋 | 同上 |
 | 掛け軸の絵（`Step1.png`〜`Step4.png`）、砂紋・霞・空のシェーダー | チュートリアルの部屋 | `Assets/Prefabs/Tutorial/Room/` |
+| 字幕の巻物の軸（`SubtitleScroll.fbx`）と、紙・軸のシェーダー（[説明](docs/subtitle-design.md)） | 巫女の字幕 | `Assets/ArtisticResources/Original/`、`Assets/Prefabs/Miko/Subtitle/` |
 | 炎 3 種（`WrongFoodFlame.fbx`、`WrongFoodFlame_Gradient.png`） | 失敗の火 | 同上 |
 | 墨と焦げ跡の絵（`InkSplash.png`・`InkRing.png`・`InkWisp.png`・`InkDrop.png`・`Scorch.png`） | 失敗のパーティクルと火 | 同上 |
 | 村人の動き（`Villager_Hungry`・`Collapse`・`Collapsed`・`GetUp`・`Startle`・`Slump`） | 村人 | `Assets/Prefabs/Village/` |
