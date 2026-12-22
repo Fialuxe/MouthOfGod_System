@@ -75,8 +75,11 @@
 | 炎 3 種（`WrongFoodFlame.fbx`、`WrongFoodFlame_Gradient.png`） | 失敗の火 | 同上 |
 | 墨と焦げ跡の絵（`InkSplash.png`・`InkRing.png`・`InkWisp.png`・`InkDrop.png`・`Scorch.png`） | 失敗のパーティクルと火 | 同上 |
 | 村人の動き（`Villager_Hungry`・`Collapse`・`Collapsed`・`GetUp`・`Startle`・`Slump`） | 村人 | `Assets/Prefabs/Village/` |
+| 和装の村人 4 人（`Villager_Farmer`・`FarmWoman`・`Maiden`・`Elder` の `.fbx`、`Villager_Palette.png`） | 村の村人 | `Assets/ArtisticResources/Original/`。作るスクリプトは `tools/villager-models/` |
 
 村人の動きは、Quaternius の Ultimate Animated Character Pack（CC0 1.0）の骨組みと基本の姿勢を元にしています。`Villager_Slump` は、同じパックの Defeat の途中の姿勢を使っています。
+
+和装の村人は、同じパックの体（`Kimono_Male`・`BaseCharacter`）と骨組み（`Casual_Male`）を土台にし、服・髪・小物を作り足しました。土台は CC0 1.0 なので、商用で使うことも、直して配ることもできます。
 ライセンスは、このリポジトリのほかの自作物と同じ扱いです。リポジトリ全体のライセンスは、まだ決まっていません。
 
 ## 導入の動画

@@ -46,7 +46,7 @@
 | `Farmland`（畑: 土の板と畝 4 本）、`Path`（道: 土の板）、`Plaza`（広場: 円盤） | 素材に無いので、生成メニューが箱・円柱・球で作ります（マテリアルも） | 常に |
 | `Tree_Bare`（葉が茶色い木）→ `Tree`（緑の木）。4 本 | 同上 | 0 → 1〜4（1 本ずつ） |
 | `Crop_Withered`（枯れた茎） | 同上 | 0 → 1〜4（畝 1 本ずつ消えます）。`Crop_Sprout`（芽）の Prefab は残りますが、いまの配置では使いません |
-| `Casual_Male` `Casual_Female` `Worker_Male` `Worker_Female`（困っている村人 4 人） | Ultimate Animated Character Pack です。骨組みが同じなので、`Casual_Male` のクリップと `Villager.controller` を共有します。`OldClassy_Male` の Prefab も作りますが、いまの配置では使いません | 常に |
+| `Casual_Male` `Casual_Female` `Worker_Male` `Worker_Female`（困っている村人 4 人） | 中のモデルは、自作の和装の `Villager_*.fbx` です。選んだ理由と、色や大きさの変え方は [villager-look.md](villager-look.md) にあります。骨組みは Ultimate Animated Character Pack と同じなので、`Casual_Male` のクリップと `Villager.controller` を共有します。`OldClassy_Male` の Prefab も作りますが、いまの配置では使いません | 常に |
 | `Pumpkin` `Carrot` `Turnip` `Tomato`（畑の作物。畝 1 本に 3 つずつ。この順に畝の西から東へ） | Ultimate Food Pack | 1〜4（畝 1 本ずつ） |
 | `Fx_Smoke`（屋根の煙）、`Lantern`（ランタン）、`Flowerbed`（花壇） | 煙は Kenney の Particle Pack（CC0）の絵で作る粒です。ランタンと花壇は、箱・球で作ります（光って見えますが、ライトは使いません） | 1〜4（直った家ごと） |
 
