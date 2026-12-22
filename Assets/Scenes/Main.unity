@@ -1889,11 +1889,6 @@ MonoBehaviour:
   _alignRigInstead: 1
   _smoothingSeconds: 0.1
   _lostTimeoutSeconds: 0.5
---- !u!4 &1180130399 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 5527764994267937693, guid: 8e2316fb1e0001a47b06e0fed7050d16, type: 3}
-  m_PrefabInstance: {fileID: 4392329691005214747}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1256480277
 GameObject:
   m_ObjectHideFlags: 0
@@ -3314,10 +3309,6 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2012731088}
-    - target: {fileID: 1154722918504156171, guid: 22a53f7186c99154db5433087e55d955, type: 3}
-      propertyPath: spawnPoint
-      value: 
-      objectReference: {fileID: 1180130399}
     - target: {fileID: 4225586600428936417, guid: 22a53f7186c99154db5433087e55d955, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
