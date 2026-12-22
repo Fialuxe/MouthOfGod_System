@@ -77,7 +77,7 @@ namespace MouthOfGod.Flow
                     End = allAnswered ? EndKind.AllAnswered : EndKind.NobodyLeft;
                     return;
                 }
-                if (scoreBoard != null) scoreBoard.ShowRemainingSeconds(Mathf.CeilToInt(end - Time.time), Mathf.RoundToInt(seconds));
+                if (scoreBoard != null) scoreBoard.ShowRemainingSeconds(Mathf.CeilToInt(Mathf.Min(end - Time.time, seconds)), Mathf.RoundToInt(seconds));
 
                 // 残り時間の表示を更新するため、待つのは長くても 1 秒にします。
                 // 0 を渡すと無制限に待つので、短くても 0.01 秒にします。

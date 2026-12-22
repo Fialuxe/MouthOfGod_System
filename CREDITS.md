@@ -74,6 +74,7 @@
 | 字幕の巻物の軸（`SubtitleScroll.fbx`）と、紙・軸のシェーダー（[説明](docs/subtitle-design.md)） | 巫女の字幕 | `Assets/ArtisticResources/Original/`、`Assets/Prefabs/Miko/Subtitle/` |
 | 炎 3 種（`WrongFoodFlame.fbx`、`WrongFoodFlame_Gradient.png`） | 失敗の火 | 同上 |
 | 墨と焦げ跡の絵（`InkSplash.png`・`InkRing.png`・`InkWisp.png`・`InkDrop.png`・`Scorch.png`） | 失敗のパーティクルと火 | 同上 |
+| 花びらと花（`Blossom.fbx`、`Blossom_Palette.png`）、光の輪の絵（`BlossomRing.png`） | 欲しい物が届いたときの演出 | `Assets/ArtisticResources/Original/`。作るスクリプトは `tools/blossom/` |
 | 村人の動き（`Villager_Hungry`・`Collapse`・`Collapsed`・`GetUp`・`Startle`・`Slump`） | 村人 | `Assets/Prefabs/Village/` |
 | 和装の村人 4 人（`Villager_Farmer`・`FarmWoman`・`Maiden`・`Elder` の `.fbx`、`Villager_Palette.png`） | 村の村人 | `Assets/ArtisticResources/Original/`。作るスクリプトは `tools/villager-models/` |
 | 和装の海・草原・山の人 14 人（`Villager_Sea_*`・`Villager_Grass_*`・`Villager_Mount_*` の `.fbx`、`Villager_Palette_Fields.png`） | 海・草原・山の人 | `Assets/ArtisticResources/Original/`。作るスクリプトは `tools/villager-models/fields.py` |

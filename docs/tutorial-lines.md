@@ -7,7 +7,7 @@
 | 段 | 食感 | 影 | 体験者がすること | 覚えること |
 |---|---|---|---|---|
 | 導入 | なし | なし | 動画を見て、立ち、巫女の名乗りを聞く | 世界観と、自分の役割と、巫女が誰か |
-| 一 TASTE | e の 1 つ | はっきり | 雲を刺し、口に入れ、ボタンを押す | 操作の順番 |
+| 一 TASTE | e の 1 つ | はっきり | 雲を刺し、口に入れ、ボタンを押し、フォークを口から抜く | 操作の順番 |
 | 二 CREATE | a・e の 2 つ | はっきり | りんごの食感で決定する | 食感と物の対応 |
 | 三 CHOOSE | a・c・e の 3 つ | 薄い | くりの食感で決定する | 影に頼らず感じ分けること |
 | 四 DELIVER | e の 1 つ | はっきり | 村の前と海の前で同じ食感を試す。そのあと、海の人に頼まれて魚を届ける | 場所で生まれる物が変わることと、狙い方 |
@@ -20,7 +20,7 @@
 
 ## 間違えたとき
 
-違う食感で決定すると、その食感の物が生まれます。巫女は `That feel is the chestnut.` のように、いまの食感の名前を言います。そのあと、もう一度頼みます。
+違う食感で決定すると、その食感の物が生まれます。巫女は `That is how the chestnut feels.` のように、いまの食感の名前を言います。そのあと、もう一度頼みます。
 
 正解するまで止めることはしません。次のどちらかで先へ進みます。
 
@@ -54,6 +54,7 @@
 | 影が遅れて出る時間 | 1 秒 | `Food Shadow` の Appear After Seconds | モーターが動き終わるまでの、最長の時間に合わせました |
 | 影の位置と大きさ | 0.7 m 先、12 度上、0.12 m | `Food Shadow` | 字幕と同じ距離です。字幕は 20 度下に出るので、反対側に置きました |
 | 四の段の時間 | 240 秒 | 四の段の Give Up Seconds | 村の前と海の前で 1 回ずつ試し、海でもう 1 回届けます。試す 2 回を 90 秒ずつ、歩かずに済む 3 回目を 60 秒と考えました。仮の値です |
+| 抜くように言うまでの時間 | 一の段は 0 秒、ほかは 1.2 秒 | 各段の Pull Out Hint Seconds | 仮の値です。一の段では教えるために、すぐ言います |
 | 催促 | 10 秒と、その 15 秒後 | 各段の First / Second Hint Seconds | 前からの仮の値です。根拠はありません |
 | 本編の間隔 | 1.5 秒 | `MockDevice` の Switch Interval Seconds | 前からの暫定の値です。変えていません |
 
@@ -62,6 +63,8 @@ WCAG の基準は [Understanding SC 1.4.11](https://www.w3.org/WAI/WCAG21/Unders
 ## セリフ
 
 声の列が「仮」の行は、2026-12-22 に入れた仮の声で鳴ります。話す速さが少し速いかもしれないため、作り直す可能性があります。「済」の行は、前からある声で鳴ります。
+
+「無音」の行は、文を変えたか足したばかりなので、声がまだありません。長さだけを合わせた無音のファイルを置いてあります。ファイル名は「[本編の始まり、正解の花、フォークを抜く動作](start-cheer-pullout.md)」にあります。
 
 声を替えるときは、`Assets/Audio/Voices/Miko/` に同じファイル名で上書きします。欄につなぎ直す必要はありません。
 
@@ -79,6 +82,7 @@ WCAG の基準は [Understanding SC 1.4.11](https://www.w3.org/WAI/WCAG21/Unders
 | When it feels right, press the button. | 二・三の段で、さらに 15 秒決定しない | Feels Right Voice | 済 |
 | Press the button. The cloud will become a blessing. | 一の段の説明。四の段で 10 秒決定しない | Press Voice | 仮 |
 | Go on, press the button. | 一・四の段で、なお決定しない | Go On Voice | 仮 |
+| Now, pull it out! | 一の段は、決定した直後。ほかの段は、決定して 1.2 秒たっても抜かない | Pull Out Voice | 無音 |
 | Follow the footprints. | 四の段で、10 秒たっても場所に着かない | Footprints Voice | 仮 |
 | Go to the place that glows. | 四の段で、海の前に行かない。または別の場所で生んだ | Glowing Place Voice | 仮 |
 | Do not worry, our god. Let us go on. | できないまま段が終わる | Move On Voice | 仮 |
@@ -89,11 +93,11 @@ WCAG の基準は [Understanding SC 1.4.11](https://www.w3.org/WAI/WCAG21/Unders
 
 | 文 | 入れる段 | 声 |
 |---|---|---|
-| That feel is the apple. | 一・二・三 | 仮 |
-| That feel is the chestnut. | 二・三 | 仮 |
-| That feel is the mushroom. | 三 | 仮 |
-| Here, that feel is the carrot. | 四 | 仮 |
-| Here, that feel is the fish. | 四 | 仮 |
+| That is how the apple feels. | 一・二・三 | 無音 |
+| That is how the chestnut feels. | 二・三 | 無音 |
+| That is how the mushroom feels. | 三 | 無音 |
+| Here, that feel becomes the carrot. | 四 | 無音 |
+| Here, that feel becomes the fish. | 四 | 無音 |
 
 ### 段ごとの文
 
@@ -132,6 +136,10 @@ WCAG の基準は [Understanding SC 1.4.11](https://www.w3.org/WAI/WCAG21/Unders
 - 名前の「Miko」は使いません。英語の人には、巫女のことだと伝わらないおそれがあるためです。
 - 仮の声で、2 文は約 6 秒です。動画とは別の場面（`Introduction`）に分けてあるので、動画を飛ばしても名乗りは流れます。もう一度飛ばすと、名乗りも飛びます。
 
+### 本編の始まりの文
+
+霞が晴れてから、巫女が `The village still suffers. Now, help them all!` と言います。シナリオブックの S7 の文を元にしました。文と声は `Assets/Resources/MainOpeningSettings.asset` にあります。声は、まだ無音です。
+
 ### 恵みが戻ったときの文
 
 欲しがっていた人に食べ物が届くと、巫女が「〇〇 are back!」と言います。何が変わったかを言葉でも伝え、変化に気づいてもらうためです。元の依頼は #392 です。
@@ -161,7 +169,7 @@ WCAG の基準は [Understanding SC 1.4.11](https://www.w3.org/WAI/WCAG21/Unders
 
 ### 声の作り直し
 
-仮の声は 45 本です。ElevenLabs の「Ivy」の利用条件は確認済みで、作り直してよいと決まっています。
+仮の声は 40 本です。ほかに、声のない無音のファイルが 7 本あります。ElevenLabs の「Ivy」の利用条件は確認済みで、作り直してよいと決まっています。
 
 ElevenLabs の鍵も、声を作るスクリプトも、このリポジトリにはありません。声は、ElevenLabs を使える人が作る必要があります。
 
@@ -182,7 +190,7 @@ ElevenLabs の鍵も、声を作るスクリプトも、このリポジトリに
 | 真下を見ると、影が字幕に重なりました | 影は、見下ろす角度が 55 度を超えると止めました。字幕は足元の側へ回るので、重なりません |
 | 口に入れたまま段を飛ばすと、食感より先に影が出ることがありました | `FoodShadow.Show` で、待つ時間を数え直すようにしました |
 | 四の段で先に海へ行くと、頼む前の魚が「届いた」と数えられました | `Tutorial4Deliver` で、海の記録を頼んだ時から始めました |
-| 四の段で、海では魚になると知る前に、魚を頼んでいました（#404） | 海の前で一度作り、`Here, that feel is the fish.` と聞いてから頼むようにしました |
+| 四の段で、海では魚になると知る前に、魚を頼んでいました（#404） | 海の前で一度作り、`Here, that feel becomes the fish.` と聞いてから頼むようにしました |
 | 頼まれる前に試した食べ物でも、失敗の音が鳴り、村人が驚きました | 失敗の見せ方が None の間は、音も驚きも出さないようにしました |
 
 ### 残っていること

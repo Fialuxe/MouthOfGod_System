@@ -169,8 +169,8 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 0.7
-      minScalar: 0.42000002
+      scalar: 0.4
+      minScalar: 0.24000001
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -287,8 +287,8 @@ ParticleSystem:
     startSize:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 0.017
-      minScalar: 0.011
+      scalar: 0.021
+      minScalar: 0.014
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -2209,7 +2209,7 @@ ParticleSystem:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-    inWorldSpace: 1
+    inWorldSpace: 0
   InheritVelocityModule:
     enabled: 0
     m_Mode: 0
@@ -2823,7 +2823,7 @@ ParticleSystem:
     strength:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 0.035
+      scalar: 0.02
       minScalar: 1
       maxCurve:
         serializedVersion: 2

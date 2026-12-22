@@ -40,8 +40,11 @@ namespace MouthOfGod.Flow
         [SerializeField, Min(0f)] float pullOutHintSeconds = 1.2f;
 
         [Header("正解したとき")]
-        [Tooltip("頼んだ食べ物が生まれて落ちた所に、一度だけ出す演出です。終わると自分で消える物にします。空なら出しません。")]
+        [Tooltip("頼んだ食べ物が生まれて飛び立つときに、一度だけ出す演出です。終わると自分で消える物にします。空なら出しません。")]
         [SerializeField] GameObject rightFoodEffect;
+
+        [Tooltip("上の演出を出す所です。大きさも、この物の Scale に合わせます。空なら出しません。")]
+        [SerializeField] Transform rightFoodPlace;
 
         [Header("どの段でも使う声（空なら字幕だけ）")]
         [SerializeField] AudioClip nearCloudVoice;
@@ -155,7 +158,7 @@ namespace MouthOfGod.Flow
                 if (tried > 0) Miko.SayNow($"Now, find the {wanted.name}.", findVoice);
                 GameObject food = await WaitForFood(watch, ChooseHints, SayPierce, tried == 0 ? tasting : null);
                 if (food == null) return false;
-                if (food == wanted) _ = BloomWhereItLands(watch.TakenFlight);
+                if (food == wanted) _ = BloomWhenItTakesOff(watch.TakenFlight);
                 if (food == wanted) await Miko.Say(back.Text, back.Voice);
                 await SayName(NameLine(food), food);
                 if (food == wanted) return true;
@@ -163,18 +166,19 @@ namespace MouthOfGod.Flow
             return false;
         }
 
-        // 食べ物が落ちた所に、正解の演出を出します。どこにも落ちずに消えた食べ物には、出しません。
-        async Awaitable BloomWhereItLands(FoodFlight flight)
+        // 食べ物が口の前から飛び立つときに、正解の演出を出します。
+        // 落ちた所には出しません。台を越えて奥の床に落ちると、台に隠れて見えないためです。
+        async Awaitable BloomWhenItTakesOff(FoodFlight flight)
         {
-            if (flight == null || rightFoodEffect == null) return;
-            var landedAt = Vector3.zero;
-            // 場面が替わっても困らないよう、場面の取り消しではなく、食べ物があるかで待つのをやめます。
-            while (flight != null && flight.IsFlying)
-            {
-                landedAt = flight.transform.position;
-                await Awaitable.NextFrameAsync(destroyCancellationToken);
-            }
-            if (flight != null) Instantiate(rightFoodEffect, landedAt, Quaternion.identity);
+            if (flight == null || rightFoodEffect == null || rightFoodPlace == null) return;
+            bool hasTakenOff = false;
+            void Flight_Released(FoodFlight released) => hasTakenOff = true;
+            flight.Released += Flight_Released;
+            // 場面が替わると食べ物は消えるので、そのときは出さずに終わります。
+            while (flight != null && !hasTakenOff) await Awaitable.NextFrameAsync(destroyCancellationToken);
+            if (flight == null) return;
+            flight.Released -= Flight_Released;
+            Instantiate(rightFoodEffect, rightFoodPlace.position, Quaternion.identity).transform.localScale = rightFoodPlace.lossyScale;
         }
 
         /// <summary>食感と食べ物の対応を伝えるセリフです。</summary>
@@ -219,6 +223,12 @@ namespace MouthOfGod.Flow
             bool IsOver() => watch.HasFood || (stop != null && stop());
             while (!IsOver())
             {
+                // 説明の途中で決定していたら、雲を刺すよう言わずに、抜くのを待ちます。
+                if (Foods.IsHeld)
+                {
+                    await WaitToPullOut(IsOver);
+                    continue;
+                }
                 if (!await WaitWithHints(() => IsOver() || Player.HasCloudOnFork, PierceHints)) return null;
                 if (!await WaitWithHints(() => IsOver() || Player.HasForkInMouth, MouthHints)) return null;
                 if (IsOver()) break;
