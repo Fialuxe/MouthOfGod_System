@@ -10,7 +10,7 @@
 |---|---|---|
 | `ForkTip` | フォークの先の位置に置いた、空のオブジェクト | 雲に触れたら「刺した」、口に近づいたら「口に入った」とします。有効になると、自分で `Forks` に登録します。先の当たり判定（小さな球のトリガー）と、動かない Rigidbody は、起動時に自分で付けます |
 | `Cloud` | 刺せる雲の見た目（Collider を付けます） | 刺されると隠れます。`Respawn Seconds` たつと戻ります。Collider は起動時にトリガーになります。口から飛ばした物は、雲をすり抜けます |
-| `CloudRing` | シーンのどこか 1 か所 | 体験者の前に、雲を半円状に浮かべます。体験者が歩くと、ついて来ます |
+| `CloudRing` | シーンのどこか 1 か所 | 体験者の前に、雲を半円状に浮かべます。渦のある面を体験者に向けます。体験者が歩くと、ついて来ます |
 
 ### 判定の決まり
 
@@ -50,8 +50,7 @@ yield return WaitForMouth();
 3. `ForkTip` の `Mouth` に、Main Camera の子の `MouthAnchor` を入れます。
    `Assets/Prefabs/Fork/ForkTip.prefab` は、`ForkTip` と `HandHeldPose`（手の位置にオフセットを足して先を動かす）を付けた Prefab です。`Mouth` は空なので、置いたあとに入れます。空のままなら、Main Camera から `Mouth Offset` だけずらした所を口とします。
 4. 刺した雲のかけらの見た目があれば、`ForkTip` の子に置きます。`Loaded Piece` に入れると、刺している間だけ表示されます。
-5. メニュー **MouthOfGod > Fork > Generate Cloud Prefab** で、雲の Prefab を作ります。白い球を重ねた、仮の見た目です。`Assets/Resources/Fork/Cloud.prefab` にできます。
-6. シーンに空のオブジェクトを作り、`CloudRing` を付けます。Play すると、体験者の前に雲が 5 つ浮かびます。
+5. シーンに空のオブジェクトを作り、`CloudRing` を付けます。Play すると、体験者の前に雲が 5 つ浮かびます。
 
 ### 雲の置き方（仮）
 
@@ -62,7 +61,7 @@ yield return WaitForMouth();
 - 体験者が歩くと、雲はゆっくりついて来ます。シナリオブックの「雲は体験者の周りに、いつも浮かんでいます」に合わせました。
 - 雲は、上下に 2 cm ゆれます。
 
-素材の雲ができたら、`Cloud.prefab` の見た目だけを差し替えます。`Cloud` と当たり判定は残します。
+雲の見た目は、和の絵の渦巻く雲を元にした自作のモデルです（`Assets/ArtisticResources/Original/Cloud.fbx`）。形は 3 つあり、`CloudRing` が順に選びます。見た目を替えるときは、`Cloud.prefab` の **Shapes** を差し替えます。
 
 ### Quest なしで試す
 

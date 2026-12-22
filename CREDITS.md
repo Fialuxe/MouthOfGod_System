@@ -38,3 +38,19 @@
 | [Uber Stylized Water](https://github.com/MatrixRex/Uber-Stylized-Water) v1.1.6（川・海の水のシェーダー。URP） | MIT | `Assets/ArtisticResources/ThirdParty/MatrixRex/Uber Stylized Water/` |
 
 ライセンスの原文は、フォルダの `LICENSE.txt`。同梱の `Third Party/` の 2 つ（ShaderGraphVariables・URP_ShaderGraphCustomLighting、作者 Cyanilux）も MIT で、原文はそれぞれのフォルダの `LICENSE`。
+
+## このリポジトリで作った素材
+
+外部の素材・画像・モデルは使っていません。Claude Code が Blender と Python のスクリプトで作りました（#382）。
+
+| 素材 | 使う所 | 置き場所 |
+|---|---|---|
+| 雲 3 種（`Cloud.fbx`、`Cloud_Gradient.png`） | 刺す雲 | `Assets/ArtisticResources/Original/` |
+| 竹垣 3 種と門（`VillageFence.fbx`、`VillageFence_Palette.png`） | 村の囲い | 同上 |
+| 大地・岩の尾根・村の地面・松・鳥居と祠・石灯籠・しめ縄（`Land.fbx`、`Land_Palette.png`） | 4 つのフィールドを載せる大地 | 同上 |
+| 炎 3 種（`WrongFoodFlame.fbx`、`WrongFoodFlame_Gradient.png`） | 失敗の火 | 同上 |
+| 墨と焦げ跡の絵（`InkSplash.png`・`InkRing.png`・`InkWisp.png`・`InkDrop.png`・`Scorch.png`） | 失敗のパーティクルと火 | 同上 |
+| 村人の動き（`Villager_Hungry`・`Collapse`・`Collapsed`・`GetUp`・`Startle`・`Slump`） | 村人 | `Assets/Prefabs/Village/` |
+
+村人の動きは、Quaternius の Ultimate Animated Character Pack（CC0 1.0）の骨組みと基本の姿勢を元にしています。`Villager_Slump` は、同じパックの Defeat の途中の姿勢を使っています。
+ライセンスは、このリポジトリのほかの自作物と同じ扱いです。リポジトリ全体のライセンスは、まだ決まっていません。

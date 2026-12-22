@@ -24,9 +24,11 @@ namespace MouthOfGod.Village
     /// その間に、体験者は何を届けたかを目で確かめられます。
     /// 落ちた所が、困っている村人から <c>acceptRadiusMeters</c> より遠いときは、届いたことにしません。
     /// フィールドの中でも、村人から離れた所では受け入れないためです。
-    /// そのときは、煙を出して消します。
+    /// そのときは、演出を出して消します。
     /// 判定のあと、欲しがっていた物は消します。
-    /// それ以外は、煙を出して小さくしながら消します。
+    /// それ以外は、演出を出して小さくしながら消します。
+    /// フィールドが <see cref="FieldStages"/> なら、落ちた位置も渡します。
+    /// 頼まれていない物のときに、いちばん近い村人が反応するためです。
     /// どちらも Inspector で変えられます。
     /// </para>
     /// </remarks>
@@ -48,10 +50,10 @@ namespace MouthOfGod.Village
         [Tooltip("頼まれていない物が届いたら、その食べ物をすぐ消します。同じ物の 2 つ目や、よそのフィールドの物がそうです。Vanish Others より先に効きます。")]
         [SerializeField] bool consumeOthers;
 
-        [Tooltip("頼まれていない物が届いたら、煙を出して、だんだん小さくして消します（霞のように消えます）。外すと、フィールドに残ります。")]
+        [Tooltip("頼まれていない物が届いたら、演出を出して、だんだん小さくして消します。どの演出を出すかは、失敗の見せ方（WrongFoodReactions）で決まります。外すと、フィールドに残ります。")]
         [SerializeField] bool vanishOthers = true;
 
-        [Tooltip("Vanish Others で、小さくなって消えるまでの秒数です。0 なら次のフレームで消えます。")]
+        [Tooltip("Vanish Others で、小さくなって消えるまでの秒数です。火で燃えるときは、DeliveryReactions の Burn Seconds を使います。0 なら次のフレームで消えます。")]
         [SerializeField, Min(0f)] float vanishSeconds = 1f;
 
 
@@ -112,7 +114,9 @@ namespace MouthOfGod.Village
                 return;
             }
 
-            var kind = field.Receive(item.Kind);
+            var kind = field is FieldStages stages
+                ? stages.Receive(item.Kind, food.transform.position)
+                : field.Receive(item.Kind);
             if (kind == DeliveryKind.Requested ? consumeRequested : consumeOthers)
             {
                 if (Application.isPlaying) Destroy(food);
@@ -145,27 +149,33 @@ namespace MouthOfGod.Village
         void Vanish(GameObject food)
         {
             var fx = DeliveryFx.Of(this);
-            var smoke = fx != null && fx.Reactions != null ? fx.Reactions.WrongFoodSmoke : null;
-            if (smoke != null) Instantiate(smoke, food.transform.position, Quaternion.identity, fx.FxParent);
-            food.AddComponent<Vanishing>().Seconds = vanishSeconds;
+            var reactions = fx != null ? fx.Reactions : null;
+            var burns = reactions != null && reactions.WrongFoodFire != null && WrongFoodReactions.Current.HasFlag(WrongFoodReaction.Fire);
+            if (reactions != null)
+            {
+                var particles = WrongFoodReactions.Current.HasFlag(WrongFoodReaction.Particles);
+                if (particles) Emit(reactions.WrongFoodParticles, food, fx);
+                if (burns) Emit(reactions.WrongFoodFire, food, fx);
+                if (!particles && !burns) Emit(reactions.WrongFoodVisualEffect, food, fx);
+            }
+
+            var vanishing = food.AddComponent<VanishingFood>();
+            vanishing.Seconds = burns ? reactions.BurnSeconds : vanishSeconds;
+            vanishing.Chars = burns;
         }
 
-        // 付けた物を Seconds 秒かけて小さくし、最後に Destroy します。
-        sealed class Vanishing : MonoBehaviour
+        static void Emit(GameObject effect, GameObject food, DeliveryFx fx)
         {
-            public float Seconds = 1f;
-            Vector3 _scale;
-            float _t;
+            if (effect != null) Instantiate(effect, BottomOf(food), Quaternion.identity, fx.FxParent);
+        }
 
-            void Start() => _scale = transform.localScale;
-
-            void Update()
-            {
-                _t += Time.deltaTime;
-                float k = Seconds > 0f ? Mathf.Clamp01(_t / Seconds) : 1f;
-                transform.localScale = _scale * (1f - k);
-                if (k >= 1f) Destroy(gameObject);
-            }
+        // 食べ物が地面に触れている高さです。墨のしみと焦げ跡を、地面に置くために使います。
+        static Vector3 BottomOf(GameObject food)
+        {
+            var position = food.transform.position;
+            foreach (var collider in food.GetComponentsInChildren<Collider>())
+                if (!collider.isTrigger) position.y = Mathf.Min(position.y, collider.bounds.min.y);
+            return position;
         }
 
         IFieldRequests ResolveField()

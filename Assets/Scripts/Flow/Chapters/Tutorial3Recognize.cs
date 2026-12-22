@@ -1,3 +1,4 @@
+using MouthOfGod.Village;
 using UnityEngine;
 
 namespace MouthOfGod.Flow
@@ -26,6 +27,8 @@ namespace MouthOfGod.Flow
 
         protected override async Awaitable Run()
         {
+            WrongFoodReactions.ForChapter = WrongFoodReaction.Fire | WrongFoodReaction.Collapse;
+
             // 1. 海の人に、魚を欲しがらせます。
             Field target = Field.Get(field);
             target.Want(wantedFood);
@@ -39,6 +42,7 @@ namespace MouthOfGod.Flow
             while (!GaveUp)
             {
                 GameObject got = await Player.Spawned(Remaining);
+                target.Want(wantedFood); // 前に違う物が海に落ちて、倒れた人がいたら、起き上がってまた欲しがります。
                 if (got == null || got == wantedFood) break;
                 Miko.SayNow("Not that one. Which feel was the fish?", wrongVoice);
             }
@@ -60,6 +64,7 @@ namespace MouthOfGod.Flow
 
         protected override void CleanUp()
         {
+            WrongFoodReactions.ForChapter = null;
             Foods.ClearOverrides();
             Clouds.Calm();
         }

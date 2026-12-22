@@ -20,6 +20,9 @@ namespace MouthOfGod.Food
     /// </remarks>
     public sealed class FoodItem : MonoBehaviour, IFoodItem
     {
+        // 地面（Y = 0）を外れた食べ物は落ち続けて処理が重くなるので、この高さ（m）で消します。
+        const float FallLimitY = -1f;
+
         /// <summary>生まれる条件の 1 つです。</summary>
         [Serializable]
         public struct Birth
@@ -57,6 +60,11 @@ namespace MouthOfGod.Food
         /// </summary>
         /// <param name="prefab">生まれた元の Prefab です。</param>
         internal void SetSource(GameObject prefab) => _source = prefab;
+
+        void Update()
+        {
+            if (transform.position.y < FallLimitY) Destroy(gameObject);
+        }
 
         /// <summary>
         /// そのフィールドの前で、その食感のときに生まれるかを返します。
