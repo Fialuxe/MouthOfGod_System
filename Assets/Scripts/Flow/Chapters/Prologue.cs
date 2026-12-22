@@ -12,6 +12,8 @@ namespace MouthOfGod.Flow
         [Header("声（空なら字幕だけ）")]
         [SerializeField] AudioClip standUpVoice;
 
+        protected internal override bool OpensCurtainItself => screen != null && screen.HasVideo;
+
         protected override async Awaitable Run()
         {
             await Video.Play(screen);

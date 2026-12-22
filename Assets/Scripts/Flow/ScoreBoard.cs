@@ -33,7 +33,7 @@ namespace MouthOfGod.Flow
     /// 続けて届けると、音が高くなり、倍率の札が出て、続けるほど札が大きくなります。
     /// 続けて届けるのが途切れると、札は赤くなって縮んで消えます。
     /// 残りが <c>Warning Seconds</c> を切ると、時間と帯が赤くなり、小さく脈打ちます。
-    /// 終わると「TIME UP!」を出し、最終の点数と順位（S・A・B・C）を出します。
+    /// 終わると、終わった理由（「TIME UP!」や「ALL ANSWERED!」）を出し、最終の点数と順位（S・A・B・C）を出します。
     /// </para>
     /// <para>
     /// 大きさ・位置は、仮の値です。Quest をかぶって、読みやすさを見て決めます。
@@ -101,7 +101,7 @@ namespace MouthOfGod.Flow
         private TMP_Text _popupText;
 
         [SerializeField]
-        [Tooltip("真ん中に大きく出す文字です。「GO!」と「TIME UP!」を出します。")]
+        [Tooltip("真ん中に大きく出す文字です。「GO!」と、本編が終わった理由を出します。")]
         private TMP_Text _bannerText;
 
         [SerializeField]
@@ -256,7 +256,8 @@ namespace MouthOfGod.Flow
         /// <summary>本編が終わったあとの、最終の点数と順位を出します。</summary>
         /// <param name="score">最終の点数です。</param>
         /// <param name="answered">欲しがられていた物を届けた数です。</param>
-        public void ShowFinalScore(int score, int answered)
+        /// <param name="banner">真ん中に大きく出す文字です。本編がなぜ終わったかを伝えます。</param>
+        public void ShowFinalScore(int score, int answered, string banner)
         {
             if (!TryShowHud())
             {
@@ -280,7 +281,7 @@ namespace MouthOfGod.Flow
             _streakBadge.SetActive(true);
             _badgePunch = 1f;
 
-            StartBanner("TIME UP!", NormalColor);
+            StartBanner(banner, NormalColor);
             PlayClip(_fanfareClip);
             EmitBurst();
         }

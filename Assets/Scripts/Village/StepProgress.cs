@@ -102,7 +102,17 @@ namespace MouthOfGod.Village
             }
         }
 
-        public bool IsComplete => DoneCount == Count;
+        /// <summary>欲しい物があるステップが、すべて済んだとき <see langword="true"/> です。</summary>
+        /// <remarks>欲しい物が空のステップは出せないので、数えません。数えると、いつまでも済みません。</remarks>
+        public bool IsComplete
+        {
+            get
+            {
+                for (var i = 0; i < _wants.Length; i++)
+                    if (_wants[i] != null && !_done[i]) return false;
+                return true;
+            }
+        }
 
         // まだ済んでおらず、止めておらず、出てもおらず、欲しい物があるステップだけを出せます。
         bool CanIssue(int index) => !_done[index] && !_blocked[index] && !_open.Contains(index) && _wants[index] != null;

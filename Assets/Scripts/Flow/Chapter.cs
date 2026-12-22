@@ -22,6 +22,13 @@ namespace MouthOfGod.Flow
         /// </remarks>
         protected abstract Awaitable Run();
 
+        /// <summary>この場面が、自分で霞を晴らすとき <see langword="true"/> です。</summary>
+        /// <remarks>
+        /// 舞台の最初の場面だけに効きます。
+        /// 動画から始まる場面では、先に霞を晴らすと、動画の前に部屋が一瞬見えてしまうためです。
+        /// </remarks>
+        protected internal virtual bool OpensCurtainItself => false;
+
         /// <summary>場面が終わったとき、飛ばされたときに呼ばれます。出した物を片付けます。</summary>
         protected virtual void CleanUp() { }
 

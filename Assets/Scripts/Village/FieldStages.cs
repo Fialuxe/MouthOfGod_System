@@ -77,6 +77,9 @@ namespace MouthOfGod.Village
 
         public int OpenCount => Progress.OpenIndices.Count;
 
+        /// <summary>欲しい物があるステップが、すべて済んだとき <see langword="true"/> です。</summary>
+        public bool IsAllAnswered => Progress.IsComplete;
+
         /// <summary>光らせる物を出すか、消します。</summary>
         /// <param name="on"><see langword="true"/> なら出し、<see langword="false"/> なら消します。光らせる物が空なら何もしません。</param>
         public void SetGlow(bool on)
