@@ -38,3 +38,12 @@
 | [Uber Stylized Water](https://github.com/MatrixRex/Uber-Stylized-Water) v1.1.6（川・海の水のシェーダー。URP） | MIT | `Assets/ArtisticResources/ThirdParty/MatrixRex/Uber Stylized Water/` |
 
 ライセンスの原文は、フォルダの `LICENSE.txt`。同梱の `Third Party/` の 2 つ（ShaderGraphVariables・URP_ShaderGraphCustomLighting、作者 Cyanilux）も MIT で、原文はそれぞれのフォルダの `LICENSE`。
+
+## 導入の動画
+
+`Assets/StreamingAssets/Begin_KeltPiano.mp4` に使っている素材です。作り方は [tools/intro-video/README.md](tools/intro-video/README.md) にあります。
+
+| 素材 | ライセンス | 使い方 |
+|---|---|---|
+| BGM「[金木犀](https://opentracks.com/bgm/detail/2958)」（はつか、OpenTracks） | [OpenTracks 音源利用ライセンス](https://opentracks.com/help/articles/license/) | 動画の背景音楽。mp3 はこのリポジトリに入れない（曲だけの配布が禁止されているため） |
+| [Yuji Syuku](https://github.com/Kinutafontfactory/Yuji)・[Shippori Mincho](https://github.com/fontdasu/ShipporiMincho) | SIL Open Font License 1.1 | 動画の中の文字。書体のファイルは入れていない |

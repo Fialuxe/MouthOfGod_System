@@ -1,0 +1,40 @@
+{
+  "fps": 30,
+  "size": [1920, 1080],
+  "lang": "en",
+
+  "bgm": "~/Downloads/金木犀.mp3",
+  "bgm_start": 47.215,
+
+  "game_footage": null,
+  "game_footage_start": 0.0,
+
+  "narration": null,
+  "narration_start": 0.0,
+  "narration_gain_db": 0.0,
+  "duck_db": -9.0,
+
+  "title": "Mitama",
+  "captions": {
+    "en": [
+      [0.8, 4.5, "Famine fell upon the village."],
+      [5.1, 7.7, "The villagers offered food to their god."],
+      [8.4, 13.8, "What the god eats becomes a blessing."],
+      [14.6, 17.0, "Now, you are the god."],
+      [18.0, 23.6, "Where you stand decides what is born."],
+      [24.2, 26.6, "And the village flourishes again."]
+    ],
+    "ja": [
+      [0.8, 4.5, "村を、飢えが襲いました。"],
+      [5.1, 7.7, "村人は、神に食べ物を供えました。"],
+      [8.4, 13.8, "神が食べると、恵みが生まれます。"],
+      [14.6, 17.0, "今、あなたがその神です。"],
+      [18.0, 23.6, "立つ場所で、生まれる恵みが変わります。"],
+      [24.2, 26.6, "村に、実りが戻ります。"]
+    ]
+  },
+  "call": {
+    "en": "Please rise, and take the fork.",
+    "ja": "立って、フォークを取ってください。"
+  }
+}
