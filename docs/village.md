@@ -41,7 +41,7 @@
 |---|---|---|
 | `House_Ruined`（屋根が無い家）→ `House_Sample`（屋根がある家）。4 軒。道か広場に正面を向けます | `House_Sample` は既存の Prefab です（Medieval Village MegaKit の組み立て例）。`House_Ruined` は、生成メニューが `House_Sample` から `Roof_` で始まる部品を外して作ります | 0 → 1〜4（1 軒ずつ） |
 | `Well` `Barn` `Fence` | Farm Buildings | 常に。`Windmill` `ChickenCoop` の Prefab は残りますが、いまの配置では使いません |
-| `VillageFence`（村を囲む竹垣と、しめ縄の門）。南と西の端に竹垣、東西の大通りに門を置きます。東は、`Main` の尾根の岩に埋まらないよう 6 cm 内側です。北は山に接するので空けます | 自作です（`Original/VillageFence.fbx`） | 常に |
+| `VillageFence`（村を囲む竹垣と、しめ縄の門）。南と西の端に竹垣、東西の大通りに門を置きます。東の竹垣は、端から 6 cm 内側に置きます。`Main` の尾根の岩に埋まらないようにするためです。北は山に接するので空けます | 自作です（`Original/VillageFence.fbx`） | 常に |
 | `Wagon` `Crate` | Medieval Village MegaKit（`Prop_Wagon` `Prop_Crate`） | 常に |
 | `Farmland`（畑: 土の板と畝 4 本）、`Path`（道: 土の板）、`Plaza`（広場: 円盤） | 素材に無いので、生成メニューが箱・円柱・球で作ります（マテリアルも） | 常に |
 | `Tree_Bare`（葉が茶色い木）→ `Tree`（緑の木）。4 本 | 同上 | 0 → 1〜4（1 本ずつ） |
