@@ -47,6 +47,7 @@
 |---|---|---|
 | 雲 3 種（`Cloud.fbx`、`Cloud_Gradient.png`） | 刺す雲 | `Assets/ArtisticResources/Original/` |
 | 竹垣 3 種と門（`VillageFence.fbx`、`VillageFence_Palette.png`） | 村の囲い | 同上 |
+| 大地・岩の尾根・村の地面・松・鳥居と祠・石灯籠・しめ縄（`Land.fbx`、`Land_Palette.png`） | 4 つのフィールドを載せる大地 | 同上 |
 | 炎 3 種（`WrongFoodFlame.fbx`、`WrongFoodFlame_Gradient.png`） | 失敗の火 | 同上 |
 | 墨と焦げ跡の絵（`InkSplash.png`・`InkRing.png`・`InkWisp.png`・`InkDrop.png`・`Scorch.png`） | 失敗のパーティクルと火 | 同上 |
 | 村人の動き（`Villager_Hungry`・`Collapse`・`Collapsed`・`GetUp`・`Startle`・`Slump`） | 村人 | `Assets/Prefabs/Village/` |
