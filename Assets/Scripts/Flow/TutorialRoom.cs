@@ -131,10 +131,16 @@ namespace MouthOfGod.Flow
             fields.localPosition = _fieldsHome + Vector3.down * riseDepth;
         }
 
-        void ShowSigns()
+        /// <summary>教えるための掛け軸と額を隠します。体験の最後に、この部屋へ戻ったときに使います。</summary>
+        /// <remarks>次に舞台が出ると、元に戻ります。</remarks>
+        public void HideSigns() => SetSigns(false);
+
+        void ShowSigns() => SetSigns(showSteps);
+
+        void SetSigns(bool shown)
         {
-            foreach (Step step in steps) if (step.scroll != null) step.scroll.gameObject.SetActive(showSteps);
-            foreach (GameObject sign in signs) if (sign != null) sign.SetActive(showSteps);
+            foreach (Step step in steps) if (step.scroll != null) step.scroll.gameObject.SetActive(shown);
+            foreach (GameObject sign in signs) if (sign != null) sign.SetActive(shown);
         }
     }
 }

@@ -4,22 +4,24 @@ using UnityEngine;
 namespace MouthOfGod.Food
 {
     /// <summary>
-    /// 食べ物が口から生まれた瞬間に、食べ物の色の粒と、短いベル音を出します。
+    /// 食べ物が口から出るときの、雲と音を出します。
     /// </summary>
     /// <remarks>
     /// <para>
     /// <see cref="FoodSpawner"/> と同じオブジェクトに付けます。
-    /// 生んだ直後の <see cref="FoodSpawner.Spawned"/> を受けて、生まれた位置に出します。
+    /// 口から出始めると、食べ物を乗せる雲（<see cref="FoodCloud"/>）を作り、ベル音を鳴らします。
+    /// 食べ物が加速を始めると、息の音を鳴らします。
+    /// どちらも <see cref="FoodFlight"/> の知らせで動くので、動きの秒数を直しても合ったままです。
     /// </para>
     /// <para>
-    /// 音は、続けて生むほど 1 音ずつ高くなります（ペンタトニックの 8 音まで）。
+    /// ベル音は、続けて生むほど 1 音ずつ高くなります（ペンタトニックの 8 音まで）。
     /// 上がっていく音で、体験者が「うまく続けられている」と気づけるようにするためです。
     /// 間が <c>Combo Window Seconds</c> より空くと、いちばん低い音に戻ります。
-    /// 音は起動時にコードで作るので、音声ファイルは要りません。
+    /// 音はコードで作るので、音声ファイルは要りません。
     /// </para>
     /// <para>
     /// 届いたときの反応は <c>DeliveryFx</c>（Village）が出します。
-    /// こちらの音は高く短く、粒は食べ物の色にして、「生まれた」と「届いた」を聞き分けられるようにしています。
+    /// こちらの音は高く短く、見た目は雲にして、「生まれた」と「届いた」を区別できるようにしています。
     /// </para>
     /// </remarks>
     [RequireComponent(typeof(FoodSpawner))]
@@ -28,25 +30,26 @@ namespace MouthOfGod.Food
         private const int SampleRate = 44100;
         private const float ChimeDurationSeconds = 0.45f;
         private const float BaseFrequencyHertz = 659.25f;
-        private const float ParticleLifetimeSeconds = 3f;
-        private const float ParticleTintStrength = 0.6f;
+        private const float BreathFadeSeconds = 0.35f;
+        private const float BreathLowCutoffHertz = 500f;
+        private const float BreathHighCutoffHertz = 2800f;
 
         // 長調ペンタトニックの音程です。半音の数で表します。
         private static readonly int[] ChimeSemitones = { 0, 2, 4, 7, 9, 12, 14, 16 };
 
         [SerializeField]
-        [Tooltip("生まれた位置に出す粒です。一度だけ出て、終わると自分で消える Prefab にします（Stop Action を Destroy にします）。空なら粒を出しません。")]
-        private GameObject _burstPrefab;
-
-        [SerializeField]
-        [Min(0f)]
-        [Tooltip("粒の大きさの倍率です。口元で目立たせたいときは、1 より大きくします。")]
-        private float _burstScale = 1.2f;
+        [Tooltip("食べ物を乗せる雲（Assets/Prefabs/Effects/FoodCloud）です。空なら雲を出しません。")]
+        private FoodCloud _cloudPrefab;
 
         [SerializeField]
         [Range(0f, 1f)]
         [Tooltip("ベル音の大きさです（0〜1）。0 なら音を出しません。")]
         private float _volume = 0.7f;
+
+        [SerializeField]
+        [Range(0f, 1f)]
+        [Tooltip("食べ物が飛び出すときの、息の音の大きさです（0〜1）。0 なら音を出しません。")]
+        private float _breathVolume = 0.5f;
 
         [SerializeField]
         [Min(0f)]
@@ -55,6 +58,10 @@ namespace MouthOfGod.Food
 
         private FoodSpawner _spawner;
         private AudioClip[] _chimes;
+        private AudioClip _breath;
+
+        // いまの _breath が、いちばん大きくなるまでの秒数です。設定と違えば作り直します。
+        private float _breathPeakSeconds;
         private int _comboIndex = -1;
         private float _lastSpawnTime = float.NegativeInfinity;
 
@@ -71,15 +78,18 @@ namespace MouthOfGod.Food
         private void OnEnable()
         {
             _spawner.Spawned += FoodSpawner_Spawned;
+            _spawner.FlightStarted += FoodSpawner_FlightStarted;
         }
 
         private void OnDisable()
         {
             _spawner.Spawned -= FoodSpawner_Spawned;
+            _spawner.FlightStarted -= FoodSpawner_FlightStarted;
         }
 
         private void OnDestroy()
         {
+            Destroy(_breath);
             if (_chimes == null)
             {
                 return;
@@ -94,7 +104,38 @@ namespace MouthOfGod.Food
         private void FoodSpawner_Spawned(Spawned spawned)
         {
             PlayChimeAt(spawned.Position);
-            EmitBurstAt(spawned);
+        }
+
+        private void FoodSpawner_FlightStarted(FoodFlight flight)
+        {
+            flight.Released += Flight_Released;
+            if (_cloudPrefab != null)
+            {
+                Instantiate(_cloudPrefab).CarryFood(flight, _spawner.Mouth);
+            }
+        }
+
+        private void Flight_Released(FoodFlight flight)
+        {
+            PlayBreathAt(flight.Center);
+        }
+
+        private void PlayBreathAt(Vector3 position)
+        {
+            if (_breathVolume <= 0f)
+            {
+                return;
+            }
+
+            float peakSeconds = _spawner.LaunchSettings.AccelerateSeconds;
+            if (_breath == null || !Mathf.Approximately(_breathPeakSeconds, peakSeconds))
+            {
+                Destroy(_breath);
+                _breath = CreateBreath(peakSeconds);
+                _breathPeakSeconds = peakSeconds;
+            }
+
+            AudioSource.PlayClipAtPoint(_breath, position, _breathVolume);
         }
 
         private void PlayChimeAt(Vector3 position)
@@ -118,61 +159,6 @@ namespace MouthOfGod.Food
             return Mathf.Min(previousIndex + 1, ChimeSemitones.Length - 1);
         }
 
-        private void EmitBurstAt(Spawned spawned)
-        {
-            if (_burstPrefab == null)
-            {
-                return;
-            }
-
-            GameObject burst = Instantiate(_burstPrefab, spawned.Position, Quaternion.identity);
-            burst.transform.localScale *= _burstScale;
-
-            if (TryGetFoodColor(spawned.Food, out Color foodColor))
-            {
-                Color tint = Color.Lerp(Color.white, foodColor, ParticleTintStrength);
-                foreach (ParticleSystem particles in burst.GetComponentsInChildren<ParticleSystem>())
-                {
-                    ParticleSystem.MainModule main = particles.main;
-                    main.startColor = tint;
-                }
-            }
-
-            // Stop Action が Destroy でない粒でも、残り続けないようにする。
-            Destroy(burst, ParticleLifetimeSeconds);
-        }
-
-        // 食べ物ごとに粒の色を変えるため、見た目の主な色を Prefab の最初の Renderer から取る。
-        private static bool TryGetFoodColor(GameObject foodPrefab, out Color foodColor)
-        {
-            foodColor = Color.white;
-            if (foodPrefab == null)
-            {
-                return false;
-            }
-
-            Renderer foodRenderer = foodPrefab.GetComponentInChildren<Renderer>();
-            Material material = foodRenderer != null ? foodRenderer.sharedMaterial : null;
-            if (material == null)
-            {
-                return false;
-            }
-
-            if (material.HasProperty("_BaseColor"))
-            {
-                foodColor = material.GetColor("_BaseColor");
-                return true;
-            }
-
-            if (material.HasProperty("_Color"))
-            {
-                foodColor = material.GetColor("_Color");
-                return true;
-            }
-
-            return false;
-        }
-
         // 立ち上がりが速く、倍音のぶんだけ先に消える音にして、ベルらしく聞かせる。
         private static AudioClip CreateBellChime(int semitonesAboveBase)
         {
@@ -193,6 +179,39 @@ namespace MouthOfGod.Food
             AudioClip chime = AudioClip.Create("SpawnChime", sampleCount, 1, SampleRate, false);
             chime.SetData(samples, 0);
             return chime;
+        }
+
+        // 食べ物がいちばん速くなるときに、いちばん大きく明るく聞こえる息の音にする。
+        private static AudioClip CreateBreath(float peakSeconds)
+        {
+            int sampleCount = Mathf.CeilToInt(SampleRate * (peakSeconds + BreathFadeSeconds));
+            var samples = new float[sampleCount];
+            var noise = new System.Random(Seed: 387);
+            float smoothed = 0f;
+            float smoothedTwice = 0f;
+            float loudest = 0f;
+            for (int i = 0; i < sampleCount; i++)
+            {
+                float seconds = i / (float)SampleRate;
+                float strength = seconds < peakSeconds
+                    ? Mathf.Pow(seconds / peakSeconds, 2f)
+                    : Mathf.Pow(1f - (seconds - peakSeconds) / BreathFadeSeconds, 2f);
+                float cutoffHertz = Mathf.Lerp(BreathLowCutoffHertz, BreathHighCutoffHertz, strength);
+                float follow = 1f - Mathf.Exp(-2f * Mathf.PI * cutoffHertz / SampleRate);
+                smoothed += follow * ((float)noise.NextDouble() * 2f - 1f - smoothed);
+                smoothedTwice += follow * (smoothed - smoothedTwice);
+                samples[i] = smoothedTwice * strength;
+                loudest = Mathf.Max(loudest, Mathf.Abs(samples[i]));
+            }
+
+            for (int i = 0; i < sampleCount; i++)
+            {
+                samples[i] *= 0.8f / loudest;
+            }
+
+            AudioClip breath = AudioClip.Create("SpawnBreath", sampleCount, 1, SampleRate, false);
+            breath.SetData(samples, 0);
+            return breath;
         }
     }
 }

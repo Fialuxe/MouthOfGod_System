@@ -32,6 +32,9 @@ namespace MouthOfGod.Flow
         [Tooltip("この舞台のときだけ効かせる当たり判定です。位置合わせの部品が付いていて、物ごとは隠せないときに使います。")]
         [SerializeField] Collider[] colliders = new Collider[0];
 
+        [Tooltip("体験の最後に見せる、終わりの合図です。チュートリアルの部屋だけに入れます。")]
+        [SerializeField] Farewell farewell;
+
         [Tooltip("この舞台の最後の場面が終わったときに開く戸です。空なら、すぐ次の舞台へ移ります。")]
         [SerializeField] SlidingDoors exitDoors;
 
@@ -45,6 +48,9 @@ namespace MouthOfGod.Flow
         public event Action<Chapter, bool> ChapterFinished;
 
         public StageKind Kind => kind;
+
+        /// <summary>体験の最後に見せる、終わりの合図です。無ければ <see langword="null"/> です。</summary>
+        public Farewell Farewell => farewell;
 
         /// <summary>この舞台の場面を、並び順に返します。無効な場面は入りません。</summary>
         public IEnumerable<Chapter> Chapters

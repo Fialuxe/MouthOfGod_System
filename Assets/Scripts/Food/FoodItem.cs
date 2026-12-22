@@ -55,6 +55,9 @@ namespace MouthOfGod.Food
         /// </remarks>
         public GameObject Kind => _source != null ? _source : gameObject;
 
+        /// <inheritdoc/>
+        public bool IsFlying => TryGetComponent(out FoodFlight flight) && flight.IsFlying;
+
         /// <summary>
         /// 生まれた物に、元の Prefab を覚えさせます。<see cref="FoodSpawner"/> が生んだときに呼びます。
         /// </summary>

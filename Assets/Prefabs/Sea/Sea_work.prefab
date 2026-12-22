@@ -7836,7 +7836,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: shell
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 7876877409601534921, guid: e882dc6f7be6fcb4cad6e867deca9b2c, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -8131,7 +8132,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: shrimp
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 3317272506424988853, guid: b70453fb0c88dc04783e49e8e59818d3, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -8427,7 +8429,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: fish
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 79366349725907554, guid: a53700841e218e940bfdf95f54d47041, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []

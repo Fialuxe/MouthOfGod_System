@@ -3,7 +3,10 @@ using UnityEngine;
 
 namespace MouthOfGod.Tutorial
 {
-    /// <summary>左右に開く戸です。チュートリアルの終わりに開けて、本編へ出ることを見せます。</summary>
+    /// <summary>
+    /// 左右に開く戸です。
+    /// チュートリアルの終わりに開けて本編へ出ることを見せ、体験の最後に閉めて終わりを見せます。
+    /// </summary>
     public sealed class SlidingDoors : MonoBehaviour
     {
         [Tooltip("左の戸です。")]
@@ -21,6 +24,12 @@ namespace MouthOfGod.Tutorial
         [Tooltip("開ききってから、次へ進むまで見せる秒数です。")]
         [SerializeField, Min(0f)] float holdSeconds = 1.2f;
 
+        [Tooltip("体験の最後に、開いた外の景色を見せてから閉め始めるまでの秒数です。")]
+        [SerializeField, Min(0f)] float holdOpenSeconds = 0.8f;
+
+        [Tooltip("体験の最後に、閉まりきるまでの秒数です。短くすると、目の前で物が急に動いて驚かせます。")]
+        [SerializeField, Min(0.01f)] float closeSeconds = 2.4f;
+
         [Tooltip("戸が動く間に鳴らす音です。空なら鳴らしません。")]
         [SerializeField] AudioSource sound;
 
@@ -31,15 +40,23 @@ namespace MouthOfGod.Tutorial
         /// <summary>戸を開け、見せる秒数が過ぎるまで待ちます。</summary>
         public async Awaitable Open(CancellationToken token)
         {
-            Remember();
-            if (sound != null) sound.Play();
-            for (float time = 0f; time < openSeconds; time += Time.deltaTime)
-            {
-                Place(Mathf.SmoothStep(0f, 1f, time / openSeconds));
-                await Awaitable.NextFrameAsync(token);
-            }
-            Place(1f);
+            await Slide(0f, 1f, openSeconds, token);
             if (holdSeconds > 0f) await Awaitable.WaitForSecondsAsync(holdSeconds, token);
+        }
+
+        /// <summary>開いた景色を少し見せてから戸を閉め、閉まりきるまで待ちます。</summary>
+        public async Awaitable Close(CancellationToken token)
+        {
+            OpenNow();
+            if (holdOpenSeconds > 0f) await Awaitable.WaitForSecondsAsync(holdOpenSeconds, token);
+            await Slide(1f, 0f, closeSeconds, token);
+        }
+
+        /// <summary>戸をすぐ開けます。霞の中で、閉める前の形にするときに使います。</summary>
+        public void OpenNow()
+        {
+            Remember();
+            Place(1f);
         }
 
         /// <summary>戸をすぐ閉じます。</summary>
@@ -47,6 +64,18 @@ namespace MouthOfGod.Tutorial
         {
             Remember();
             Place(0f);
+        }
+
+        async Awaitable Slide(float from, float to, float seconds, CancellationToken token)
+        {
+            Remember();
+            if (sound != null) sound.Play();
+            for (float time = 0f; time < seconds; time += Time.deltaTime)
+            {
+                Place(Mathf.Lerp(from, to, Mathf.SmoothStep(0f, 1f, time / seconds)));
+                await Awaitable.NextFrameAsync(token);
+            }
+            Place(to);
         }
 
         void Remember()
@@ -65,5 +94,8 @@ namespace MouthOfGod.Tutorial
 
         [ContextMenu("Open")]
         void OpenFromMenu() => _ = Open(destroyCancellationToken);
+
+        [ContextMenu("Close")]
+        void CloseFromMenu() => _ = Close(destroyCancellationToken);
     }
 }

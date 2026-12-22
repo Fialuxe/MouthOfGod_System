@@ -4,7 +4,7 @@ using UnityEngine;
 namespace MouthOfGod.Tutorial
 {
     /// <summary>
-    /// 体験者の頭を霞で包みます。チュートリアルと本編を切り替える間、入れ替わる所を隠します。
+    /// 体験者の頭を霞で包みます。導入の動画・部屋・本編が入れ替わる所を隠します。
     /// </summary>
     /// <remarks>
     /// 頭に付いて動くので、首を振っても隙間は見えません。外から撮るカメラには写りません。
@@ -25,13 +25,16 @@ namespace MouthOfGod.Tutorial
         MaterialPropertyBlock _block;
         float _amount;
 
+        /// <summary>霞が少しでも出ているとき <see langword="true"/> です。</summary>
+        public bool IsCovering => _amount > 0f;
+
         /// <summary>霞で包み、何も見えなくなるまで待ちます。</summary>
         public Awaitable Close(CancellationToken token) => MoveTo(1f, closeSeconds, token);
 
         /// <summary>霞を晴らし、すべて見えるまで待ちます。</summary>
         public Awaitable Open(CancellationToken token) => MoveTo(0f, openSeconds, token);
 
-        /// <summary>待たずに、霞で包みきります。起動した直後に使います。</summary>
+        /// <summary>待たずに、霞で包みきります。起動した直後と、次の体験者を待つ間に使います。</summary>
         public void CloseNow() => Set(1f);
 
         async Awaitable MoveTo(float goal, float seconds, CancellationToken token)
