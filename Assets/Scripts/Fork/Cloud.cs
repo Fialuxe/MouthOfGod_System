@@ -20,6 +20,12 @@ namespace MouthOfGod.Fork
         [Tooltip("刺されてから、また刺せるようになるまでの秒数。仮の値")]
         [SerializeField, Min(0f)] float respawnSeconds = 3f;
 
+        [Tooltip("雲の形を映す部品です。Shapes の形をここに入れます。空なら、形を替えません。")]
+        [SerializeField] MeshFilter shapeFilter;
+
+        [Tooltip("雲の形です。並んだ雲が同じ形に見えないよう、CloudRing が順に選びます。")]
+        [SerializeField] Mesh[] shapes = System.Array.Empty<Mesh>();
+
         float _hiddenUntil = float.NegativeInfinity;
         bool _hidden;
 
@@ -32,6 +38,14 @@ namespace MouthOfGod.Fork
 
         /// <summary>隠れておらず、いま刺せるときに <see langword="true"/> です。</summary>
         public bool IsAvailable => !_hidden;
+
+        /// <summary>雲の形を選びます。形の数を超えた番号は、最初の形に戻って数えます。</summary>
+        /// <param name="index">0 から数えた番号です。</param>
+        public void UseShape(int index)
+        {
+            if (shapeFilter == null || shapes.Length == 0) return;
+            shapeFilter.sharedMesh = shapes[index % shapes.Length];
+        }
 
         /// <summary>
         /// 刺されたことにして雲を隠します。<c>Respawn Seconds</c> たつと戻ります。

@@ -9,7 +9,6 @@ namespace MouthOfGod.Fork
     /// <para>
     /// シーンのどこか 1 か所に置きます。
     /// 雲の Prefab は Prefabs/Fork/Cloud です。
-    /// メニューの「MouthOfGod/Fork/Generate Cloud Prefab」で作ります。
     /// </para>
     /// <para>
     /// 数・半径・高さは仮の値です。シナリオブックで場所と数が決まったら、Inspector で合わせます。
@@ -18,6 +17,7 @@ namespace MouthOfGod.Fork
     /// 体験者の位置には、Main Camera を使います。
     /// 向きは、Start のときの頭の向きで決め、そのあとは回しません。
     /// 首を振るたびに、雲が動かないようにするためです。
+    /// 雲のモデルは +z の側に渦があるので、その面を体験者に向けます。
     /// </para>
     /// </remarks>
     public sealed class CloudRing : MonoBehaviour
@@ -54,7 +54,7 @@ namespace MouthOfGod.Fork
             if (prefab == null) Debug.LogError("[CloudRing] 雲の Prefab（Cloud Prefab）が空です。", this);
             if (prefab == null)
             {
-                Debug.LogWarning("[CloudRing] 雲の Prefab がありません。メニュー「MouthOfGod/Fork/Generate Cloud Prefab」で作ってください。");
+                Debug.LogWarning("[CloudRing] 雲の Prefab がありません。Prefabs/Fork/Cloud を入れてください。");
                 enabled = false;
                 return;
             }
@@ -70,6 +70,7 @@ namespace MouthOfGod.Fork
             {
                 Cloud cloud = Instantiate(prefab, transform);
                 cloud.name = prefab.name + " " + (i + 1);
+                cloud.UseShape(i);
                 _clouds[i] = cloud.transform;
             }
             Place(0f);
@@ -89,6 +90,8 @@ namespace MouthOfGod.Fork
                 Vector3 offset = Offset(i, _clouds.Length, radius, height, spreadDegrees);
                 offset.y += Mathf.Sin(time * 1.3f + i * 1.7f) * bobAmplitude;
                 _clouds[i].position = _center + _facing * offset;
+                Vector3 toHead = new Vector3(-offset.x, 0f, -offset.z);
+                if (toHead.sqrMagnitude > 0.0001f) _clouds[i].rotation = _facing * Quaternion.LookRotation(toHead);
             }
         }
 
