@@ -101,6 +101,7 @@ namespace MouthOfGod.Village
         void OnReceived(Delivered delivered)
         {
             if (delivered.Kind == DeliveryKind.Requested) return; // 喜ぶ反応は OnStepDone で出します
+            if (WrongFoodReactions.Current == WrongFoodReaction.None) return; // 試しに作った物を、失敗の音で責めないようにします
             Play(reactions != null ? reactions.PickWrongFoodSound() : null);
             onMissed.Invoke();
         }

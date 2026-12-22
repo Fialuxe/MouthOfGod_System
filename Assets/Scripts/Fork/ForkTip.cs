@@ -41,6 +41,15 @@ namespace MouthOfGod.Fork
         [Tooltip("刺した雲のかけらの見た目。刺している間だけ表示する。空なら何も出さない")]
         [SerializeField] GameObject loadedPiece;
 
+        [Tooltip("かけらの形を映す部品。刺した雲と同じ形と向きに合わせる。空なら、Prefab の形のまま出す")]
+        [SerializeField] MeshFilter pieceShape;
+
+        [Tooltip("刺した瞬間のかけらの大きさ。1 で、いつもの大きさ。刺した雲が縮んで先に残ったように見せる")]
+        [SerializeField, Min(1f)] float pieceStartScale = 2.5f;
+
+        [Tooltip("かけらが、いつもの大きさに縮むまでの秒数。0 ですぐ縮む")]
+        [SerializeField, Min(0f)] float pieceShrinkSeconds = 0.25f;
+
         [Tooltip("Quest なしで試すときの「刺す」。展示では使わない")]
         [SerializeField] InputAction pierceAction = new InputAction("Pierce", InputActionType.Button, "<Keyboard>/p");
 
@@ -53,6 +62,8 @@ namespace MouthOfGod.Fork
         ForkLogic _logic;
         IDevice _device;
         Transform _mouth;
+        Vector3 _pieceScale; // Prefab で決めた、かけらのいつもの大きさです
+        float _piercedAt;
 
         /// <inheritdoc/>
         public bool IsLoaded => _logic != null && _logic.IsLoaded;
@@ -80,6 +91,7 @@ namespace MouthOfGod.Fork
             _logic.MouthLeft += () => Raise(MouthLeft, "口から出た");
             _logic.Emptied += () => Raise(Emptied, "食べた");
             PrepareTip();
+            if (loadedPiece != null) _pieceScale = loadedPiece.transform.localScale;
             ShowPiece();
         }
 
@@ -109,6 +121,7 @@ namespace MouthOfGod.Fork
         {
             if (pierceAction.WasPressedThisFrame()) _logic.Pierce();
             _logic.UpdateMouth(MouthDistance(), mouthAction.IsPressed());
+            if (IsLoaded) ShrinkPiece();
         }
 
         void OnTriggerEnter(Collider other)
@@ -116,6 +129,8 @@ namespace MouthOfGod.Fork
             if (!isActiveAndEnabled) return;  // コンポーネントが無効の間も、トリガーの知らせは届くためです
             Cloud cloud = other.GetComponentInParent<Cloud>();
             if (cloud == null || !cloud.IsAvailable || _logic.IsLoaded) return;
+            // 刺したときの知らせで、かけらが出ます。その前に、形を合わせます。
+            MatchPiece(cloud.Shape);
             if (_logic.Pierce()) cloud.Take();
         }
 
@@ -134,9 +149,28 @@ namespace MouthOfGod.Fork
             body.useGravity = false;
         }
 
+        // 雲をちぎったように見せるため、刺した雲と同じ形と向きにします。
+        void MatchPiece(MeshFilter cloudShape)
+        {
+            if (pieceShape == null || cloudShape == null) return;
+            pieceShape.sharedMesh = cloudShape.sharedMesh;
+            pieceShape.transform.rotation = cloudShape.transform.rotation;
+        }
+
         void ShowPiece()
         {
-            if (loadedPiece != null) loadedPiece.SetActive(IsLoaded);
+            if (loadedPiece == null || loadedPiece.activeSelf == IsLoaded) return;
+            loadedPiece.SetActive(IsLoaded);
+            if (!IsLoaded) return;
+            _piercedAt = Time.time;
+            ShrinkPiece();
+        }
+
+        void ShrinkPiece()
+        {
+            if (loadedPiece == null) return;
+            float t = pieceShrinkSeconds > 0f ? Mathf.Clamp01((Time.time - _piercedAt) / pieceShrinkSeconds) : 1f;
+            loadedPiece.transform.localScale = _pieceScale * Mathf.SmoothStep(pieceStartScale, 1f, t);
         }
 
         void Raise(Action handlers, string label)

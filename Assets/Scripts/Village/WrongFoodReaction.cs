@@ -6,6 +6,7 @@ namespace MouthOfGod.Village
     [Flags]
     public enum WrongFoodReaction
     {
+        /// <summary>何も見せません。音も鳴らさず、村人も驚きません。だれも頼んでいない練習で使います。</summary>
         None = 0,
 
         /// <summary>食べ物が墨になって弾けます。</summary>

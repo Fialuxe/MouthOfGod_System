@@ -7,7 +7,7 @@ namespace MouthOfGod.Flow
 {
     /// <summary>
     /// チュートリアル 4「場所で変わる・届ける」（シナリオブック S6）です。
-    /// 同じ食感を村の前と海の前で試し、海の人に魚を届けてもらいます。
+    /// 同じ食感を村の前と海の前で試し、場所で食べ物が変わると分かってから、海の人に魚を届けてもらいます。
     /// </summary>
     /// <remarks>生まれる食べ物は、本編と同じ規則で決まります。ここでは決め直しません。</remarks>
     public sealed class Tutorial4Deliver : TutorialChapter
@@ -27,6 +27,7 @@ namespace MouthOfGod.Flow
         [SerializeField] AudioClip villageHintVoice;
         [SerializeField] AudioClip troubledVoice;
         [SerializeField] AudioClip goToSeaVoice;
+        [SerializeField] AudioClip createHereVoice;
         [SerializeField] AudioClip faceVoice;
         [SerializeField] AudioClip missedVoice;
         [SerializeField] AudioClip whereTheyCallVoice;
@@ -36,7 +37,7 @@ namespace MouthOfGod.Flow
         {
             StartFeeling();
             Clouds.Glow();
-            bool isDelivered = await TasteAtFirstField() && await DeliverToSea();
+            bool isDelivered = await TasteAtFirstField() && await TasteAtSea() && await DeliverToSea();
             if (isDelivered) await SayBack();
             else await SayMoveOn();
 
@@ -66,6 +67,36 @@ namespace MouthOfGod.Flow
             return false;
         }
 
+        // 海の前で魚を 1 つ生んだら true、時間切れなら false を返します。
+        // 頼まれる前に試してもらうので、同じ食感が別の食べ物になることを、間違える心配なしに確かめられます。
+        async Awaitable<bool> TasteAtSea()
+        {
+            using var watch = new FoodWatch();
+            Field target = Field.Get(field);
+            target.Glow(true);
+            await SayUntilFoodIsBorn(watch, "Now, go to the sea.", goToSeaVoice);
+
+            bool isToldToCreate = false;
+            while (!GaveUp)
+            {
+                if (!await WaitToStandAt(target, () => watch.HasFood, FootprintsHint, GlowingPlaceHint)) return false;
+                if (!isToldToCreate && !watch.HasFood)
+                {
+                    isToldToCreate = true;
+                    Miko.SayNow("Now, create it here.", createHereVoice);
+                }
+                GameObject food = await WaitForFood(watch, new[] { PressHint, GoOnHint }, SayGoToGlowingPlace);
+                if (food == null) return false;
+                if (food == wantedFood)
+                {
+                    await SayName($"Here, that feel is the {food.name}.", food);
+                    return true;
+                }
+                SayGoToGlowingPlace();
+            }
+            return false;
+        }
+
         // 魚が海に届いたら true、時間切れなら false を返します。
         async Awaitable<bool> DeliverToSea()
         {
@@ -80,10 +111,8 @@ namespace MouthOfGod.Flow
             target.Glow(true);
 
             await SayUntilFoodIsBorn(watch, "Oh, the people by the sea are troubled. They want fish.", troubledVoice);
-            if (Player.Field != field && !watch.HasFood) Miko.SayNow("Now, go to the sea.", goToSeaVoice);
 
             bool isToldToFace = false;
-            bool isNamed = false;
             while (!GaveUp)
             {
                 if (!await WaitToStandAt(target, () => watch.HasFood, FootprintsHint, GlowingPlaceHint)) return false;
@@ -99,8 +128,6 @@ namespace MouthOfGod.Flow
                 float bornAt = Time.time;
                 bool isWanted = food == wantedFood;
                 if (!isWanted) SayGoToGlowingPlace();
-                else if (!isNamed) await SayName($"Here, that feel is the {food.name}.", food);
-                isNamed |= isWanted;
 
                 float landingLeft = Mathf.Max(0.01f, LandingSeconds - (Time.time - bornAt));
                 if (await Wait.Until(IsDelivered, landingLeft)) return true;

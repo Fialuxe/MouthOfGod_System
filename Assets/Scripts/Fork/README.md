@@ -49,7 +49,7 @@ yield return WaitForMouth();
 2. このオブジェクトは、フォークの模型やその当たり判定とは別にします。`ForkTip` が同じオブジェクトの `SphereCollider` を書き換えるためです。自分用の小さなトリガーにします。フォークの位置を推定する部品は、このオブジェクトか、その親を動かします。
 3. `ForkTip` の `Mouth` に、Main Camera の子の `MouthAnchor` を入れます。
    `Assets/Prefabs/Fork/ForkTip.prefab` は、`ForkTip` と `HandHeldPose`（手の位置にオフセットを足して先を動かす）を付けた Prefab です。`Mouth` は空なので、置いたあとに入れます。空のままなら、Main Camera から `Mouth Offset` だけずらした所を口とします。
-4. 刺した雲のかけらの見た目があれば、`ForkTip` の子に置きます。`Loaded Piece` に入れると、刺している間だけ表示されます。
+4. 刺した雲のかけらの見た目があれば、`ForkTip` の子に置きます。`Loaded Piece` に入れると、刺している間だけ表示されます。`ForkTip.prefab` には、刺した雲と同じ形の小さな雲が入っています。`Piece Shape` に形を映す部品を入れると、刺した雲の形と向きに合わせます。大きさは、`LoadedPiece` の Scale で変えます。
 5. シーンに空のオブジェクトを作り、`CloudRing` を付けます。Play すると、体験者の前に雲が 5 つ浮かびます。
 
 ### 雲の置き方（仮）

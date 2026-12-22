@@ -50,6 +50,9 @@ MonoBehaviour:
   mouthExitRadius: 0.09
   tipRadius: 0.02
   loadedPiece: {fileID: 8826485843653664357}
+  pieceShape: {fileID: 4907145471028764318}
+  pieceStartScale: 2.5
+  pieceShrinkSeconds: 0.25
   pierceAction:
     m_Name: Pierce
     m_Type: 1
@@ -144,13 +147,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8826485843653664357}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.04, y: 0.04, z: 0.04}
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalPosition: {x: 0, y: -0.005, z: 0}
+  m_LocalScale: {x: 0.3, y: 0.3, z: 0.3}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4821094751236805102}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
 --- !u!33 &4907145471028764318
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -158,7 +161,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8826485843653664357}
-  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -8796715257496872195, guid: 4d8cb32e5b06aeb0cf4b355dc844b292, type: 3}
 --- !u!23 &4171878918648899446
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -182,7 +185,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 0}
+  - {fileID: 2100000, guid: 93a38358d581ad6429d2500777863a76, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

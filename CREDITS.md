@@ -57,6 +57,7 @@
 | 素材 | 使い方 | 置き場所 |
 |---|---|---|
 | [Paper 001](https://ambientcg.com/view?id=Paper001) | 字幕の巻物の紙のざらつき。繊維を描き足し、`SubtitlePaper.png` にした。元の絵は入れていない | `Assets/Prefabs/Miko/Subtitle/` |
+| [Wood 048](https://ambientcg.com/view?id=Wood048) | 村人が掲げる絵馬の木目。明るさだけを取り出し、`PlaqueWood.png` にした。元の絵は入れていない | `Assets/Prefabs/Village/WishPlaque/` |
 
 ## このリポジトリで作った素材
 
