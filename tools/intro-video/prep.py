@@ -16,12 +16,14 @@ CROP = {
     "02_reference_offering.jpg": (0, 60, 1529, 1010),
     "03_village_flourishing.jpg": (0, 70, 1672, 862),
     "04_drought_village.jpg": (0, 70, 1671, 850),
-    "06_natures_blessings_vanished.jpg": (0, 66, 1670, 843),
     "07_god_mouth.webp": (0, 0, 2048, 1152),
     "08_fork_cloud.webp": (0, 0, 2048, 1152),
     "09_villagers_joy.webp": (0, 78, 2048, 1062),
     "10_sea_fish.webp": (0, 0, 2048, 1152),
+    "11_blessings_vanishing.webp": (0, 0, 2048, 1152),
 }
+# 同じ構図の、枯れた姿。元の絵と同じ位置に重ね、恵みが届いた所から元の絵へ戻す。
+DRY = {"08": "08_dry_village_withered.webp", "10": "10_dry_sea_desolate.webp"}
 
 
 def load(name):
@@ -97,7 +99,7 @@ def pts(s, *p):
 
 
 # 色をそろえる目標 (Lab の平均と標準偏差)。01 の絵巻を基準に、村の状態で明るさと彩度だけを少し変える。
-MOOD = {"01": 0, "02": 0, "03": 1, "04": -1, "06": -1, "07": 1, "08": 1, "09": 1, "10": 1}
+MOOD = {"01": 0, "02": 0, "03": 1, "04": -1, "07": 1, "08": 1, "09": 1, "10": 1, "11": 0}
 
 
 def grade(im, ref, mood, k=0.65):
@@ -144,6 +146,8 @@ def main(model, only=()):
         full = cv2.resize(d, (im.shape[1], im.shape[0]))
         im = grade(im, ref, MOOD[n])
         s = 1.6
+        if n in DRY:
+            cv2.imwrite(str(L / f"{n}_dry.jpg"), grade(cv2.imread(str(A / DRY[n])), ref, -1, .5), [cv2.IMWRITE_JPEG_QUALITY, 92])
         if n == "07":
             arm = cut(im, (750, 310, 2048, 800),
                       fg=[pts(s, (690, 240), (760, 215), (830, 262), (900, 330), (1000, 350), (1100, 430), (960, 455), (900, 390), (790, 335), (720, 275)),
@@ -173,6 +177,30 @@ def main(model, only=()):
             save_cut("08_arm", im, arm)
             im = fill(im, arm, 13)
             d = np.where(cv2.resize(arm, d.shape[::-1]) > 0.02, cv2.erode(d, np.ones((201, 201))), d)
+            # 雲は、村が枯れていても見せる。枯れた絵との明るさの差から範囲を取る。
+            yy, xx = np.mgrid[0:im.shape[0], 0:im.shape[1]].astype(np.float32) / im.shape[1]
+            near = np.clip(2.2 - 2 * np.hypot((xx - .605) / .125, (yy - .222) / .068), 0, 1)
+            cv2.imwrite(str(L / "08_keep.png"), cv2.resize((cv2.GaussianBlur(near, (0, 0), 6) * 255).astype(np.uint8), None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA))
+        elif n == "02":      # 村へ飛ぶりんご。手前の 1 つは、全体が見えている
+            x0, y0, x1, y1 = 1178, 878, 1330, 1006
+            big = cv2.resize(im[y0:y1, x0:x1], None, fx=3, fy=3.4, interpolation=cv2.INTER_LANCZOS4)      # 皿に隠れた分だけ縦を伸ばす
+            m = np.zeros(big.shape[:2], np.float32)
+            cv2.ellipse(m, (228, 236), (199, 166), 0, 0, 360, 1, -1, cv2.LINE_AA)
+            cv2.polylines(m, [np.array([(279, 40), (270, 62), (275, 98)], np.int32)], False, 1, 11, cv2.LINE_AA)
+            hsv = cv2.cvtColor(big, cv2.COLOR_BGR2HSV).astype(np.float32)
+            red = (np.minimum(hsv[..., 0], 180 - hsv[..., 0]) < 14) & (hsv[..., 1] > 75)
+            red = cv2.morphologyEx(red.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((41, 41), np.uint8))
+            red[:110] = 1
+            hsv[..., 1] = np.clip(hsv[..., 1] * 1.3, 0, 255)
+            save_cut("02_apple", cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2BGR), cv2.GaussianBlur(m * red, (0, 0), 2.5))
+        elif n == "11":      # 牛と鶏が消えた後の絵。跡には、近くの地面を写す。粒になって消える動きに使う
+            dry = im.copy()
+            for (cx, cy), (rx, ry), (sx, sy) in (((962, 722), (134, 94), (1000, 905)), ((560, 964), (116, 98), (330, 1040))):
+                src = im[sy - ry:sy + ry, sx - rx:sx + rx]
+                m = np.zeros(src.shape[:2], np.uint8)
+                cv2.ellipse(m, (rx, ry), (rx - 4, ry - 4), 0, 0, 360, 255, -1)
+                dry = cv2.seamlessClone(src, dry, m, (cx, cy), cv2.NORMAL_CLONE)
+            cv2.imwrite(str(L / "11_dry.jpg"), grade(dry, ref, -1, .3), [cv2.IMWRITE_JPEG_QUALITY, 92])
         elif n == "10":
             tot = np.zeros(im.shape[:2], np.float32)
             for i, b in enumerate(FISH):
@@ -192,8 +220,7 @@ def main(model, only=()):
             d = np.where(cv2.resize(tot, d.shape[::-1]) > 0.01, cv2.erode(d, np.ones((61, 61))), d)
         elif n == "01":      # 村の前で生まれる作物。元の絵で 35 画素ほどなので、4 倍に拡大してから切る
             src = cv2.imread(str(A / name))
-            for nm, (x0, y0, x1, y1), c, rad, bad in (("red", (1174, 562, 1218, 606), (1196, 585), (13, 11), [(1174, 562), (1188, 562), (1184, 572), (1174, 578)]),
-                                                      ("green", (1200, 548, 1248, 592), (1225, 571), (15, 13), [(1200, 578), (1208, 578), (1214, 592), (1200, 592)])):
+            for (x0, y0, x1, y1), c, rad, bad in (((1200, 548, 1248, 592), (1225, 571), (15, 13), [(1200, 578), (1208, 578), (1214, 592), (1200, 592)]),):
                 big = cv2.resize(src[y0:y1, x0:x1], None, fx=6, fy=6, interpolation=cv2.INTER_LANCZOS4)
                 m = np.full(big.shape[:2], cv2.GC_PR_BGD, np.uint8)
                 m[:6], m[-6:], m[:, :6], m[:, -6:] = 0, 0, 0, 0
@@ -206,7 +233,7 @@ def main(model, only=()):
                 sharp = np.clip(big.astype(np.float32) * 1.9 - cv2.GaussianBlur(big, (0, 0), 5).astype(np.float32) * .9, 0, 255).astype(np.uint8)
                 hsv = cv2.cvtColor(sharp, cv2.COLOR_BGR2HSV).astype(np.float32)
                 # 村の緑に埋もれないように濃くする。緑のかぼちゃからは、色違いの橙も作る。(色相のずらし, 彩度, 明るさ)
-                for nm2, dh, ks, kv in ((nm, 0, 1.3, 1.0),) if nm == "red" else (("green", 12, 1.1, .78), ("orange", -7, 1.45, 1.05)):
+                for nm2, dh, ks, kv in (("green", 12, 1.1, .78), ("orange", -7, 1.45, 1.05)):
                     v = np.dstack([(hsv[..., 0] + dh) % 180, np.clip(hsv[..., 1] * ks, 0, 255), np.clip(hsv[..., 2] * kv, 0, 255)]).astype(np.uint8)
                     save_cut(f"01_{nm2}", cv2.cvtColor(v, cv2.COLOR_HSV2BGR), cv2.GaussianBlur(a.astype(np.float32), (0, 0), 2))
         cv2.imwrite(str(L / f"{n}.jpg"), im, [cv2.IMWRITE_JPEG_QUALITY, 92])

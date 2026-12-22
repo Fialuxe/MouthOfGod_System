@@ -13,13 +13,14 @@ float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<5;i++){ s+=a*vn(p); p=mat2(1.6
 # 座標はすべて、左上が 0,0・幅が 1 の「絵の座標」。aspect は 高さ / 幅。
 SCENE = "#version 330\n" + NOISE + """
 in vec2 uv; out vec4 o;
-uniform sampler2D img, dep, lay0, lay1;
+uniform sampler2D img, dep, lay0, lay1, dry, keepM;
 uniform vec2 cam, par; uniform float zoom, dolly, focus, aspect, t, sat, bright, warm;
 uniform vec3 waterK;            // 水の揺れ: 強さ, y の始まり, 速さ
 uniform float wind;             // 前景の草木の揺れ
 uniform int nlay; uniform vec4 l0, l1, r0, r1; // l: ずらし xy・不透明度・拡大  r: 動きを弱める範囲 (x0,x1) と中心
 uniform vec4 pulse;             // 光: 中心 xy・半径・強さ
 uniform float flicker;          // 灯りと障子の光の揺れ
+uniform float barren; uniform vec3 bloom[5]; // 1 なら枯れた絵を重ねる・元の絵が見える円 (中心 xy, 半径)
 const float VH = 9./16.;
 vec4 over(vec4 b, vec4 a){ return vec4(mix(b.rgb,a.rgb,a.a),1.); }
 vec2 T(vec2 p){ return vec2(p.x,p.y/aspect); }
@@ -36,6 +37,10 @@ void main(){
   if(waterK.x>0.){ vec3 c0=textureLod(img,T(q),2.).rgb; float w=smoothstep(-.05,.07,c0.b-c0.r+.06)*smoothstep(waterK.y,waterK.y+.05,q.y);
     q+=w*waterK.x*vec2(sin(q.y*130.+t*waterK.z)+.6*sin(q.x*70.-t*waterK.z*.7), .6*sin(q.x*90.+t*waterK.z*.9)); }
   vec4 c=vec4(texture(img,T(q),-.4).rgb,1.);
+  if(barren>0.){          // 枯れた絵を重ね、円の中だけ元の絵を見せる。縁は金に光る
+    float n=.12*(fbm(p*14.)-.5), keep=texture(keepM,T(q)).r, rim=0.;
+    for(int i=0;i<5;i++) if(bloom[i].z>0.){ float m=bloom[i].z-distance(p,bloom[i].xy)-n*min(bloom[i].z*8.,1.); keep=max(keep,smoothstep(0.,.035,m)); rim=max(rim,exp(-abs(m)/.016)*smoothstep(.0,.02,bloom[i].z)); }
+    c.rgb=mix(texture(dry,T(q),-.4).rgb,c.rgb,keep); c.rgb=mix(c.rgb,vec3(1.,.88,.58),.45*rim); }
   if(nlay>0) c=over(c,layer(lay0,p,l0,r0));
   if(nlay>1) c=over(c,layer(lay1,p,l1,r1));
   float g=dot(c.rgb,vec3(.3,.59,.11));
