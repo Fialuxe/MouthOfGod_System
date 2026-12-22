@@ -126,7 +126,7 @@ Fields.Find(currentField)?.Receive(spawned.Food); // 戻るのは頼まれた物
 なぜこうなったか、何を考えたかは [docs/decisions.md「2026-10-13 コードの型…」](../../docs/decisions.md) にある。ここは、自分の仕事に要ることだけ。
 
 **全員**
-- 共有シーンは `Assets/Scenes/Main.unity` の 1 つ。編集は Scene Fusion のセッションの中だけ。機能の動作確認は、自分の `Assets/Scenes/Sandbox/` のシーンで行う。
+- 共有シーンは、本編の `Assets/Scenes/Main.unity` と、チュートリアルの `Assets/Scenes/Tutorial.unity` の 2 つです。編集は Scene Fusion のセッションの中だけ。機能の動作確認は、自分の `Assets/Scenes/Sandbox/` のシーンで行う。
 - 同じファイルを取り合わない。`.unity` `.prefab` `.asset` は Git でマージできない。PR が同じファイルでぶつかったら、分け方が悪いサイン。
 - Play したあとに、手でつなぐ設定を残さない（CONTRIBUTING §6）。
 

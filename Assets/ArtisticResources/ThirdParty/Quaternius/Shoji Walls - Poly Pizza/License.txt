@@ -1,0 +1,4 @@
+Shoji Interior by Quaternius
+License: CC0 1.0 Universal (Public Domain Dedication) https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://poly.pizza/m/JHWjGn5rtL
+Converted from glTF (.glb) to FBX with Blender. The shape and colors are unchanged.

@@ -148,7 +148,7 @@ GDC には 1 人あたりの時間の決まりはありません。目安は、�
 - リポジトリ: https://github.com/Fialuxe/MouthOfGod_System
 - Git のブランチ運用と Scene Fusion を使います。詳細は [CONTRIBUTING.md](./CONTRIBUTING.md) を参照してください。
 - ブランチの使い分け: 機能は `feature/`、バグは `fix/`、シーン制作は `scene/` を使います。
-- 実行用の共有シーンは `Assets/Scenes/Main.unity` の 1 つだけにします。動作確認用シーンは `Assets/Scenes/Sandbox/` に自分専用のものを作ります。
+- 実行用の共有シーンは 2 つです。本編は `Assets/Scenes/Main.unity`、チュートリアルは `Assets/Scenes/Tutorial.unity` です。通しで試すときは `Tutorial.unity` から Play します（[チュートリアルの部屋](docs/tutorial-room.md)）。動作確認用シーンは `Assets/Scenes/Sandbox/` に自分専用のものを作ります。
 - コードの型の名前とデータの置き場所（`Assets/Resources/Data/`）は、[CONTRIBUTING.md「型の名前とデータの置き場所」](./CONTRIBUTING.md#4-スクリプト) にあります。
 - アセットはローポリで統一すると調達しやすくなります。
 

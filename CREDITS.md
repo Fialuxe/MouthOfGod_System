@@ -13,6 +13,7 @@
 | Farm Animals | CC0 1.0 | `Assets/ArtisticResources/ThirdParty/Quaternius/Farm Animals by @Quaternius/` |
 | Farm Buildings (Sept 2018) | CC0 1.0 | `Assets/ArtisticResources/ThirdParty/Quaternius/Farm Buildings - Sept 2018/` |
 | Medieval Village MegaKit (Standard) | CC0 1.0 | `Assets/ArtisticResources/ThirdParty/Quaternius/Medieval Village MegaKit[Standard]/` |
+| Shoji Interior（[Poly Pizza](https://poly.pizza/m/JHWjGn5rtL)、glb から FBX に変換） | CC0 1.0 | `Assets/ArtisticResources/ThirdParty/Quaternius/Shoji Walls - Poly Pizza/` |
 | Ultimate Animated Animals (July 2021) | CC0 1.0 | `Assets/ArtisticResources/ThirdParty/Quaternius/Ultimate Animated Animals - July 2021/` |
 | Ultimate Animated Character Pack (Nov 2019) | CC0 1.0 | `Assets/ArtisticResources/ThirdParty/Quaternius/Ultimate Animated Character Pack - Nov 2019/` |
 | Ultimate Food Pack (Oct 2019) | CC0 1.0 | `Assets/ArtisticResources/ThirdParty/Quaternius/Ultimate Food Pack - Oct 2019/` |
@@ -39,6 +40,16 @@
 
 ライセンスの原文は、フォルダの `LICENSE.txt`。同梱の `Third Party/` の 2 つ（ShaderGraphVariables・URP_ShaderGraphCustomLighting、作者 Cyanilux）も MIT で、原文はそれぞれのフォルダの `LICENSE`。
 
+## FONTDASU
+
+作者: [FONTDASU](https://fontdasu.com/)（The Shippori Mincho Project Authors）。**SIL Open Font License 1.1**（同梱と再配布ができる。著作権表示とライセンス文を残す）。
+
+| 書体 | ライセンス | 置き場所 |
+|---|---|---|
+| [Shippori Mincho B1](https://github.com/google/fonts/tree/main/ofl/shipporiminchob1) Bold（チュートリアルの部屋で使う文字だけを抜き出したもの） | SIL OFL 1.1 | `Assets/ArtisticResources/ThirdParty/FONTDASU/Shippori Mincho B1/` |
+
+ライセンスの原文は、フォルダの `OFL.txt`。
+
 ## このリポジトリで作った素材
 
 外部の素材・画像・モデルは使っていません。Claude Code が Blender と Python のスクリプトで作りました（#382）。
@@ -48,6 +59,8 @@
 | 雲 3 種（`Cloud.fbx`、`Cloud_Gradient.png`） | 刺す雲 | `Assets/ArtisticResources/Original/` |
 | 竹垣 3 種と門（`VillageFence.fbx`、`VillageFence_Palette.png`） | 村の囲い | 同上 |
 | 大地・岩の尾根・村の地面・松・鳥居と祠・石灯籠・しめ縄（`Land.fbx`、`Land_Palette.png`） | 4 つのフィールドを載せる大地 | 同上 |
+| 稽古の間の台・縄と紙垂・三方・掛け軸・額・柱（`TutorialRoom.fbx`。色は `Land_Palette.png`） | チュートリアルの部屋 | 同上 |
+| 掛け軸の絵（`Step1.png`〜`Step4.png`）、砂紋・霞・空のシェーダー | チュートリアルの部屋 | `Assets/Prefabs/Tutorial/Room/` |
 | 炎 3 種（`WrongFoodFlame.fbx`、`WrongFoodFlame_Gradient.png`） | 失敗の火 | 同上 |
 | 墨と焦げ跡の絵（`InkSplash.png`・`InkRing.png`・`InkWisp.png`・`InkDrop.png`・`Scorch.png`） | 失敗のパーティクルと火 | 同上 |
 | 村人の動き（`Villager_Hungry`・`Collapse`・`Collapsed`・`GetUp`・`Startle`・`Slump`） | 村人 | `Assets/Prefabs/Village/` |
