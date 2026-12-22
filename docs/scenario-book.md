@@ -64,6 +64,7 @@
 | 5 | 牛・魚・リンゴが村から消えていく | Nature's blessings vanished from the land... | その村では一切、自然の恵みが取れなくなってしまったんじゃ、、、 |
 | 6 | 巫女が正面に来る | What you are about to live is the legend of that god. You shall become the god, and save the village with your power. Do not be startled... | これより体験してもらうは、村の人々が語るその神の神話。そなたには神になりて、その能力にて村を救うてもらう。驚くでないぞ、、、 |
 | 7 | 指示の文を表示する | **Please stand up and follow the booth staff.**（参考訳: 立ち上がり、ブース担当者の指示を聞いてください） | （文字だけ。語りなし） |
+| 8 | 巫女が笑顔で名乗る | Welcome, our god. I am the village shrine maiden. I will teach you to use your power. | ようこそ、我らが神よ。わらわは村の巫女じゃ。そなたの力の使い方を教えよう。 |
 
 **うまくいかないとき**: 語りは止まらずに進みます。急ぐときは、スタッフが X を 2 秒長押しして飛ばします。
 
