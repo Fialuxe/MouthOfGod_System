@@ -61,9 +61,9 @@ WCAG の基準は [Understanding SC 1.4.11](https://www.w3.org/WAI/WCAG21/Unders
 
 ## セリフ
 
-声の列が「済」の行は、いまの声で鳴ります。「新」の行は字幕だけで出ます。
+声の列が「仮」の行は、2026-12-22 に入れた仮の声で鳴ります。話す速さが少し速いかもしれないため、作り直す可能性があります。「済」の行は、前からある声で鳴ります。
 
-声を作ったら、ファイルを `Assets/Audio/Voices/Miko/` に置き、欄に入れます。
+声を替えるときは、`Assets/Audio/Voices/Miko/` に同じファイル名で上書きします。欄につなぎ直す必要はありません。
 
 ### どの段でも使う文
 
@@ -71,17 +71,17 @@ WCAG の基準は [Understanding SC 1.4.11](https://www.w3.org/WAI/WCAG21/Unders
 
 | 文 | 言う条件 | 欄 | 声 |
 |---|---|---|---|
-| It floats before you. Pierce the glowing cloud. | 10 秒たっても刺さない | Near Cloud Voice | 新 |
+| It floats before you. Pierce the glowing cloud. | 10 秒たっても刺さない | Near Cloud Voice | 仮 |
 | Pierce a cloud with your fork. | さらに 15 秒刺さない | Hint Pierce Voice | 済 |
-| Taste the cloud. Put it in your mouth. | 10 秒たっても口に入れない | Taste Voice | 新 |
+| Taste the cloud. Put it in your mouth. | 10 秒たっても口に入れない | Taste Voice | 仮 |
 | Bring it to your mouth. | さらに 15 秒入れない | Hint Mouth Voice | 済 |
-| Taste it slowly. Trust your mouth. | 二・三の段で、10 秒決定しない | Taste Slowly Voice | 新 |
+| Taste it slowly. Trust your mouth. | 二・三の段で、10 秒決定しない | Taste Slowly Voice | 仮 |
 | When it feels right, press the button. | 二・三の段で、さらに 15 秒決定しない | Feels Right Voice | 済 |
-| Press the button. The cloud will become a blessing. | 一の段の説明。四の段で 10 秒決定しない | Press Voice | 新 |
-| Go on, press the button. | 一・四の段で、なお決定しない | Go On Voice | 新 |
-| Follow the footprints. | 四の段で、10 秒たっても場所に着かない | Footprints Voice | 新 |
-| Go to the place that glows. | 四の段で、海の前に行かない。または別の場所で生んだ | Glowing Place Voice | 新 |
-| Do not worry, our god. Let us go on. | できないまま段が終わる | Move On Voice | 新 |
+| Press the button. The cloud will become a blessing. | 一の段の説明。四の段で 10 秒決定しない | Press Voice | 仮 |
+| Go on, press the button. | 一・四の段で、なお決定しない | Go On Voice | 仮 |
+| Follow the footprints. | 四の段で、10 秒たっても場所に着かない | Footprints Voice | 仮 |
+| Go to the place that glows. | 四の段で、海の前に行かない。または別の場所で生んだ | Glowing Place Voice | 仮 |
+| Do not worry, our god. Let us go on. | できないまま段が終わる | Move On Voice | 仮 |
 
 ### 食べ物の名前を言う文
 
@@ -89,39 +89,39 @@ WCAG の基準は [Understanding SC 1.4.11](https://www.w3.org/WAI/WCAG21/Unders
 
 | 文 | 入れる段 | 声 |
 |---|---|---|
-| That feel is the apple. | 一・二・三 | 新 |
-| That feel is the chestnut. | 二・三 | 新 |
-| That feel is the mushroom. | 三 | 新 |
-| Here, that feel is the carrot. | 四 | 新 |
-| Here, that feel is the fish. | 四 | 新 |
+| That feel is the apple. | 一・二・三 | 仮 |
+| That feel is the chestnut. | 二・三 | 仮 |
+| That feel is the mushroom. | 三 | 仮 |
+| Here, that feel is the carrot. | 四 | 仮 |
+| Here, that feel is the fish. | 四 | 仮 |
 
 ### 段ごとの文
 
 | 段 | 文 | 言う条件 | 欄 | 声 |
 |---|---|---|---|---|
 | 導入 | Please stand up and follow the booth staff. | 動画が終わった | Stand Up Voice | 済 |
-| 導入 | Welcome, our god. I am the village shrine maiden. | 上の文の 2 秒後 | Introduce Voice | 新 |
-| 導入 | I will teach you to use your power. | 上の文のあと | Teach Voice | 新 |
-| 一 | Take your fork, and pierce the glowing cloud. | 段の始まり | Take Fork Voice | 新 |
+| 導入 | Welcome, our god. I am the village shrine maiden. | 上の文の 2 秒後 | Introduce Voice | 仮 |
+| 導入 | I will teach you to use your power. | 上の文のあと | Teach Voice | 仮 |
+| 一 | Take your fork, and pierce the glowing cloud. | 段の始まり | Take Fork Voice | 仮 |
 | 一 | Now bring it to your mouth. | 刺した | Mouth Voice | 済 |
-| 一 | Can you feel it? | 口に入れた | Feel Voice | 新 |
-| 一 | Look! A blessing, born from your mouth! | 食べ物が生まれた | First Blessing Voice | 新 |
-| 二 | Now, create the apple again. | 段の始まり | Create Apple Voice | 新 |
-| 二 | When you feel the apple, press the button. | 初めて口に入れた | When You Feel Voice | 新 |
-| 二 | The apple is back! | りんごが生まれた。名前を言う文より先に言う | Back Voice | 新 |
-| 二 | Now, find the apple. | りんご以外が生まれた | Find Voice | 新 |
-| 三 | Now, the chestnut. Trust your mouth. | 段の始まり | Ask Voice | 新 |
-| 三 | The chestnut is back, too! | くりが生まれた。名前を言う文より先に言う | Back Voice | 新 |
-| 三 | Now, find the chestnut. | くり以外が生まれた | Find Voice | 新 |
-| 四 | Stand before the village, and taste a cloud. | 段の始まり | At Village Voice | 新 |
-| 四 | The village is before you, on the left. | 村の前に着かない。または別の場所で生んだ | Village Hint Voice | 新 |
+| 一 | Can you feel it? | 口に入れた | Feel Voice | 仮 |
+| 一 | Look! A blessing, born from your mouth! | 食べ物が生まれた | First Blessing Voice | 仮 |
+| 二 | Now, create the apple again. | 段の始まり | Create Apple Voice | 仮 |
+| 二 | When you feel the apple, press the button. | 初めて口に入れた | When You Feel Voice | 仮 |
+| 二 | The apple is back! | りんごが生まれた。名前を言う文より先に言う | Back Voice | 仮 |
+| 二 | Now, find the apple. | りんご以外が生まれた | Find Voice | 仮 |
+| 三 | Now, the chestnut. Trust your mouth. | 段の始まり | Ask Voice | 仮 |
+| 三 | The chestnut is back, too! | くりが生まれた。名前を言う文より先に言う | Back Voice | 仮 |
+| 三 | Now, find the chestnut. | くり以外が生まれた | Find Voice | 仮 |
+| 四 | Stand before the village, and taste a cloud. | 段の始まり | At Village Voice | 仮 |
+| 四 | The village is before you, on the left. | 村の前に着かない。または別の場所で生んだ | Village Hint Voice | 仮 |
 | 四 | Oh, the people by the sea are troubled. They want fish. | 村の前で生んだ | Troubled Voice | 済 |
-| 四 | Now, go to the sea. | 上の文のあと、海の前にいない | Go To Sea Voice | 新 |
-| 四 | Face the one who wants it, and create the fish. | 初めて海の前に着いた | Face Voice | 新 |
-| 四 | Not quite. Face the one who wants it. | 魚が 3 秒たっても届かない | Missed Voice | 新 |
-| 四 | The fish are back! | 魚が届いた | 下の節の、魚の欄 | 新 |
-| 四 | Go where they call, and create what they need. | 段の終わり | Where They Call Voice | 新 |
-| 四 | Now you are a true god. The village awaits you. | 魚を届けた人だけ | Awaits Voice | 新 |
+| 四 | Now, go to the sea. | 上の文のあと、海の前にいない | Go To Sea Voice | 仮 |
+| 四 | Face the one who wants it, and create the fish. | 初めて海の前に着いた | Face Voice | 仮 |
+| 四 | Not quite. Face the one who wants it. | 魚が 3 秒たっても届かない | Missed Voice | 仮 |
+| 四 | The fish are back! | 魚が届いた | 下の節の、魚の欄 | 仮 |
+| 四 | Go where they call, and create what they need. | 段の終わり | Where They Call Voice | 仮 |
+| 四 | Now you are a true god. The village awaits you. | 魚を届けた人だけ | Awaits Voice | 仮 |
 
 ### 巫女の名乗り
 
@@ -129,7 +129,7 @@ WCAG の基準は [Understanding SC 1.4.11](https://www.w3.org/WAI/WCAG21/Unders
 
 - 笑顔で言います。体験者を「our god」と呼び、体験者が神であることも伝えます。
 - 名前の「Miko」は使いません。英語の人には、巫女のことだと伝わらないおそれがあるためです。
-- 字幕だけのとき、2 文で約 8 秒です。プロローグを飛ばすと、名乗りも飛びます。
+- 仮の声で、2 文は約 6 秒です。プロローグを飛ばすと、名乗りも飛びます。
 
 ### 恵みが戻ったときの文
 
@@ -160,11 +160,13 @@ WCAG の基準は [Understanding SC 1.4.11](https://www.w3.org/WAI/WCAG21/Unders
 
 ### 声の作り直し
 
-作る声は 45 本です。ElevenLabs の「Ivy」の利用条件は確認済みで、作り直してよいと決まっています。
+仮の声は 45 本です。ElevenLabs の「Ivy」の利用条件は確認済みで、作り直してよいと決まっています。
 
 ElevenLabs の鍵も、声を作るスクリプトも、このリポジトリにはありません。声は、ElevenLabs を使える人が作る必要があります。
 
-`Assets/Audio/Voices/ElevenLabs/` のファイル名に、設定らしい値が残っています。速さは 100（1 本だけ 92）、安定は 33、類似は 80、誇張は 0 と読めます。推測ですが、巫女の声も同じ設定です。
+`Assets/Audio/Voices/ElevenLabs/` のファイル名に、設定らしい値が残っています。速さは 100（1 本だけ 92）、安定は 33、類似は 80、誇張は 0 と読めます。前からある巫女の声が同じ設定かどうかは、未確認です。
+
+仮の声は、本によって音量が違います。平均の音量は、いちばん大きい `Back_Tomato` が -12 dB で、いちばん小さい `Tutorial1_Feel` が -24 dB です。
 
 ## 点検で見つけたこと
 
