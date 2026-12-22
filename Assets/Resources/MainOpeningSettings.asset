@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a81f0af2a96d34457bac2b196ab796a5, type: 3}
+  m_Name: MainOpeningSettings
+  m_EditorClassIdentifier: 
+  _playsOpening: 1
+  _lookSeconds: 0.8
+  _line: The village still suffers. Now, help them all!
+  _voice: {fileID: 8300000, guid: 001d76a3e386141d3a1519bcd729e420, type: 3}
+  _firstBeatSeconds: 0.75
+  _lastBeatSeconds: 0.5
+  _volume: 0.6

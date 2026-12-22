@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e97f627aba9a1ec548b78d68b6b3f1d, type: 3}
   m_Name: FoodLaunchSettings
   m_EditorClassIdentifier: 
+  _waitsForPullOut: 1
+  _maxHoldSeconds: 3
   _showSeconds: 0.7
   _showDistance: 0.35
   _maxShowSize: 0.14

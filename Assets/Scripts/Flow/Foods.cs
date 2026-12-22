@@ -22,12 +22,22 @@ namespace MouthOfGod.Flow
         /// <summary><see cref="Override"/> で決めた対応を、すべて戻します。</summary>
         public static void ClearOverrides() => Spawner?.ClearOverrides();
 
+        /// <summary>決定したあと、フォークを口から抜くのを待っている間 <see langword="true"/> です。</summary>
+        public static bool IsHeld => Spawner != null && Spawner.IsHolding;
+
+        /// <summary>抜くのを待っている食べ物を取り消します。場面が替わるときに呼びます。</summary>
+        public static void DropHeld()
+        {
+            if (Spawner != null) Spawner.DropHeld();
+        }
+
         static FoodSpawner Spawner => PlayerRig.Current != null ? PlayerRig.Current.FoodSpawner as FoodSpawner : null;
 
         /// <summary>生まれた食べ物を、すべて消します。</summary>
         /// <remarks>前の場面の食べ物が、あとから届かないようにするために使います。</remarks>
         public static void Clear()
         {
+            DropHeld();
             int count = 0;
             foreach (FoodItem item in Object.FindObjectsByType<FoodItem>(FindObjectsSortMode.None))
             {

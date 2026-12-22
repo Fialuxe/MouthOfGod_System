@@ -4,7 +4,7 @@ namespace MouthOfGod.Flow
 {
     /// <summary>チュートリアル 1「フォークの使い方」（シナリオブック S3）です。</summary>
     /// <remarks>
-    /// 食感は 1 つだけです。選ばせずに、雲を刺し、口に入れ、ボタンを押す順番を覚えてもらいます。
+    /// 食感は 1 つだけです。選ばせずに、雲を刺し、口に入れ、ボタンを押し、口から抜く順番を覚えてもらいます。
     /// 途中で食べ物が生まれたら、残りの説明を飛ばして喜びます。
     /// </remarks>
     public sealed class Tutorial1Fork : TutorialChapter
@@ -27,7 +27,7 @@ namespace MouthOfGod.Flow
                 return;
             }
             await Miko.Say("Look! A blessing, born from your mouth!", firstBlessingVoice);
-            await SayName($"That feel is the {food.name}.", food);
+            await SayName(NameLine(food), food);
         }
 
         // 生まれた食べ物の Prefab を返します。時間切れなら null です。
@@ -45,7 +45,7 @@ namespace MouthOfGod.Flow
 
             // 3. 食感に気づいてもらってから、ボタンを押してもらいます。
             if (!watch.HasFood) await SayUntilFoodIsBorn(watch, "Can you feel it?", feelVoice);
-            if (!watch.HasFood) Miko.SayNow(PressHint.Text, PressHint.Voice);
+            if (!watch.HasFood && Player.HasCloudOnFork) Miko.SayNow(PressHint.Text, PressHint.Voice);
             return await WaitForFood(watch, new[] { GoOnHint }, SayPierce);
         }
     }

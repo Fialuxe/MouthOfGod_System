@@ -14,7 +14,11 @@ namespace MouthOfGod.Food
     /// デバイスと口は、親のリグから受け取ります。Mock か実機かは知りません。
     /// </para>
     /// <para>
-    /// <see cref="IDevice.Confirmed"/> を受けると、<c>Foods</c> の一覧から合う物を選びます。
+    /// フォークを口に入れたまま決定すると、食べ物はすぐには生まれません。
+    /// フォークを口から抜いたときに生まれます。口にフォークがなければ、決定したときに生まれます。
+    /// </para>
+    /// <para>
+    /// 生まれる食べ物は、<c>Foods</c> の一覧から選びます。
     /// 生む位置と向きは <c>Spawn Point</c> です。
     /// どの食べ物がいつ生まれるかは、各 Prefab の <see cref="FoodItem"/> が持っています。
     /// 生んだあとの動きは、食べ物に付ける <see cref="FoodFlight"/> が決めます。
@@ -51,6 +55,9 @@ namespace MouthOfGod.Food
         internal static Action<Exception> ReportException = Debug.LogException;
 
         IDevice _device;
+        IFork _fork;
+        TextureId _heldTexture;
+        float _heldAt;
 
         /// <summary>生んだ食べ物を置く親です。<see langword="null"/> ならシーンの直下に置きます。</summary>
         public Transform FoodParent
@@ -73,6 +80,16 @@ namespace MouthOfGod.Food
         /// </summary>
         /// <remarks>Rigidbody がないか、Is Kinematic の食べ物は飛ばないので、出ません。</remarks>
         internal event Action<FoodFlight> FlightStarted;
+
+        /// <summary>決定したあと、フォークを口から抜くのを待っている間 <see langword="true"/> です。</summary>
+        public bool IsHolding { get; private set; }
+
+        /// <summary><see cref="IsHolding"/> が変わったときに、変えたあとの値を運んで出ます。</summary>
+        internal event Action<bool> HoldingChanged;
+
+        /// <summary>抜くのを待っている食べ物を、生まずに取り消します。待っていなければ何もしません。</summary>
+        /// <remarks>場面が替わるときに呼びます。前の場面で決めた食べ物を、次の場面に持ち込まないためです。</remarks>
+        public void DropHeld() => SetHolding(false);
 
         /// <inheritdoc/>
         /// <remarks>
@@ -189,7 +206,42 @@ namespace MouthOfGod.Food
             }
         }
 
-        void OnConfirmed(TextureId texture) => Spawn(texture);
+        void OnConfirmed(TextureId texture)
+        {
+            // 抜くのを待つ間に、もう一度押しても、決めた食感は変えません。
+            if (IsHolding) return;
+            // 生まれる物がないときは待たせず、Spawn に警告を出させます。
+            if (!launchSettings.WaitsForPullOut || _fork == null || !_fork.InMouth || Preview(texture) == null)
+            {
+                Spawn(texture);
+                return;
+            }
+            _heldTexture = texture;
+            _heldAt = Time.time;
+            SetHolding(true);
+        }
+
+        void Fork_MouthLeft() => ReleaseHeld();
+
+        void Update()
+        {
+            if (IsHolding && Time.time - _heldAt >= launchSettings.MaxHoldSeconds) ReleaseHeld();
+        }
+
+        // どこへ飛ぶかは、決定したときではなく、抜いたときの顔の向きで決まります。
+        void ReleaseHeld()
+        {
+            if (!IsHolding) return;
+            SetHolding(false);
+            Spawn(_heldTexture);
+        }
+
+        void SetHolding(bool holding)
+        {
+            if (IsHolding == holding) return;
+            IsHolding = holding;
+            HoldingChanged?.Invoke(holding);
+        }
 
         void Awake()
         {
@@ -209,12 +261,17 @@ namespace MouthOfGod.Food
                 return;
             }
             _device.Confirmed += OnConfirmed;
+            _fork = rig.Fork;
+            if (_fork != null) _fork.MouthLeft += Fork_MouthLeft;
         }
 
         void OnDisable()
         {
             if (_device != null) _device.Confirmed -= OnConfirmed;
             _device = null;
+            if (_fork != null) _fork.MouthLeft -= Fork_MouthLeft;
+            _fork = null;
+            DropHeld();
         }
     }
 }

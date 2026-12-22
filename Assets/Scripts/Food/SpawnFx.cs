@@ -9,7 +9,9 @@ namespace MouthOfGod.Food
     /// <remarks>
     /// <para>
     /// <see cref="FoodSpawner"/> と同じオブジェクトに付けます。
-    /// 口から出始めると、食べ物を乗せる雲（<see cref="FoodCloud"/>）を作り、ベル音を鳴らします。
+    /// 決定してフォークを抜くのを待つ間は、息を吸う音を鳴らし、雲のかけらを口へ集めます。
+    /// 次に勢いよく出ることを、先に伝えるためです。
+    /// 口から出始めると、小鼓の音を鳴らします。さらに、食べ物を乗せる雲（<see cref="FoodCloud"/>）を作り、ベル音を鳴らします。
     /// 食べ物が加速を始めると、息の音を鳴らします。
     /// どちらも <see cref="FoodFlight"/> の知らせで動くので、動きの秒数を直しても合ったままです。
     /// </para>
@@ -33,6 +35,11 @@ namespace MouthOfGod.Food
         private const float BreathFadeSeconds = 0.35f;
         private const float BreathLowCutoffHertz = 500f;
         private const float BreathHighCutoffHertz = 2800f;
+        private const float InhaleSeconds = 0.9f;
+        private const float InhaleFadeSeconds = 0.12f;
+        private const float DrumSeconds = 0.35f;
+        private const float DrumLowHertz = 210f;
+        private const float DrumHighHertz = 390f;
 
         // 長調ペンタトニックの音程です。半音の数で表します。
         private static readonly int[] ChimeSemitones = { 0, 2, 4, 7, 9, 12, 14, 16 };
@@ -40,6 +47,20 @@ namespace MouthOfGod.Food
         [SerializeField]
         [Tooltip("食べ物を乗せる雲（Assets/Prefabs/Effects/FoodCloud）です。空なら雲を出しません。")]
         private FoodCloud _cloudPrefab;
+
+        [SerializeField]
+        [Tooltip("抜くのを待つ間に、口へ集まる雲のかけらです（Assets/Prefabs/Effects/BreathGather）。空なら出しません。")]
+        private ParticleSystem _gatherPrefab;
+
+        [SerializeField]
+        [Range(0f, 1f)]
+        [Tooltip("抜くのを待つ間の、息を吸う音の大きさです（0〜1）。0 なら音を出しません。")]
+        private float _inhaleVolume = 0.45f;
+
+        [SerializeField]
+        [Range(0f, 1f)]
+        [Tooltip("食べ物が口から出た瞬間の、小鼓の音の大きさです（0〜1）。0 なら音を出しません。")]
+        private float _drumVolume = 0.6f;
 
         [SerializeField]
         [Range(0f, 1f)]
@@ -59,6 +80,10 @@ namespace MouthOfGod.Food
         private FoodSpawner _spawner;
         private AudioClip[] _chimes;
         private AudioClip _breath;
+        private AudioClip _inhale;
+        private AudioClip _drum;
+        private AudioSource _inhaleSource;
+        private ParticleSystem _gather;
 
         // いまの _breath が、いちばん大きくなるまでの秒数です。設定と違えば作り直します。
         private float _breathPeakSeconds;
@@ -68,6 +93,13 @@ namespace MouthOfGod.Food
         private void Awake()
         {
             _spawner = GetComponent<FoodSpawner>();
+            _inhale = CreateBreath("SpawnInhale", InhaleSeconds, InhaleFadeSeconds, risePower: 1.2f);
+            _drum = CreateDrum();
+            // 抜いたときに途中で止めるので、鳴らしっぱなしにしない音源を 1 つ持ちます。
+            _inhaleSource = gameObject.AddComponent<AudioSource>();
+            _inhaleSource.playOnAwake = false;
+            _inhaleSource.spatialBlend = 0f;
+            _inhaleSource.clip = _inhale;
             _chimes = new AudioClip[ChimeSemitones.Length];
             for (int i = 0; i < _chimes.Length; i++)
             {
@@ -79,17 +111,22 @@ namespace MouthOfGod.Food
         {
             _spawner.Spawned += FoodSpawner_Spawned;
             _spawner.FlightStarted += FoodSpawner_FlightStarted;
+            _spawner.HoldingChanged += FoodSpawner_HoldingChanged;
         }
 
         private void OnDisable()
         {
             _spawner.Spawned -= FoodSpawner_Spawned;
             _spawner.FlightStarted -= FoodSpawner_FlightStarted;
+            _spawner.HoldingChanged -= FoodSpawner_HoldingChanged;
+            FoodSpawner_HoldingChanged(false);
         }
 
         private void OnDestroy()
         {
             Destroy(_breath);
+            Destroy(_inhale);
+            Destroy(_drum);
             if (_chimes == null)
             {
                 return;
@@ -104,6 +141,42 @@ namespace MouthOfGod.Food
         private void FoodSpawner_Spawned(Spawned spawned)
         {
             PlayChimeAt(spawned.Position);
+            if (_drumVolume > 0f)
+            {
+                AudioSource.PlayClipAtPoint(_drum, spawned.Position, _drumVolume);
+            }
+        }
+
+        private void FoodSpawner_HoldingChanged(bool isHolding)
+        {
+            if (isHolding)
+            {
+                StartGathering();
+                return;
+            }
+
+            _inhaleSource.Stop();
+            if (_gather != null)
+            {
+                _gather.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            }
+        }
+
+        private void StartGathering()
+        {
+            _inhaleSource.volume = _inhaleVolume;
+            _inhaleSource.Play();
+            if (_gatherPrefab == null)
+            {
+                return;
+            }
+
+            if (_gather == null)
+            {
+                _gather = Instantiate(_gatherPrefab, _spawner.Mouth, false);
+            }
+
+            _gather.Play(true);
         }
 
         private void FoodSpawner_FlightStarted(FoodFlight flight)
@@ -131,7 +204,7 @@ namespace MouthOfGod.Food
             if (_breath == null || !Mathf.Approximately(_breathPeakSeconds, peakSeconds))
             {
                 Destroy(_breath);
-                _breath = CreateBreath(peakSeconds);
+                _breath = CreateBreath("SpawnBreath", peakSeconds, BreathFadeSeconds, risePower: 2f);
                 _breathPeakSeconds = peakSeconds;
             }
 
@@ -181,10 +254,32 @@ namespace MouthOfGod.Food
             return chime;
         }
 
-        // 食べ物がいちばん速くなるときに、いちばん大きく明るく聞こえる息の音にする。
-        private static AudioClip CreateBreath(float peakSeconds)
+        // 小鼓の「ポン」です。打ったあとに音が上がるのは、紐を締めて張りを強めるためです。
+        private static AudioClip CreateDrum()
         {
-            int sampleCount = Mathf.CeilToInt(SampleRate * (peakSeconds + BreathFadeSeconds));
+            int sampleCount = Mathf.CeilToInt(SampleRate * DrumSeconds);
+            var samples = new float[sampleCount];
+            float phase = 0f;
+            for (int i = 0; i < sampleCount; i++)
+            {
+                float seconds = i / (float)SampleRate;
+                float hertz = Mathf.Lerp(DrumLowHertz, DrumHighHertz, 1f - Mathf.Exp(-seconds * 28f));
+                phase += 2f * Mathf.PI * hertz / SampleRate;
+                float attack = Mathf.Clamp01(seconds / 0.002f);
+                float body = Mathf.Sin(phase) * Mathf.Exp(-seconds * 13f);
+                float skin = 0.35f * Mathf.Sin(2.3f * phase) * Mathf.Exp(-seconds * 45f);
+                samples[i] = 0.7f * attack * (body + skin);
+            }
+
+            AudioClip drum = AudioClip.Create("SpawnDrum", sampleCount, 1, SampleRate, false);
+            drum.SetData(samples, 0);
+            return drum;
+        }
+
+        // peakSeconds のときに、いちばん大きく明るく聞こえる息の音にする。
+        private static AudioClip CreateBreath(string clipName, float peakSeconds, float fadeSeconds, float risePower)
+        {
+            int sampleCount = Mathf.CeilToInt(SampleRate * (peakSeconds + fadeSeconds));
             var samples = new float[sampleCount];
             var noise = new System.Random(Seed: 387);
             float smoothed = 0f;
@@ -194,8 +289,8 @@ namespace MouthOfGod.Food
             {
                 float seconds = i / (float)SampleRate;
                 float strength = seconds < peakSeconds
-                    ? Mathf.Pow(seconds / peakSeconds, 2f)
-                    : Mathf.Pow(1f - (seconds - peakSeconds) / BreathFadeSeconds, 2f);
+                    ? Mathf.Pow(seconds / peakSeconds, risePower)
+                    : Mathf.Pow(Mathf.Clamp01(1f - (seconds - peakSeconds) / fadeSeconds), 2f);
                 float cutoffHertz = Mathf.Lerp(BreathLowCutoffHertz, BreathHighCutoffHertz, strength);
                 float follow = 1f - Mathf.Exp(-2f * Mathf.PI * cutoffHertz / SampleRate);
                 smoothed += follow * ((float)noise.NextDouble() * 2f - 1f - smoothed);
@@ -209,7 +304,7 @@ namespace MouthOfGod.Food
                 samples[i] *= 0.8f / loudest;
             }
 
-            AudioClip breath = AudioClip.Create("SpawnBreath", sampleCount, 1, SampleRate, false);
+            AudioClip breath = AudioClip.Create(clipName, sampleCount, 1, SampleRate, false);
             breath.SetData(samples, 0);
             return breath;
         }

@@ -45,6 +45,7 @@ namespace MouthOfGod.Flow
         private const float PunchExtraScale = 0.45f;
         private const float PopupSeconds = 1.1f;
         private const float PopupRisePixels = 110f;
+        private const float AppearSeconds = 0.45f;
         private const float BannerHoldSeconds = 0.9f;
         private const float BannerFadeSeconds = 0.5f;
         private const float BannerPopSeconds = 0.25f;
@@ -191,6 +192,7 @@ namespace MouthOfGod.Flow
         private float _badgeBreakRemaining;
         private float _popupAge = float.PositiveInfinity;
         private float _bannerAge = float.PositiveInfinity;
+        private float _appearAge;
         private bool _hasWarnedNoHud;
         private bool _hasWarnedNoHead;
 
@@ -361,6 +363,7 @@ namespace MouthOfGod.Flow
             }
 
             float deltaSeconds = Time.unscaledDeltaTime;
+            _appearAge += deltaSeconds;
             AnimateScoreCount(deltaSeconds);
             AnimateScorePunch(deltaSeconds);
             AnimateBadge(deltaSeconds);
@@ -409,6 +412,7 @@ namespace MouthOfGod.Flow
             if (!_hud.activeSelf)
             {
                 _hud.SetActive(true);
+                _appearAge = 0f;
             }
 
             return true;
@@ -525,6 +529,10 @@ namespace MouthOfGod.Flow
             Color color = _bannerText.color;
             color.a = float.IsInfinity(_bannerAge) ? 0f : 1f - fadeProgress;
             _bannerText.color = color;
+
+            // 真ん中の大きな文字は点数と同じ所に出る。重なると読めないので、出ている間は点数を隠す。
+            _scoreText.alpha = 1f - color.a;
+            _labelText.alpha = 1f - color.a;
         }
 
         private void AnimateTimeWarning()
@@ -655,7 +663,13 @@ namespace MouthOfGod.Flow
             // 距離が変わっても、視野に占める角度を一定にする。
             float canvasWidth = ((RectTransform)hudTransform).rect.width;
             float worldWidth = 2f * distance * Mathf.Tan(_angularWidthDegrees * 0.5f * Mathf.Deg2Rad);
-            hudTransform.localScale = Vector3.one * (worldWidth / canvasWidth);
+            hudTransform.localScale = Vector3.one * (worldWidth / canvasWidth * AppearScale());
+        }
+
+        // 急に目の前へ出ると驚くので、小さい所から広げる。
+        private float AppearScale()
+        {
+            return Mathf.SmoothStep(0.05f, 1f, _appearAge / AppearSeconds);
         }
 
         // 音を順に鳴らす短い音を、コードで作る。音声ファイルを増やさないため。

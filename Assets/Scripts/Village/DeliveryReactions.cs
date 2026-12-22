@@ -19,7 +19,7 @@ namespace MouthOfGod.Village
     public sealed class DeliveryReactions : ScriptableObject
     {
         [Header("欲しい物が届いたとき")]
-        [Tooltip("助かった村人の頭の上に出す演出です。一度だけ出て、終わると自分で消える物にします（粒なら Main の Stop Action を Destroy にします）。空なら出しません。")]
+        [Tooltip("助かった村人の足もとに出す演出です。一度だけ出て、終わると自分で消える物にします（粒なら Main の Stop Action を Destroy にします）。空なら出しません。")]
         [SerializeField] GameObject helpedVillagerVisualEffect;
 
         [Tooltip("欲しい物が届いて、ステップが済んだときに鳴らす短い音です。空なら鳴らしません。")]
@@ -45,7 +45,7 @@ namespace MouthOfGod.Village
         [Tooltip("新しく出てきた物の場所に、一度だけ出す演出です。空なら出しません。")]
         [SerializeField] GameObject stepItemVisualEffect;
 
-        [Tooltip("Step Item Visual Effect の大きさの倍率です。村人の頭の上の演出より目立たせるため、1 より大きくします。")]
+        [Tooltip("Step Item Visual Effect の大きさの倍率です。1 で、演出の Prefab のままの大きさになります。")]
         [SerializeField, Min(0f)] float stepItemVisualEffectScale = 2.5f;
 
         [Header("音")]
