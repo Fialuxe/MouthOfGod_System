@@ -13,8 +13,13 @@ namespace MouthOfGod.Village
     /// 元気なときは Idle で、ステップが済むと Victory を 1 回やって喜びます。
     /// </para>
     /// <para>
+    /// 体験者の行動への反応（喜ぶ・倒れる・驚く）は、トリガーを使わず、その場でステートを切り替えて始めます。
+    /// トリガーだと、うなだれる・起きるの切り替えが終わるまで待たされ、反応が遅れるためです。
+    /// 反応のあとにどこへ戻るかは、Animator Controller が Worried と Collapsed の bool を見て決めます。
+    /// </para>
+    /// <para>
     /// 頼まれていない物が届くと、<see cref="FieldStages"/> が <see cref="Collapse"/> で倒します。
-    /// 倒れている間は Collapsed のステートにとどまり、<see cref="Revive"/> で起き上がります。
+    /// 倒れる動きのあと Collapsed のステートにとどまり、<see cref="Revive"/> で起き上がります。
     /// Animator Controller に Collapsed の bool が無い村人（動物など）は倒れません。
     /// </para>
     /// <para>
@@ -26,9 +31,14 @@ namespace MouthOfGod.Village
     {
         static readonly int WorriedBool = Animator.StringToHash("Worried");
         static readonly int SlumpBool = Animator.StringToHash("Slump");
-        static readonly int DeliveredTrigger = Animator.StringToHash("Delivered");
         const string CollapsedBoolName = "Collapsed";
         static readonly int CollapsedBool = Animator.StringToHash(CollapsedBoolName);
+
+        static readonly int VictoryState = Animator.StringToHash("Victory");
+        static readonly int StartleState = Animator.StringToHash("Startle");
+        static readonly int CollapseState = Animator.StringToHash("Collapse");
+        static readonly int CollapsedState = Animator.StringToHash("Collapsed");
+        const float ReactionBlendSeconds = 0.12f; // 長くすると、反応の始まりが前の動きに埋もれます
 
         [Tooltip("悩んでいる間だけ見える、頭の上の印です。吹き出しや粒も、この印の位置に出ます。空なら村人の位置を使います。")]
         [SerializeField] GameObject worryMark;
@@ -93,8 +103,14 @@ namespace MouthOfGod.Village
             _collapsed = true;
             if (worryMark != null) worryMark.SetActive(false);
             _animator.SetBool(CollapsedBool, true);
+            // 起こされた直後で、まだ床にいるときは、立った姿勢から倒れ直さないようにします。
+            if (!IsPlaying(CollapseState) && !IsPlaying(CollapsedState)) StartReaction(CollapseState);
             return true;
         }
+
+        /// <summary>驚いてのけぞり、身をかばいます。終わると、元の動きに戻ります。</summary>
+        /// <returns>動きを始めたときは <see langword="true"/> です。倒れているときと、この動きが無い村人では何もしません。</returns>
+        public bool Startle() => !_collapsed && HasAnimator() && StartReaction(StartleState);
 
         /// <summary>倒れていたら起き上がらせます。倒れていなければ何もしません。</summary>
         public void Revive()
@@ -136,7 +152,7 @@ namespace MouthOfGod.Village
             {
                 _slumped = false;
                 _animator.SetBool(SlumpBool, false);
-                if (celebrate && !_collapsed) _animator.SetTrigger(DeliveredTrigger); // 倒れている間に送ると、起き上がったあとに喜んでしまいます
+                if (celebrate && !_collapsed) StartReaction(VictoryState);
             }
             else if (!wasWorried)
             {
@@ -151,6 +167,18 @@ namespace MouthOfGod.Village
             _animator.SetBool(SlumpBool, _slumped);
             ScheduleNextSwitch(firstTime: false);
         }
+
+        // 遷移の途中でも、待たずに動きを始めます。
+        bool StartReaction(int state)
+        {
+            if (!_animator.HasState(0, state)) return false;
+            _animator.CrossFadeInFixedTime(state, ReactionBlendSeconds, 0, 0f);
+            return true;
+        }
+
+        bool IsPlaying(int state)
+            => _animator.GetCurrentAnimatorStateInfo(0).shortNameHash == state
+               || (_animator.IsInTransition(0) && _animator.GetNextAnimatorStateInfo(0).shortNameHash == state);
 
         void ScheduleNextSwitch(bool firstTime)
         {

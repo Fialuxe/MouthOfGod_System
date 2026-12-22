@@ -1,3 +1,4 @@
+using MouthOfGod.Village;
 using UnityEngine;
 
 namespace MouthOfGod.Flow
@@ -29,6 +30,9 @@ namespace MouthOfGod.Flow
                 await Miko.Say("Find what each place needs, go there, and create it. Now you are a true god.", trueGodVoice);
                 return;
             }
+
+            // 間違えるとどうなるかを、ここで覚えてもらいます。村人は、また欲しがるときに起き上がります。
+            WrongFoodReactions.ForChapter = WrongFoodReaction.Fire | WrongFoodReaction.Collapse;
 
             // 1. 前の場面の食べ物を片付け、海を光らせ、足あとを出して、巫女がついてきます。
             Foods.Clear();
@@ -73,6 +77,7 @@ namespace MouthOfGod.Flow
 
         protected override void CleanUp()
         {
+            WrongFoodReactions.ForChapter = null;
             Foods.ClearOverrides();
             Field target = Field.Get(field);
             target.Footprint(false);

@@ -24,7 +24,8 @@ namespace MouthOfGod.Village
     /// このクラスは、出す・受け取る・戻すだけを行います。
     /// </para>
     /// <para>
-    /// 頼まれていない物が届くと、落ちた所にいちばん近い、困っている村人が倒れます。
+    /// 頼まれていない物が届くと、落ちた所にいちばん近い、困っている村人が反応します。
+    /// <see cref="WrongFoodReactions"/> が倒れる見せ方なら倒れ、それ以外なら驚きます。
     /// 倒れた村人が助かるはずだったステップは、止めて出さなくなります。
     /// 倒れた村人は、その村人の欲しい物を名指しで <see cref="Open(GameObject)"/> したときと、<see cref="Restart"/> で起き上がります。
     /// </para>
@@ -116,10 +117,10 @@ namespace MouthOfGod.Village
 
         /// <summary>
         /// 落ちた所を添えて、物を受け取ります。
-        /// 頼まれていない物なら、<paramref name="landedAt"/> にいちばん近い、困っている村人を倒します。
+        /// 頼まれていない物なら、<paramref name="landedAt"/> にいちばん近い、困っている村人を倒すか驚かせます。
         /// </summary>
         /// <param name="food">届いた食べ物の Prefab です。</param>
-        /// <param name="landedAt">食べ物が落ちた位置です。<see langword="null"/> なら、村人を倒しません。</param>
+        /// <param name="landedAt">食べ物が落ちた位置です。<see langword="null"/> なら、村人は反応しません。</param>
         /// <returns><see cref="Receive(GameObject)"/> と同じです。</returns>
         /// <remarks>
         /// 村人は、<see cref="Received"/> を出す前に倒します。
@@ -130,7 +131,7 @@ namespace MouthOfGod.Village
             if (!Progress.TryResolve(food, out var index))
             {
                 var kind = Progress.Wants(food) ? DeliveryKind.Own : DeliveryKind.Foreign;
-                if (landedAt.HasValue) Collapse(NearestWorried(landedAt.Value));
+                if (landedAt.HasValue) ReactToWrongFood(NearestWorried(landedAt.Value));
                 Received?.Invoke(new Delivered(food, Field, kind));
                 return kind;
             }
@@ -213,6 +214,13 @@ namespace MouthOfGod.Village
                 if (Progress.SetBlocked(i, true)) VillagerOf(i)?.CloseWant(resolved: false);
             }
             return true;
+        }
+
+        void ReactToWrongFood(VillagerMood mood)
+        {
+            if (mood == null) return;
+            if (WrongFoodReactions.Current.HasFlag(WrongFoodReaction.Collapse)) Collapse(mood);
+            else mood.Startle();
         }
 
         // 落ちた所に、水平の距離でいちばん近い、倒れられる困っている村人を返します。いなければ null です。
