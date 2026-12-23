@@ -2950,7 +2950,8 @@ MonoBehaviour:
   secondHintSeconds: 15
   pullOutHintSeconds: 0
   rightFoodEffect: {fileID: 0}
-  rightFoodPlace: {fileID: 0}
+  wrongFoodEffect: {fileID: 0}
+  foodEffectPlace: {fileID: 0}
   nearCloudVoice: {fileID: 8300000, guid: ff578eb5a96e46b9a75dc77b994aac81, type: 3}
   hintPierceVoice: {fileID: 8300000, guid: b14e4abfbb2b462085f22397c928580d, type: 3}
   tasteVoice: {fileID: 8300000, guid: 7058fa595cf34372ac46c8347752ce00, type: 3}
@@ -5395,7 +5396,8 @@ MonoBehaviour:
   secondHintSeconds: 15
   pullOutHintSeconds: 1.2
   rightFoodEffect: {fileID: 3038857129041772068, guid: 18366c79e7caf40cfa8b5f1566cf1631, type: 3}
-  rightFoodPlace: {fileID: 1638661179}
+  wrongFoodEffect: {fileID: 383045910161563635, guid: 926de65ecd9289650c2815b473849f71, type: 3}
+  foodEffectPlace: {fileID: 1638661179}
   nearCloudVoice: {fileID: 8300000, guid: ff578eb5a96e46b9a75dc77b994aac81, type: 3}
   hintPierceVoice: {fileID: 8300000, guid: b14e4abfbb2b462085f22397c928580d, type: 3}
   tasteVoice: {fileID: 8300000, guid: 7058fa595cf34372ac46c8347752ce00, type: 3}
@@ -5706,7 +5708,8 @@ MonoBehaviour:
   secondHintSeconds: 15
   pullOutHintSeconds: 1.2
   rightFoodEffect: {fileID: 3038857129041772068, guid: 18366c79e7caf40cfa8b5f1566cf1631, type: 3}
-  rightFoodPlace: {fileID: 1638661179}
+  wrongFoodEffect: {fileID: 383045910161563635, guid: 926de65ecd9289650c2815b473849f71, type: 3}
+  foodEffectPlace: {fileID: 1638661179}
   nearCloudVoice: {fileID: 8300000, guid: ff578eb5a96e46b9a75dc77b994aac81, type: 3}
   hintPierceVoice: {fileID: 8300000, guid: b14e4abfbb2b462085f22397c928580d, type: 3}
   tasteVoice: {fileID: 8300000, guid: 7058fa595cf34372ac46c8347752ce00, type: 3}
@@ -6132,7 +6135,8 @@ MonoBehaviour:
   secondHintSeconds: 15
   pullOutHintSeconds: 1.2
   rightFoodEffect: {fileID: 0}
-  rightFoodPlace: {fileID: 0}
+  wrongFoodEffect: {fileID: 0}
+  foodEffectPlace: {fileID: 0}
   nearCloudVoice: {fileID: 8300000, guid: ff578eb5a96e46b9a75dc77b994aac81, type: 3}
   hintPierceVoice: {fileID: 8300000, guid: b14e4abfbb2b462085f22397c928580d, type: 3}
   tasteVoice: {fileID: 8300000, guid: 7058fa595cf34372ac46c8347752ce00, type: 3}
@@ -6996,7 +7000,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1638661179}
   m_Layer: 0
-  m_Name: Right Food Place
+  m_Name: Food Effect Place
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

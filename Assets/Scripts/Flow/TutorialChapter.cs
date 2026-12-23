@@ -1,6 +1,7 @@
 using System;
 using MouthOfGod.Food;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace MouthOfGod.Flow
 {
@@ -39,12 +40,15 @@ namespace MouthOfGod.Flow
         [Tooltip("決定してから、フォークを口から抜くよう言うまでの秒数です。一の段は 0 にして、すぐに言います。ほかの段は、抜かずに待っている人にだけ言います。FoodLaunchSettings の Max Hold Seconds より短くします。")]
         [SerializeField, Min(0f)] float pullOutHintSeconds = 1.2f;
 
-        [Header("正解したとき")]
+        [Header("正解したとき・間違えたとき")]
         [Tooltip("頼んだ食べ物が生まれて飛び立つときに、一度だけ出す演出です。終わると自分で消える物にします。空なら出しません。")]
         [SerializeField] GameObject rightFoodEffect;
 
-        [Tooltip("上の演出を出す所です。大きさも、この物の Scale に合わせます。空なら出しません。")]
-        [SerializeField] Transform rightFoodPlace;
+        [Tooltip("頼んだ物と違う食べ物が生まれて飛び立つときに、一度だけ出す演出です。終わると自分で消える物にします。空なら出しません。")]
+        [SerializeField] GameObject wrongFoodEffect;
+
+        [Tooltip("上の 2 つの演出を出す所です。大きさも、この物の Scale に合わせます。空なら出しません。")]
+        [SerializeField, FormerlySerializedAs("rightFoodPlace")] Transform foodEffectPlace;
 
         [Header("どの段でも使う声（空なら字幕だけ）")]
         [SerializeField] AudioClip nearCloudVoice;
@@ -158,7 +162,7 @@ namespace MouthOfGod.Flow
                 if (tried > 0) Miko.SayNow($"Now, find the {wanted.name}.", findVoice);
                 GameObject food = await WaitForFood(watch, ChooseHints, SayPierce, tried == 0 ? tasting : null);
                 if (food == null) return false;
-                if (food == wanted) _ = BloomWhenItTakesOff(watch.TakenFlight);
+                _ = ShowWhenItTakesOff(watch.TakenFlight, food == wanted ? rightFoodEffect : wrongFoodEffect);
                 if (food == wanted) await Miko.Say(back.Text, back.Voice);
                 await SayName(NameLine(food), food);
                 if (food == wanted) return true;
@@ -166,11 +170,11 @@ namespace MouthOfGod.Flow
             return false;
         }
 
-        // 食べ物が口の前から飛び立つときに、正解の演出を出します。
+        // 食べ物が口の前から飛び立つときに、正解か間違いの演出を出します。
         // 落ちた所には出しません。台を越えて奥の床に落ちると、台に隠れて見えないためです。
-        async Awaitable BloomWhenItTakesOff(FoodFlight flight)
+        async Awaitable ShowWhenItTakesOff(FoodFlight flight, GameObject effect)
         {
-            if (flight == null || rightFoodEffect == null || rightFoodPlace == null) return;
+            if (flight == null || effect == null || foodEffectPlace == null) return;
             bool hasTakenOff = false;
             void Flight_Released(FoodFlight released) => hasTakenOff = true;
             flight.Released += Flight_Released;
@@ -178,7 +182,7 @@ namespace MouthOfGod.Flow
             while (flight != null && !hasTakenOff) await Awaitable.NextFrameAsync(destroyCancellationToken);
             if (flight == null) return;
             flight.Released -= Flight_Released;
-            Instantiate(rightFoodEffect, rightFoodPlace.position, Quaternion.identity).transform.localScale = rightFoodPlace.lossyScale;
+            Instantiate(effect, foodEffectPlace.position, Quaternion.identity).transform.localScale = foodEffectPlace.lossyScale;
         }
 
         /// <summary>食感と食べ物の対応を伝えるセリフです。</summary>

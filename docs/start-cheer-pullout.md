@@ -76,11 +76,21 @@ Meta は、Quest 3 で 1 画面の描画を 200 回未満にする目安を示�
 
 ![決定して待つ間、抜いた直後、飛んでいく所](images/pullout-unity.jpg)
 
-1. 口に入れて決定すると、息を吸う音が鳴り、雲のかけらが口へ集まります。
+1. 口に入れて決定すると、息を吸う音が鳴り、金色の小さな光の粒が口へ集まります。
 2. フォークを口から抜くと、小鼓の音とともに食べ物が飛び出します。
 3. 飛ぶ向きは、抜いたときの顔の向きで決まります。
 
 飛び出したあとの動きは、変えていません。
+
+光の粒は、息の筋、丸い粒、細い筋の 3 案を同じ場面で撮り、丸い粒を選びました。息の筋は、明るい部屋ではほとんど見えません。細い筋は、傷のように見えます。
+
+初めは小さな雲を集めていましたが、札が飛んでいるように見えて不自然でした。食べ物を乗せる大きな雲の形を誤って使っていたので、重くもなっていました。
+
+| 口へ集まる物 | 部屋全体の三角形 |
+|---|---|
+| 小さな雲 | 約 31.3 万 |
+| 光の粒 | 約 15.6 万 |
+| 何も出さない | 約 15.6 万 |
 
 - 抜かなくても、3 秒で飛び出します。フォークの位置を見失ったときにも止まらないようにするためです。
 - 口に入れずに決定したときは、前と同じくすぐ生まれます。
@@ -100,8 +110,8 @@ Meta は、Quest 3 で 1 画面の描画を 200 回未満にする目安を示�
 | 抜くように言うまでの秒数 | `Tutorial.unity` の各段の Pull Out Hint Seconds |
 | 息を吸う音と小鼓の音量 | `Assets/Prefabs/Misc/FoodSpawner.prefab` の Spawn Fx |
 | 花の数、大きさ、色 | `Assets/Prefabs/Effects/HelpedVillagerBlossom.prefab` |
-| 正解の演出の差し替え | `Assets/Data/DeliveryReactions.asset`。二・三の段は、各段の Right Food Effect |
-| 二・三の段で花が咲く位置と大きさ | `Tutorial.unity` の Tutorial Room の下の Right Food Place |
+| 正解の演出の差し替え | `Assets/Data/DeliveryReactions.asset`。二・三の段は、各段の Right Food Effect と Wrong Food Effect |
+| 二・三の段で花と墨を出す位置と大きさ | `Tutorial.unity` の Tutorial Room の下の Food Effect Place |
 | 影 | `Assets/Settings/PC_RPAsset.asset` と `Mobile_RPAsset.asset` |
 
 本編だけを短く撮るときは、`MainOpeningSettings` の Plays Opening をオフにします。
@@ -141,8 +151,10 @@ Meta は、Quest 3 で 1 画面の描画を 200 回未満にする目安を示�
 | 始まりの瞬間、時計が 2:01 と出た | `MainGame.Run` |
 | 「GO!」が消える途中で、点数の文字と重なった | `ScoreBoard.AnimateBanner` |
 | 花びらが草原まで飛び散り、裏面が暗い青に見えた | `HelpedVillagerBlossom.prefab` の速さと、`BlossomPetal.mat` |
-| 二の段の花が、台の奥の床で咲いて見えなかった | 台の上に決まった場所（Right Food Place）を置きました |
-| 口へ集まる雲のかけらが小さく、目立たなかった | `BreathGather.prefab` の数と大きさ |
+| 二の段の花が、台の奥の床で咲いて見えなかった | 台の上に決まった場所（Food Effect Place）を置きました |
+| 口へ集まる雲が不自然で、重かった | `BreathGather.prefab` を光の粒に替えました |
+| 途中で村や演出が水色になった | 始まる前に準備します（[説明](shader-warm-up.md)） |
+| 間違えたときの演出が、花より目立たなかった | 火と墨を大きくしました（[説明](wrong-food-effects.md)） |
 
 ### 残っていること
 

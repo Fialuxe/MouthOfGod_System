@@ -25,6 +25,8 @@
 | `IFork` | 体験者が持つフォークです。`IsLoaded` は、先に雲のかけらが付いていることです。`InMouth` は、先が口の中にあることです。イベントは `Pierced`・`MouthEntered`・`MouthLeft`・`Emptied` です。`Emptied` は、決定してかけらがなくなったときです。実装は Fork 側です |
 | `IFoodSpawner` | 食べ物を生む所です。`Spawned`（生まれた）と `Preview(TextureId)`（その食感なら何が生まれるか）を持ちます。チュートリアルは生まれた物を待ち、影の UI は生まれる物を引きます。実装は Food の `FoodSpawner` です |
 
+シェーダーを先に準備する `ShaderWarmUp` も、ここにあります。使い方は [docs/shader-warm-up.md](../../../docs/shader-warm-up.md) にあります。
+
 ## ほかの機能とのつなぎ方
 
 - 他の機能は、`MouthOfGod.Core` だけを参照してよいです。Core は、他の asmdef に依存しません（`references` は空です）。

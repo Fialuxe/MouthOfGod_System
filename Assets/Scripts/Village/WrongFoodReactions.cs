@@ -9,8 +9,8 @@ namespace MouthOfGod.Village
     /// </remarks>
     public static class WrongFoodReactions
     {
-        /// <summary>本編の見せ方です。村人が倒れたままになります。</summary>
-        public const WrongFoodReaction Standard = WrongFoodReaction.Collapse;
+        /// <summary>本編の見せ方です。食べ物が燃え尽き、村人が倒れたままになります。</summary>
+        public const WrongFoodReaction Standard = WrongFoodReaction.Fire | WrongFoodReaction.Collapse;
 
         /// <summary>撮影する人が選んだ見せ方です。<see langword="null"/> なら選んでいません。場面が変わっても残ります。</summary>
         public static WrongFoodReaction? Chosen { get; set; }

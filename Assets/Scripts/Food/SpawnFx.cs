@@ -9,7 +9,7 @@ namespace MouthOfGod.Food
     /// <remarks>
     /// <para>
     /// <see cref="FoodSpawner"/> と同じオブジェクトに付けます。
-    /// 決定してフォークを抜くのを待つ間は、息を吸う音を鳴らし、雲のかけらを口へ集めます。
+    /// 決定してフォークを抜くのを待つ間は、息を吸う音を鳴らし、小さな光の粒を口へ集めます。
     /// 次に勢いよく出ることを、先に伝えるためです。
     /// 口から出始めると、小鼓の音を鳴らします。さらに、食べ物を乗せる雲（<see cref="FoodCloud"/>）を作り、ベル音を鳴らします。
     /// 食べ物が加速を始めると、息の音を鳴らします。
@@ -49,7 +49,7 @@ namespace MouthOfGod.Food
         private FoodCloud _cloudPrefab;
 
         [SerializeField]
-        [Tooltip("抜くのを待つ間に、口へ集まる雲のかけらです（Assets/Prefabs/Effects/BreathGather）。空なら出しません。")]
+        [Tooltip("抜くのを待つ間に、口へ集まる光の粒です（Assets/Prefabs/Effects/BreathGather）。空なら出しません。")]
         private ParticleSystem _gatherPrefab;
 
         [SerializeField]
