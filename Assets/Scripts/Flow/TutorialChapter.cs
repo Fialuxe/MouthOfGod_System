@@ -47,6 +47,9 @@ namespace MouthOfGod.Flow
         [Tooltip("頼んだ物と違う食べ物が生まれて飛び立つときに、一度だけ出す演出です。終わると自分で消える物にします。空なら出しません。")]
         [SerializeField] GameObject wrongFoodEffect;
 
+        [Tooltip("間違いの演出だけを、さらに大きくする倍率です。1 で、正解の演出と同じ扱いになります。1.3 を超えると、墨のしみが台の手前の縁からはみ出します。")]
+        [SerializeField, Min(0.1f)] float wrongFoodEffectScale = 1.25f;
+
         [Tooltip("上の 2 つの演出を出す所です。大きさも、この物の Scale に合わせます。空なら出しません。")]
         [SerializeField, FormerlySerializedAs("rightFoodPlace")] Transform foodEffectPlace;
 
@@ -162,7 +165,9 @@ namespace MouthOfGod.Flow
                 if (tried > 0) Miko.SayNow($"Now, find the {wanted.name}.", findVoice);
                 GameObject food = await WaitForFood(watch, ChooseHints, SayPierce, tried == 0 ? tasting : null);
                 if (food == null) return false;
-                _ = ShowWhenItTakesOff(watch.TakenFlight, food == wanted ? rightFoodEffect : wrongFoodEffect);
+                _ = (food == wanted
+                    ? ShowWhenItTakesOff(watch.TakenFlight, rightFoodEffect, scale: 1f)
+                    : ShowWhenItTakesOff(watch.TakenFlight, wrongFoodEffect, wrongFoodEffectScale));
                 if (food == wanted) await Miko.Say(back.Text, back.Voice);
                 await SayName(NameLine(food), food);
                 if (food == wanted) return true;
@@ -172,7 +177,7 @@ namespace MouthOfGod.Flow
 
         // 食べ物が口の前から飛び立つときに、正解か間違いの演出を出します。
         // 落ちた所には出しません。台を越えて奥の床に落ちると、台に隠れて見えないためです。
-        async Awaitable ShowWhenItTakesOff(FoodFlight flight, GameObject effect)
+        async Awaitable ShowWhenItTakesOff(FoodFlight flight, GameObject effect, float scale)
         {
             if (flight == null || effect == null || foodEffectPlace == null) return;
             bool hasTakenOff = false;
@@ -182,7 +187,7 @@ namespace MouthOfGod.Flow
             while (flight != null && !hasTakenOff) await Awaitable.NextFrameAsync(destroyCancellationToken);
             if (flight == null) return;
             flight.Released -= Flight_Released;
-            Instantiate(effect, foodEffectPlace.position, Quaternion.identity).transform.localScale = foodEffectPlace.lossyScale;
+            Instantiate(effect, foodEffectPlace.position, Quaternion.identity).transform.localScale = foodEffectPlace.lossyScale * scale;
         }
 
         /// <summary>食感と食べ物の対応を伝えるセリフです。</summary>

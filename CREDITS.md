@@ -73,6 +73,8 @@
 | 掛け軸の絵（`Step1.png`〜`Step4.png`）、砂紋・霞・空のシェーダー | チュートリアルの部屋 | `Assets/Prefabs/Tutorial/Room/` |
 | 字幕の巻物の軸（`SubtitleScroll.fbx`）と、紙・軸のシェーダー（[説明](docs/subtitle-design.md)） | 巫女の字幕 | `Assets/ArtisticResources/Original/`、`Assets/Prefabs/Miko/Subtitle/` |
 | 炎 3 種（`WrongFoodFlame.fbx`、`WrongFoodFlame_Gradient.png`） | 失敗の火 | 同上 |
+| 割れた絵馬（`WishPlaqueBroken.fbx`） | 願いが叶わなかった村人の絵馬 | 同上。`WishPlaque.fbx` を `tools/wish-plaque/make_broken_plaque.py` で切った物 |
+| 燃える音・絵馬が割れる音・倒れる音（`WrongFoodBurn.wav`・`WishPlaqueBreak.wav`・`VillagerCollapse.wav`） | 失敗の演出 | `Assets/Audio/Effects/`。計算だけで合成した音で、作るスクリプトは `tools/wrong-food-sounds/` |
 | 墨と焦げ跡の絵（`InkSplash.png`・`InkRing.png`・`InkWisp.png`・`InkDrop.png`・`Scorch.png`） | 失敗のパーティクルと火 | 同上 |
 | 花びらと花（`Blossom.fbx`、`Blossom_Palette.png`）、光の輪の絵（`BlossomRing.png`） | 欲しい物が届いたときの演出 | `Assets/ArtisticResources/Original/`。作るスクリプトは `tools/blossom/` |
 | 村人の動き（`Villager_Hungry`・`Collapse`・`Collapsed`・`GetUp`・`Startle`・`Slump`） | 村人 | `Assets/Prefabs/Village/` |

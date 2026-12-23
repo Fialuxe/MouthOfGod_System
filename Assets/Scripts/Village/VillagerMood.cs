@@ -54,6 +54,7 @@ namespace MouthOfGod.Village
         bool _worried;
         bool _slumped;
         bool _collapsed;
+        float _collapseAt = -1f; // 倒れる動きを始める時刻（Time.time）です。-1 は、待っていません
         float _nextSwitch; // 次に、うなだれる・起きるを切り替える時刻（Time.time）です
 
         public GameObject WorryMark { get => worryMark; set => worryMark = value; }
@@ -77,6 +78,15 @@ namespace MouthOfGod.Village
             if (TryGetComponent(out VillagerBubble bubble)) bubble.Close(resolved);
         }
 
+        /// <summary>違う物が届いて願いが叶わなかったことを、絵馬が割れる動きで見せます。</summary>
+        public void BreakWant()
+        {
+            if (TryGetComponent(out VillagerBubble bubble))
+            {
+                bubble.BreakPlaque();
+            }
+        }
+
         /// <summary>悩んでいて、倒れていないかを返します。</summary>
         public bool IsWorried => _worried && !_collapsed;
 
@@ -96,16 +106,41 @@ namespace MouthOfGod.Village
         }
 
         /// <summary>倒れて、<see cref="Revive"/> まで起き上がらなくなります。</summary>
+        /// <param name="delaySeconds">倒れる動きを始めるまでの秒数です。待つ間も、<see cref="IsCollapsed"/> は <see langword="true"/> です。</param>
         /// <returns>倒れたときは <see langword="true"/> を返します。<see cref="CanCollapse"/> でなければ何もせず <see langword="false"/> です。</returns>
-        public bool Collapse()
+        public bool Collapse(float delaySeconds = 0f)
         {
             if (!CanCollapse) return false;
             _collapsed = true;
+            // Play 中でないと Update が動かないので、待たずに倒します。
+            if (delaySeconds > 0f && Application.isPlaying)
+            {
+                _collapseAt = Time.time + delaySeconds;
+            }
+            else
+            {
+                StartCollapseMotion();
+            }
+            return true;
+        }
+
+        void StartCollapseMotion()
+        {
+            _collapseAt = -1f;
+            if (!HasAnimator()) return;
             if (worryMark != null) worryMark.SetActive(false);
             _animator.SetBool(CollapsedBool, true);
             // 起こされた直後で、まだ床にいるときは、立った姿勢から倒れ直さないようにします。
-            if (!IsPlaying(CollapseState) && !IsPlaying(CollapsedState)) StartReaction(CollapseState);
-            return true;
+            if (!IsPlaying(CollapseState) && !IsPlaying(CollapsedState) && StartReaction(CollapseState)) PlayCollapseSound();
+        }
+
+        void PlayCollapseSound()
+        {
+            DeliveryFx fx = DeliveryFx.Of(this);
+            if (fx != null && fx.Reactions != null)
+            {
+                fx.PlaySound(fx.Reactions.CollapseSound, fx.Reactions.CollapseVolume);
+            }
         }
 
         /// <summary>驚いてのけぞり、身をかばいます。終わると、元の動きに戻ります。</summary>
@@ -117,6 +152,7 @@ namespace MouthOfGod.Village
         {
             if (!_collapsed) return;
             _collapsed = false;
+            _collapseAt = -1f;
             if (worryMark != null) worryMark.SetActive(_worried);
             if (HasAnimator()) _animator.SetBool(CollapsedBool, false);
         }
@@ -162,6 +198,7 @@ namespace MouthOfGod.Village
 
         void Update()
         {
+            if (_collapseAt >= 0f && Time.time >= _collapseAt) StartCollapseMotion();
             if (!_worried || _collapsed || !HasAnimator() || Time.time < _nextSwitch) return;
             _slumped = !_slumped;
             _animator.SetBool(SlumpBool, _slumped);
