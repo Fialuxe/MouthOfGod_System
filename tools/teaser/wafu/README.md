@@ -26,10 +26,27 @@ SIZE=1920x1080 caffeinate -i tools/teaser/wafu/build.sh ~/Movies/mouthofgod
 | `render.py` | コマを描きます |
 | `score.py` | 曲と効果音を作ります |
 | `finish.py` | 色・文字・霞を重ねます |
+| `unity_frames.py` | Unity の録画を、曲の拍に合わせて並べ直します |
 
 ## 実物と違う所
 
-- ゲームの場面は、Blender で組み立て直した絵です。Unity の画面を録画したものではありません。
+- ゲームの場面は、Blender で組み立て直した絵です。Unity の画面を録画したものではありません。次の節の版だけは、一部が録画です。
 - 器具の形は想像で作りました。
 - 膨らみの大きさは、仮の値に合わせています。
-- 絵馬が割れる演出は、まだ develop に入っていないブランチの実装を元にしています。`broken/` の素材も、そのブランチから写しました。
+- 絵馬が割れる演出は、develop に入っている実装を元に組み立てました。`broken/` の素材も、そこから写しました。
+
+## Unity の録画に差し替える
+
+次の 2 か所を、Unity で動かした本編の録画に差し替えた版も作れます。
+
+- 17〜27 秒: 食べ物が村人に届いて、桜が舞う所
+- 65〜73 秒: 同じ膨らみから、場所ごとに違う食べ物が生まれる所
+
+上の `build.sh` を終えてから、次の順に実行します。録画には 4 分ほどかかります。
+
+```
+tools/teaser/wafu/unity/record.sh ~/Movies/mouthofgod/unity_project ~/Movies/mouthofgod/unity_rec
+tools/teaser/wafu/build_unity.sh ~/Movies/mouthofgod/unity_rec ~/Movies/mouthofgod
+```
+
+`~/Movies/mouthofgod/mouthofgod_teaser_unity.mp4` ができます。`record.sh` はプロジェクトの写しを作り、その中だけで録画します。食べ物は、口の向きを自動で合わせて飛ばします。判定・桜・村の変化は、ゲームの動きのままです。明るさと、届く前の速さは、動画に合わせて変えています。

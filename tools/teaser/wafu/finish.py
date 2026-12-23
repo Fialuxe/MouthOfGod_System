@@ -1,6 +1,6 @@
 """仕上げです。色・ぶれ・霞・文字・印を重ね、題を描き、動画に書き出します。
 
-使い方: python finish.py <コマの場所> <書き出し先.mp4> [--part i/n]
+使い方: python finish.py <コマの場所> <書き出し先.mp4> [--beats 始まり:終わり] [--part i/n]
         python finish.py <コマの場所> --still 拍,拍 <一覧.png>
 文字の書体は、環境変数 TEASER_FONTS の場所から読みます。
 """
@@ -36,7 +36,14 @@ def get(c, f):
     i = f - P.frames(c)[0]
     if c[4] == 1 or i % 2 == 0 or f + 1 not in P.frames(c): return load(c[2], f - (i % 2 if c[4] == 2 else 0))
     a, b = load(c[2], f - 1), load(c[2], f + 1); fl = flow(a, b); bk = flow(b, a); return .5 * warp(a, fl, .5) + .5 * warp(b, bk, .5)
+def board(x):
+    """絵馬の板だけを、生成りの色に戻します。暖かい照明で、板がだいだい色に寄るためです。"""
+    r = np.maximum(x[..., 0], 1e-3); g, b = x[..., 1] / r, x[..., 2] / r; st = lambda v: np.clip(v, 0, 1) ** 2 * (3 - 2 * np.clip(v, 0, 1))
+    w = st((.20 - b) / .10) * st((g - .28) / .08) * st((r - .06) / .10); w = cv2.GaussianBlur(w.astype(np.float32), (0, 0), 1.2)[..., None]
+    return (x * (1 - w) + r[..., None] * np.array([1.16, 1.02, .82], np.float32) * w).astype(np.float32)
+
 def moved(c, f, im):
+    if c[2] == "scrolls": return im   # 掛け軸の文字が二重に見えるので、ぶれを付けません
     r = P.frames(c); st = c[4]; g = f + st if f + st in r else f - st
     if g not in r: return im
     fl = flow(im, get(c, g)) * (1 if g > f else -1) / st * .5; m = np.hypot(fl[..., 0], fl[..., 1])
@@ -150,12 +157,12 @@ def frame(f):
     b = P.beat(f) + 1e-6; c = P.cut_at(f); n = c[2]; t = b - c[0]
     if n == "title": return np.ascontiguousarray(mist(title(b), b, 142).astype(np.float32))
     im = get(c, f); im = moved(c, f, im) if c[3] != "comp" else im; x = np.ascontiguousarray(im[..., :3]).copy()
+    if n in ("split", "emakake"): x = board(x)
     if n in SAD: q = SAD[n] * (smooth((b - P.WRONG) * S / .5) * .9 + .1 if n == "burn" else 1); x = grade(x, 1.1 - .62 * q, 1.12, (1 - .10 * q, 1 - .06 * q, 1 + .02 * q)); x = x * (1 - .16 * q)
     elif c[3] == "live": x = grade(x, 1.06, 1.10, (1.02, 1, .98))
     elif n == "seasons": q = 1 - smooth((t - 2) / 7); x = grade(x, 1.14 - .55 * q, 1.1, (1 - .06 * q, 1 - .03 * q, 1))
     else: x = grade(x, 1.12, 1.08, (1.03, 1.0, .97))
     if n in ("shade_fish", "shade_pumpkin", "shade_cow"): x = x * 1.12
-    if n == "doors": pass
     hits = [v for v in [*P.HIT.values(), P.WRONG, 6., 25., 99., 82.5, 12.4, *[c[0] + P.SAME_HIT] * (n in PLACE)] if 0 <= b - v < 1.5 and v >= c[0] - .01]; h = (b - hits[-1]) * S if hits else 9; q = math.exp(-h * 12)
     if q > .02: x = punch(x, 1 + .035 * q, math.sin(f * 2.4) * 9 * q, math.cos(f * 3.1) * 9 * q)
     x = bloom(np.clip(x, 0, 1), .80, .30)
@@ -207,10 +214,10 @@ def words(x, b, n, t):
 if __name__ == "__main__":
     D = sys.argv[1]
     if "--still" in sys.argv:
-        i = sys.argv.index("--still"); fs = [min(P.TOTAL - 1, math.ceil(float(b) * F - 1e-6)) for b in sys.argv[i + 1].split(",")]; k, m = 480, 4; sheet = Image.new("RGB", (m * k, -(-len(fs) // m) * 270))
-        for j, f in enumerate(fs): sheet.paste(Image.fromarray(finish(frame(f), f)).resize((k, 270), Image.LANCZOS), (j % m * k, j // m * 270))
+        i = sys.argv.index("--still"); fs = [min(P.TOTAL - 1, math.ceil(float(b) * F - 1e-6)) for b in sys.argv[i + 1].split(",")]; k, m = 640, 3; sheet = Image.new("RGB", (m * k, -(-len(fs) // m) * 360))
+        for j, f in enumerate(fs): sheet.paste(Image.fromarray(finish(frame(f), f)).resize((k, 360), Image.LANCZOS), (j % m * k, j // m * 360))
         sheet.save(sys.argv[i + 2]); sys.exit()
-    out = sys.argv[2]; i, m = map(int, (sys.argv[sys.argv.index("--part") + 1] if "--part" in sys.argv else "0/1").split("/")); fs = np.array_split(np.arange(P.TOTAL), m)[i]; cv2.setNumThreads(1 if m > 1 else 0)
+    out = sys.argv[2]; i, m = map(int, (sys.argv[sys.argv.index("--part") + 1] if "--part" in sys.argv else "0/1").split("/")); r = sys.argv[sys.argv.index("--beats") + 1].split(":") if "--beats" in sys.argv else (0, P.TOTAL / F); fs = np.array_split(np.arange(round(float(r[0]) * F), round(float(r[1]) * F)), m)[i]; cv2.setNumThreads(1 if m > 1 else 0)
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(P.FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", out], stdin=subprocess.PIPE)
     for f in fs: p.stdin.write(finish(frame(int(f)), int(f)).tobytes())
     p.stdin.close(); sys.exit(p.wait())
