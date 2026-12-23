@@ -4,7 +4,19 @@ A MAZE. の審査員に見せる、約 97 秒のティザー動画を作るス�
 
 ## 作り方
 
-`TEASER_FONTS` に書体の場所を入れて、`./build.sh <作業場所>` を実行します。GPU がない 4 コアのマシンでは、数時間かかります。途中で止めても、続きから描けます。
+Apple シリコンの Mac では、次の順に実行します。リポジトリの一番上で実行してください。
+
+```
+tools/teaser/wafu/setup_mac.sh
+source tools/teaser/.venv/bin/activate
+SIZE=1920x1080 caffeinate -i tools/teaser/wafu/build.sh ~/Movies/mouthofgod
+```
+
+`~/Movies/mouthofgod/mouthofgod_teaser.mp4` ができます。途中で止めても、同じコマンドで続きから描けます。
+
+`render.py` は、使える GPU を自動で選びます。どれを使ったかは、`frames` の中のログの `DEVICE` の行に出ます。Mac の GPU で動くことは未確認です。動かないときは、`TEASER_CPU=1` を付けると CPU で描きます。GPU がない 4 コアのマシンでは、3 時間ほどかかる見込みです。
+
+曲は `score.m4a` に入っています。作り直すときだけ、fluidsynth と音源を用意して `score.py` を実行します。
 
 | ファイル | 役割 |
 |---|---|

@@ -9,6 +9,23 @@ ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("--scene
 if A.scene == "live": from live import Live; st = Live()
 else: from game import Game; st = Game(A.scene)
 spp = A.spp or st.spp
+def use_gpu(sc):
+    """使える GPU があれば、描画に使います。なければ CPU で描きます。TEASER_CPU=1 で CPU に固定できます。"""
+    if os.environ.get("TEASER_CPU"): return "CPU"
+    import bpy
+    try:
+        if "cycles" not in bpy.context.preferences.addons: import addon_utils; addon_utils.enable("cycles")
+        pr = bpy.context.preferences.addons["cycles"].preferences
+        for kind in ("METAL", "OPTIX", "CUDA"):
+            try: pr.compute_device_type = kind
+            except TypeError: continue
+            pr.get_devices(); gpu = [d for d in pr.devices if d.type == kind]
+            if gpu:
+                for d in pr.devices: d.use = d.type == kind
+                sc.cycles.device = "GPU"; return f"{kind} {gpu[0].name}"
+    except Exception as e: print("GPU を使えません:", e, flush=True)
+    return "CPU"
+print("DEVICE", use_gpu(st.w.sc), flush=True)
 todo = []
 for c in P.CUTS + [P.DOORS]:
     if c[3] != A.scene or (A.only and c[2] not in A.only.split(",")): continue
