@@ -17,6 +17,8 @@ python3 shots.py /作業フォルダ/final --spp 3
 
 別の動画を作るときの手順は、[RECIPE.md](RECIPE.md) に書いています。
 
+A MAZE. 用の動画の撮影表は、[amaze/SHOTS.md](amaze/SHOTS.md) にあります。動く絵コンテは `amaze/build.sh` で書き出します。必要な物は、上の物に加えて `pip install skia-python` です。
+
 ## ファイル
 
 | ファイル | 役割 |
