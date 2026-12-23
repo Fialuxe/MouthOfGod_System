@@ -22,7 +22,7 @@ def use_gpu(sc):
             pr.get_devices(); gpu = [d for d in pr.devices if d.type == kind]
             if gpu:
                 for d in pr.devices: d.use = d.type == kind
-                sc.cycles.device = "GPU"; return f"{kind} {gpu[0].name}"
+                sc.cycles.device = "GPU"; sc.cycles.denoising_use_gpu = True; return f"{kind} {gpu[0].name}"
     except Exception as e: print("GPU を使えません:", e, flush=True)
     return "CPU"
 print("DEVICE", use_gpu(st.w.sc), flush=True)
