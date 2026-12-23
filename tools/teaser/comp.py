@@ -90,7 +90,7 @@ def motion(d, f, cut, im, amount=.5):
     o = read(d, g, cut); q = lambda x: cv2.resize(cv2.cvtColor((np.clip(x[..., :3], 0, 1) * 255).astype(np.uint8), cv2.COLOR_RGB2GRAY), (W // 3, H // 3), interpolation=cv2.INTER_AREA)
     fl = cv2.GaussianBlur(DIS.calc(q(im), q(o), None), (0, 0), 3) * sg; fl = cv2.resize(fl, (W, H)) * 3 * amount; m = np.hypot(fl[..., 0], fl[..., 1])
     if m.max() < 1.5: return im
-    lim = np.minimum(1, 90 / np.maximum(m, 1e-3))[..., None]; fl *= lim; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); acc = np.zeros_like(im); ts = np.linspace(-.5, .5, 9)
+    lim = np.minimum(1, 90 / np.maximum(m, 1e-3))[..., None]; fl *= lim; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); acc = np.zeros_like(im); ts = np.linspace(-.5, .5, int(np.clip(np.percentile(m, 95) / 3, 9, 25)))
     fl = fl.astype(np.float32)
     for t in ts.astype(np.float32): acc += cv2.remap(im, xx - fl[..., 0] * t, yy - fl[..., 1] * t, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
     return acc / len(ts)
@@ -225,7 +225,7 @@ def overlay(x, b, n):
     caption(x, "Look! A blessing, born from your mouth!", b, 34.0, 37.0, 985)
     tag(x, b, 35, 36, "山", "MOUNTAIN", 1); tag(x, b, 37.25, 38, "村", "VILLAGE", -1); tag(x, b, 39, 40, "海", "SEA", 1); tag(x, b, 41, 42, "草", "GRASSLAND", -1)
     if n == "rise": word(x, "BRING IT", b, 46.5, 48, C, 800, 170, sh=.9, out=0, slide=(0, 50)); word(x, "ALL BACK.", b, 47, 48, C, 960, 170, GOLD, sh=.9, out=0, slide=(0, 50))
-    word(x, "AIM.", b, 52.5, 53.75, W * .17, 850, 300, sh=.8, slide=(-120, 0)); word(x, "SHOOT.", b, 53.75, 55, W * .80, 850, 300, sh=.8, slide=(120, 0)); word(x, "SAVE!", b, 55, 56, C, 900, 330, GOLD, sh=.9, out=0, pop=1.9)
+    word(x, "AIM.", b, 52.5, 53.75, W * .17, 850, 300, sh=.8, slide=(-120, 0)); word(x, "SHOOT.", b, 53.75, 55, W * .745, 850, 300, sh=.8, slide=(120, 0)); word(x, "SAVE!", b, 55, 56, C, 900, 330, GOLD, sh=.9, out=0, pop=1.9)
     for i, v in enumerate((57, 58, 59)): word(x, ("NICE!", "COMBO x2", "COMBO x3")[i], b, v, v + 1, C, 905, 190 + 45 * i, GOLD, sh=.9, out=0, rot=-3)
     caption(x, "Not quite…", b, 61.75, 63.7, 960)
     for s, a, z, kj in (("PIERCE", 64.45, 65, "刺"), ("BITE", 65.6, 66, "噛"), ("CREATE", 66.1, 67, "生"), ("DELIVER", 67.25, 68, "届"), ("PIERCE", 68.25, 68.5, "刺"), ("BITE", 68.85, 69, "噛"), ("CREATE", 69.1, 70, "生"), ("DELIVER", 70.4, 72, "届")):
@@ -239,7 +239,7 @@ def board(x, k, a, b):
     """本編の点数の板と同じ、紺の地に金の縁です。"""
     if "board" not in _txt:
         im = Image.new("RGBA", (1300, 440), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.rounded_rectangle((10, 10, 1290, 430), 60, fill=GOLD + (255,)); d.rounded_rectangle((24, 24, 1276, 416), 48, fill=NAVY + (242,)); _txt["board"] = premul(im)
-    e = expo((b - 72) * S / .35); y = 150 - 260 * (1 - e); shadow(x, _txt["board"], W / 2, y, .56, op=.5); stamp(x, _txt["board"], W / 2, y, .56); L = text("WISHES", ANTON, 62, CREAM, 6); stamp(x, L, W / 2 - 215, y - 18, 1); L = text(f"{k}", ANTON, 170, GOLD, 0); stamp(x, L, W / 2 + 50, y - 14, 1 + .45 * (1 - expo(a / .2))); L = text("/ 13", ANTON, 84, CREAM, 0); stamp(x, L, W / 2 + 235, y + 6, 1)
+    e = expo((b - 72) * S / .35); y = 150 - 260 * (1 - e); shadow(x, _txt["board"], W / 2, y, .56, op=.5); stamp(x, _txt["board"], W / 2, y, .56); L = text("WISHES", ANTON, 62, CREAM, 6); stamp(x, L, W / 2 - 215, y - 18, 1); L = text(f"{k}", ANTON, 122, GOLD, 0); stamp(x, L, W / 2 + 50, y - 16, 1 + .30 * (1 - expo(a / .2))); L = text("/ 13", ANTON, 84, CREAM, 0); stamp(x, L, W / 2 + 235, y + 6, 1)
     w = 610 * clamp(1 - (b - 72) / 8); x0 = int(W / 2 - 305); y0 = int(y + 78); 
     if y0 > 0: x[y0:y0 + 16, x0:x0 + 610] = np.array((60, 84, 140), np.float32) / 255; x[y0:y0 + 16, x0:x0 + int(w)] = np.array((108, 214, 92) if w > 200 else VERM, np.float32) / 255
 
