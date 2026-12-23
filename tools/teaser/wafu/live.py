@@ -71,7 +71,7 @@ def grid(name, fn, nu, nv, mat, w):
 class Live:
     def __init__(s, w=None, h=None):
         s.w = World(main=False); s.w.sc.view_settings.view_transform = "AgX"; s.w.sc.view_settings.look = "AgX - Medium High Contrast"
-        c = s.w.sc.cycles; c.max_bounces = 5; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transmission_bounces = 4; c.sample_clamp_indirect = 6; s.spp = 16
+        c = s.w.sc.cycles; c.max_bounces = 5; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transmission_bounces = 4; c.sample_clamp_indirect = 6; s.spp = 8
         s.w.sky_mix.inputs[7].default_value = (0, 0, 0, 1); s.sets, s.now, s.lights = {}, None, []
     # --- 舞台の切り替え ---
     def use(s, name, build):
@@ -247,10 +247,16 @@ class Live:
         tip = m + vec(lerp(-.035, .22, g), lerp(0, -.20, g), 0); a = lerp(-7, -46, g); h = tip + rot2(a) @ (vec(.204, 0, 0) * k); s.person(d, base, nod, lerp(6, 27, out_expo(t / .25)), ((h.x, h.y), a), k=k)
         for f, an, sz, dl, yw in foods:
             q = t - .05 - dl
-            if q > 0: e = out_cubic(q / 1.5); an = math.radians(an); p = m + vec(math.cos(an), math.sin(an), 0) * (.80 * e + .08 * q) - vec(0, .05 * q * q, 0); d["food"][f].put(p + vec(0, 0, .26), lerp(.03, sz, out_cubic(q / .7)), euler(8, yw + 40 * q, 16 * q))
+            if q > 0: e = out_cubic(q / 1.5); an = math.radians(an); p = m + vec(math.cos(an), math.sin(an), 0) * (.60 * e + .06 * q) - vec(0, .05 * q * q, 0); d["food"][f].put(p + vec(0, 0, .22), lerp(.03, sz, out_cubic(q / .7)), euler(8, yw + 40 * q, 16 * q))
         sh = .012 * power * math.exp(-t * 5); s.w.look(vec(.03 + sh * math.sin(t * 60), 1.13 + sh * math.cos(t * 71), -2.05), vec(.10, 1.13, 0), 32)
-    def early(s, b, t): s.yank(t, [("chestnut", 14, .17, 0, 60)], .45)
-    def pull(s, b, t): s.yank(t, [("apple", 18, .40, 0, 40)], 1.)
+    def hold(s, b, t, zoom=0.):
+        """くわえて、確かめています。"""
+        base, nod, k = (-.13, 1.03, 0), 4, 1.12; d = s.shoji(t * S, True, s.DAY, 74); nod += 3 * math.sin(t * 2.4); m = s.mouth_at(base, nod, k); tip = m + vec(-.035, 0, 0); a = -7 + 1.5 * math.sin(t * 2.4 + 1); h = tip + rot2(a) @ (vec(.204, 0, 0) * k); s.person(d, base, nod, 5 + 3 * math.sin(t * 5), ((h.x, h.y), a), k=k); s.w.look(vec(.03 + .03 * zoom, 1.13, -1.55 + .05 * t + .35 * zoom), vec(.02 + .05 * zoom, 1.12, 0), 28)
+    def press(s, b, t): s.hold(b, t, .6)
+    def press2(s, b, t): s.hold(b, t, .6)
+    def pull2(s, b, t): s.yank(t, [("carrot", 30, .26, 0, 60), ("fish", 8, .34, .22, 0), ("apple", 48, .24, .44, 40)], .8)
+    def early(s, b, t): s.yank(t, [("chestnut", 14, .24, 0, 60)], .45)
+    def pull(s, b, t): s.yank(t, [("apple", 18, .30, 0, 40)], 1.)
     def shade(s, t, foods, rgb, size, y=1.10):
         d = s.shoji(t, False, rgb, 95); d["key"].location = U.U2B @ vec(.0, y, 1.2)
         for i, f in enumerate(foods):
@@ -325,15 +331,28 @@ class Live:
         pal = .0245 - np.where(Z > 0, 5.5, -2.0) * Z ** 2 + .0009 * np.sin(X * 520 + np.abs(Z) * 160) * np.clip((X + .04) / .04, 0, 1) - .9 * np.maximum(0, X - .01) ** 2 * 6 + .002; up = c.y + hill + .0002; pal = np.where(m, np.maximum(pal, up), pal) - .0014 * ring * max(0, r - 1.6)
         for k, h in (("t", y), ("p", pal)): me = d[k].objs[0].data; me.vertices.foreach_set("co", np.stack([X, h, Z], -1).astype(np.float32).ravel()); me.update()
         d["t"].put((0, 0, 0)); d["p"].put((0, 0, 0)); d["up"].put((0, .0015, 0)); d["low"].put((0, -.0035, 0)); sq = 1 + .05 * amp; q = rot2(3); s.move(d["bulb"], c, q, (r * .5 + .5 * r * sq, r / math.sqrt(sq), r / math.sqrt(sq))); s.move(d["stem"], c + q @ vec(.036 * r, 0, 0), q); cam(c, R)
-    def swell_r(s, t, a, b_, at=.55):
-        """弾むように a から b_ まで膨らみ、そのあと脈を打ちます。"""
-        q = (t - at) * S; return a if q < 0 else a + (b_ - a) * (1 - math.exp(-q * 7) * math.cos(q * 15)) + .012 * b_ * math.sin(q * 7) * smooth(q)
-    def swell_a(s, b, t):
-        r = s.swell_r(t, .62, 1.0, .8); s.mouth(r, t * S, lambda c, R: s.w.look(vec(-.034 + .003 * t, .0165, -.092 + .004 * t), vec(.005, .0095, 0), 29, 2, fstop=5, focus=c - vec(0, 0, R * .8)), math.sin(t * 5) * .3)
-    def swell_b(s, b, t):
-        r = s.swell_r(t, 1.0, 1.42, .6); s.mouth(r, t * S + 3, lambda c, R: s.w.look(vec(-.078 + .002 * t, .0165, -.030 + .004 * t), vec(.010, .0100, .002), 38, -3, fstop=5, focus=c - vec(R * .8, 0, 0)), math.sin(t * 5) * .3)
-    def swell_c(s, b, t):
-        r = s.swell_r(t, 1.42, 1.72, .5) if t < 2 else s.swell_r(t, 1.72, 2.05, 2.); trem = .006 * math.sin(t * 34) * smooth((t - 3.6) / .6); s.mouth(r + trem, t * S + 7, lambda c, R: s.w.look(vec(-.012 - .003 * t, .017, -.112 + .0062 * t), vec(.0, .0125, 0), 32, 1.5 * math.sin(t), fstop=5, focus=c - vec(0, 0, R * .8)), 0)
+    def steps(s, t, seq):
+        """(拍, 内容量 %) の列に沿って、弾むように大きさを変えます。"""
+        r = P.SIZE(seq[0][1])
+        for (a, p), q in zip(seq[1:], seq):
+            u = (t - a) * S
+            if u > 0: r0, r1 = P.SIZE(q[1]), P.SIZE(p); r = r0 + (r1 - r0) * (1 - math.exp(-u * 8) * math.cos(u * 15))
+        return r * (1 + .008 * math.sin(t * S * 6))
+    def side(s, r, t, x=0., pushin=0.): s.mouth(r, t * S, lambda c, R: s.w.look(vec(-.020 + x, .0170, -.106 + pushin), vec(.004, .0115, 0), 31, 1.5, fstop=5, focus=c - vec(0, 0, R * .8)), math.sin(t * 5) * .3)
+    def rise(s, b, t): s.side(s.steps(t, [(0, 20), (.5, 40), (1.5, 60), (2.25, 80), (3, 100)]), t, -.006 + .003 * t, .004 * t)
+    def shrink(s, b, t): s.side(s.steps(t, [(0, 60), (.75, 40), (1.75, 20)]), t + 5, .004 - .003 * t, .006 * t)
+    def six(s, b, t): s.side(s.steps(t, [(0, 0)] + [(10 / 6 * i, 20 * i) for i in range(1, 6)]), t + 9, .004 - .0012 * t, .0010 * t)
+    def same(s, b, t):
+        r = s.steps(t, [(0, 0), (.5, 20)]); s.mouth(r, t * S + 3, lambda c, R: s.w.look(vec(-.074 + .002 * t, .0165, -.034 + .003 * t), vec(.006, .0100, .002), 36, -3, fstop=5, focus=c - vec(R * .8, 0, 0)), math.sin(t * 5) * .3)
+    def dark(s, b, t):
+        """光を落とし、縁だけを見せます。"""
+        r = s.steps(t, [(0, 60), (1, 80), (2, 60), (3, 40)]); s.side(r, t + 2, 0, .004 * t); k = .30 + .12 * math.sin(t * S * 6)
+        d = s.sets["mouth"]; e = [d["open"].data.energy, d["in"].data.energy, d["back"].data.energy]
+        if "e0" not in d: d["e0"] = e
+        d["open"].data.energy, d["in"].data.energy, d["back"].data.energy = d["e0"][0] * .10, d["e0"][1] * .2, d["e0"][2] * 1.6 * k / .3
+    def light_mouth(s):
+        d = s.sets.get("mouth")
+        if d and "e0" in d: d["open"].data.energy, d["in"].data.energy, d["back"].data.energy = d["e0"]
 
     # --- 割れる絵馬 ---
     def build_split(s, d):
@@ -343,7 +362,7 @@ class Live:
         for part in ("Right", "Left"):
             o = next(o for o in m.all if m.name[o] == part); e = bpy.data.objects.new(part, None); w.coll.objects.link(e); c = bpy.data.objects.new(part, o.data.copy()); w.coll.objects.link(c); c.parent = e; c.matrix_basis = U.MIRROR @ Matrix.Scale(m.file_scale(), 4); c.data.materials.clear(); c.data.materials.append(mat); d["h"].append(Thing(e, [c], V((1, 1, 1))))
         r = rnd(9); d["chip"] = [(s.w.mesh_thing(solid("chip", [box((0, 0, 0), (r.uniform(.002, .007), r.uniform(.001, .003), r.uniform(.001, .002)), .0004, 1)]), mat), vec(r.uniform(-.25, .25), r.uniform(-.05, .30), r.uniform(-.25, .02)), r.uniform(0, 360)) for _ in range(40)]
-        s.add("ground", [box((0, -.02, 0), (2, .02, 2))], wood("Yuka", (.045, .028, .024), (.15, .09, .06), 4, .4, 0, .2)); d["fire"] = s.area((-.25, .12, -.35), (0, .20, 0), .25, 3.4, (1, .36, .10)); d["fire2"] = s.area((.35, .3, .35), (0, .2, 0), .25, 3.4, (1, .42, .14)); s.area((0, .8, -.6), (0, .2, 0), .5, 1.6, (.5, .6, 1))
+        s.add("ground", [box((0, -.02, 0), (2, .02, 2))], wood("Yuka", (.045, .028, .024), (.15, .09, .06), 4, .4, 0, .2)); d["fire"] = s.area((-.25, .12, -.35), (0, .20, 0), .25, 3.4, (1, .60, .34)); d["fire2"] = s.area((.35, .3, .35), (0, .2, 0), .25, 3.4, (1, .52, .22)); s.area((0, .8, -.6), (0, .2, 0), .5, 3.6, (.82, .88, 1))
     def split(s, b, t):
         """絵馬が 2 つに割れ、落ちます。動きの長さは WishPlaque.cs に合わせています。"""
         d = s.use("split", s.build_split); q = t * S - .25; sz = .24; k = smooth(q / .10); fall = clamp((q - .55) / .42) ** 2; fk = 1 + .25 * math.sin(t * 23) + .15 * math.sin(t * 41); d["fire"].data.energy = 3.4 * fk; d["fire2"].data.energy = 3.4 * (2 - fk)
@@ -360,4 +379,4 @@ class Live:
             else: p = vec(0, .215, -.01) + v * (.9 * q) - vec(0, 1.6 * q * q, 0); c.put(vec(p.x, max(.003, p.y), p.z), euler(a + 500 * q * (p.y > .003), a * 2, 0), 1)
         w = s.w; sh = .004 * math.exp(-max(0, q) * 7) * (q > 0); w.look(vec(.05 + sh * math.sin(q * 70), .235 + sh * math.cos(q * 83) - .03 * fall, -.62 + .03 * t), vec(0, lerp(.205, .09, smooth((q - .5) / .7)), 0), 30, -2, fstop=2.8, focus=vec(0, .15, -.02))
 
-    def draw(s, name, b, b0): getattr(s, name)(b, b - b0)
+    def draw(s, name, b, b0): s.light_mouth(); getattr(s, name)(b, b - b0)
