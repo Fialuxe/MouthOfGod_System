@@ -15,6 +15,8 @@ python3 shots.py /作業フォルダ/final --spp 3
 
 `shots.py` は 3D のコマを描きます。4 コアの CPU で約 1 時間半かかります。途中で止めても、同じコマンドで続きから描けます。`build.sh` は文字と音を重ね、`MouthOfGod_Beta_Teaser.mp4` を書き出します。
 
+別の動画を作るときの手順は、[RECIPE.md](RECIPE.md) に書いています。
+
 ## ファイル
 
 | ファイル | 役割 |
