@@ -13,7 +13,7 @@ def pack(src, name, dst):
     os.makedirs(dst, exist_ok=True)
     with tempfile.TemporaryDirectory() as t:
         for i, f in enumerate(files(name)): os.symlink(os.path.abspath(f"{src}/{name}/{f}"), f"{t}/{i:05d}.png")
-        ff("-i", f"{t}/%05d.png", "-c:v", "libx264rgb", "-crf", "6", "-preset", "medium", f"{dst}/{name}.mkv")
+        ff("-i", f"{t}/%05d.png", "-c:v", "libx264rgb", "-crf", "13", "-preset", "medium", f"{dst}/{name}.mkv")
 def unpack(src, dst):
     for v in sorted(glob.glob(f"{src}/*.mkv")):
         name = os.path.basename(v)[:-4]; fs = files(name); os.makedirs(f"{dst}/{name}", exist_ok=True)
