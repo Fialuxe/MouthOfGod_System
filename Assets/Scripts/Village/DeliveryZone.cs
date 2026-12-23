@@ -37,6 +37,10 @@ namespace MouthOfGod.Village
     [RequireComponent(typeof(Collider))]
     public sealed class DeliveryZone : MonoBehaviour
     {
+        // 演出の Prefab は、幅がこの値（メートル）までの食べ物に合う大きさで作っています。
+        const float EffectFitsWidth = 0.09f;
+        const float MaxEffectEnlargement = 1.7f;
+
         [Tooltip("届けるフィールドの ID です（village など）。空なら、親にあるフィールド（FieldStages）に届けます。")]
         [SerializeField] string fieldId = "";
 
@@ -174,16 +178,20 @@ namespace MouthOfGod.Village
 
         static void Emit(GameObject effect, GameObject food, DeliveryFx fx)
         {
-            if (effect != null) Instantiate(effect, BottomOf(food), Quaternion.identity, fx.FxParent);
-        }
-
-        // 食べ物が地面に触れている高さです。墨のしみと焦げ跡を、地面に置くために使います。
-        static Vector3 BottomOf(GameObject food)
-        {
+            if (effect == null) return;
+            // 食べ物が地面に触れている高さに置きます。墨のしみと焦げ跡を、地面に付けるためです。
             var position = food.transform.position;
+            var width = 0f;
             foreach (var collider in food.GetComponentsInChildren<Collider>())
-                if (!collider.isTrigger) position.y = Mathf.Min(position.y, collider.bounds.min.y);
-            return position;
+            {
+                if (collider.isTrigger) continue;
+                var bounds = collider.bounds;
+                position.y = Mathf.Min(position.y, bounds.min.y);
+                width = Mathf.Max(width, bounds.size.x, bounds.size.z);
+            }
+            // かぼちゃや牛のような大きい物の陰に、火が隠れないようにします。
+            var enlargement = Mathf.Clamp(width / EffectFitsWidth, 1f, MaxEffectEnlargement);
+            Instantiate(effect, position, Quaternion.identity, fx.FxParent).transform.localScale *= enlargement;
         }
 
         IFieldRequests ResolveField()

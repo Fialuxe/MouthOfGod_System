@@ -19,7 +19,7 @@ namespace MouthOfGod.Village
         [Tooltip("「村人が倒れる」にする操作です。")]
         [SerializeField] InputAction collapse = new InputAction("Collapse", InputActionType.Button, "<Keyboard>/3");
 
-        [Tooltip("選ぶのをやめて、場面ごとの標準に戻す操作です。標準は、チュートリアルが「火と倒れる」、本編が「倒れる」です。")]
+        [Tooltip("選ぶのをやめて、場面ごとの標準に戻す操作です。標準は、チュートリアルも本編も「火と倒れる」です。")]
         [SerializeField] InputAction standard = new InputAction("Standard", InputActionType.Button, "<Keyboard>/0");
 
         [Tooltip("パーティクル → 火 → 倒れる → 標準 の順に送る操作です。ヘッドセットをかぶったまま使えるよう、右スティックの押し込みにしています。")]
