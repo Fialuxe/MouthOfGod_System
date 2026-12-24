@@ -15,6 +15,7 @@
 | `Game/` | 本編の進行、スコア、判定 | |
 | `Village/` | ミニチュアの村・フィールド・村人。フィールドが戻る部品と欲しい物（`FieldStages`・`FieldStep`・`VillagerMood`）と、村のフィールドの `Village.prefab` | |
 | `UI/` | 画面表示。村人の欲しい物の吹き出し `RequestBubbles`（#59・#270）。Play で自動で置かれます。食べ物のアイコンがあれば絵を、なければ英語の名前を出します。大きさ・高さ・透け方・色は、`Assets/Resources/RequestBubbleSettings.asset` を Inspector で直します。Play 中に直しても、すぐ効きます | |
+| `Amaze/` | A MAZE. 応募用の、神の口（`GodMouth`）・弾む文字（`ChewyText`）・フォークの絵（`ForkProp`）・キーボードで噛む装置（`MouthDevice`）。展示の本編では使わない。説明は [docs/amaze-2027.md](../../docs/amaze-2027.md) | |
 | `DevTools/` | Quest なしで試すための道具です。キーボードとマウスで動く頭（`DesktopHead`）、状態の表示（`TutorialDebugHud`）、テスト用シーンを作るメニューがあります。展示では使いません | |
 
 フォルダを増やしたら、この表に 1 行足す。

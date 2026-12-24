@@ -94,3 +94,13 @@
 |---|---|---|
 | BGM「[金木犀](https://opentracks.com/bgm/detail/2958)」（はつか、OpenTracks） | [OpenTracks 音源利用ライセンス](https://opentracks.com/help/articles/license/) | 動画の背景音楽。mp3 はこのリポジトリに入れない（曲だけの配布が禁止されているため） |
 | [Yuji Syuku](https://github.com/Kinutafontfactory/Yuji)・[Shippori Mincho](https://github.com/fontdasu/ShipporiMincho) | SIL Open Font License 1.1 | 動画の中の文字。書体のファイルは入れていない |
+
+## A MAZE. 応募用の映像と、フォークなしで遊べる版
+
+使い方は [docs/amaze-2027.md](docs/amaze-2027.md) にあります。
+
+| 素材 | ライセンス | 使い方 |
+|---|---|---|
+| [Dela Gothic One](https://github.com/syakuzen/DelaGothic)（artakana） | SIL Open Font License 1.1 | 画面の文字。英字と数字などに絞った物を `Assets/ArtisticResources/ThirdParty/artakana/` に入れた |
+| 神の口・歯・舌・フォークの絵・月・空の模様 | 自作。計算だけで作った形とシェーダー | `Assets/Scripts/Amaze/`、`Assets/Prefabs/Amaze/` |
+| 口の音と音楽 | 自作。計算だけで合成した音で、録音も音声合成サービスも使っていない | `Assets/Audio/Amaze/`。作るスクリプトは `tools/amaze-sound/` |
