@@ -1,0 +1,8 @@
+frames/
+build/
+__pycache__/
+cache/*
+!cache/person.blend
+!cache/loft_8k.exr
+!cache/wood_table_001_diff.jpg
+!cache/wood_table_001_rough.jpg
