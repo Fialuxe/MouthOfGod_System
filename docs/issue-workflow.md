@@ -41,4 +41,4 @@ Assignee は、「しばらくこの Issue を持っている」という印で�
 
 ## ミーティング
 
-ミーティングの議事録の仕組みは、10 月で終わりました。過去の議事録は [docs/minutes/](minutes/) に残っています。決めたことは、それぞれの Issue のコメントと [docs/decisions.md](decisions.md) に書きます。
+ミーティングの議事録の仕組みは、10 月で終わりました。過去の議事録は、[文書のアーカイブ](archive/README.md) に残っています。決めたことは、それぞれの Issue のコメントと [docs/decisions.md](decisions.md) に書きます。

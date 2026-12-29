@@ -64,7 +64,6 @@
 
 - ステップが済むたびに、元気な村人が `Victory` を 1 回やって喜びます。
 - 何がいつ戻るかは、`Village.prefab` の `Steps` の下の並びと、各 `FieldStep` で決めます。
-- 下書きの生成コード（`Village/Editor/Draft/`）にも、同じ並びを決める値があります。`AppearsAt` `GoneAt` `HelpedAt` と `VillageLayout.Steps` です。今の村は、これらの値ではなく Prefab で決めます。
 - 〔 〕の欲しい物の ID は仮です（#31）。
 
 ## 村人のアニメーション
@@ -87,31 +86,12 @@
 - 倒れる動きは、死ではなく飢えに見せます。腹を押さえた姿勢から膝をつき、倒れたあとも息をします。素材の `Death` は使いません。
 - 4 つのフィールドの村人は骨の名前が同じなので、同じクリップを使えます。
 
-## Prefab を作る（最初の 1 回）
-
-素材（FBX）は、そのまま `Resources` に置けません。そこで、メニュー **MouthOfGod > Village > Generate Prefabs** を使います。
-
-- `Assets/Prefabs/Village/` に、Prefab と `Villager.controller` を作ります。
-- できた Prefab をコミットすれば、以後は Play するだけで動きます。
-- 既にある Prefab は飛ばします。ただし、村人 5 人（`OldClassy_Male` を含む）と `Villager.controller` は毎回作り直します。
-- Prefab が無い物は、仮の箱で置きます。そのときは警告が出ます。
-- この手順は開発中の補助です。Prefab をコミットしたら要りません。
-
 ## 演出（出方・煙・音）
 
 - **出方**: ステップの子の物は、出るとき小さい所から「ぽんっ」と大きくなります（`PopInEffect`）。`Steps` の下に物を置くだけで効きます。出方を自分で作る物には、`SkipPopIn` を付けます。ステップごとにやめるには、`FieldStep` の `Pop In` を外します。
 - **喜びの粒と音**: ステップが済むと、`DeliveryFx` が助かった村人の足もとに花を咲かせ、花びらを舞わせます。短い音も鳴らします。`DeliveryFx` は Village の根に付いています。演出は `Assets/Data/DeliveryReactions.asset` で選び、いまは `HelpedVillagerBlossom.prefab` です。音は `Assets/ArtisticResources/ThirdParty/Kenney/Audio/` の `jingles_PIZZI02` です。聞いて合わなければ、Inspector の `Done Clip` を `jingles_PIZZI00`〜`05` の別のものにします。
-- **作り方**: 粒の Prefab は、メニューの `MouthOfGod > Village > Generate Effects` で作ります（`Generate Prefabs` からも呼ばれます）。作り直すときは、`Fx_*.prefab` を消してから実行します。
 - **素材**: Kenney の Particle Pack と Music Jingles です（どちらも CC0。ライセンスは各フォルダの `License.txt`）。
 - **Quest 向け**: 粒の数は 20 までにします。衝突・軌跡・ライトは使いません。
-
-## 下書きと Bake（`Editor/Draft/`）
-
-`Editor/Draft/VillageLayout.cs` は、村の配置をコードで書いた最初の下書きです。`Editor/Draft/VillageBaker.cs` が、ここから `Village.prefab` を作ります（Bake）。
-
-- Bake は、最初の 1 回の補助です。Bake の後は、Prefab が正です。下書きを Prefab と同じに保つ必要はありません。
-- もう一度 Bake すると、Prefab を手で直した分は消えます。上書きの前に、確かめるダイアログが出ます。
-- Editor の中なので、展示のビルドには入りません。
 
 ## 仮に決めたこと
 
@@ -122,6 +102,6 @@
   - 村人は 8.5 cm、作物は 5〜6 cm です。
   - 大通りの幅は 3.5 cm、小道は 2.2 cm、広場の直径は 13 cm です。
 - 村人は 4 人で、大きさは 8.5 cm です。家 10 cm に対して、実際より大きく誇張しています。
-- `House_Sample` の玄関の向きは、確かめていません。家が道に背を向けていたら、Prefab の中で家を 180° 回します。下書きなら、`HouseFrontYaw` を 180 にして Bake し直します。
+- `House_Sample` の玄関の向きは、確かめていません。家が道に背を向けていたら、Prefab の中で家を 180° 回します。
 - 素材の元の回転は残します。FBX の軸を直すための回転で、X -90° などです。その上から、Y の向きを付けます。
 - `House_Sample` の Prefab は、位置が大きくずれたまま保存されています（Transform が (-7, -5.8, 7.8)）。外形で位置を合わせるので、置き方には影響しません。

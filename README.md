@@ -57,10 +57,11 @@
 |---|---|
 | 準備のしかたと、開発の決まり | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | 設計の考え方 | [docs/architecture.md](docs/architecture.md) |
-| スクリプトの使い方 | [docs/api/README.md](docs/api/README.md) |
+| スクリプトの使い方 | [Assets/Scripts/README.md](Assets/Scripts/README.md) |
 | 決めたことと、その理由 | [docs/decisions.md](docs/decisions.md) |
 | 体験の流れとセリフ | [docs/tutorial-lines.md](docs/tutorial-lines.md)、[docs/experience-flow.md](docs/experience-flow.md) |
 | 見た目の方針 | [docs/visual-direction.md](docs/visual-direction.md) |
+| そのほかの文書 | [docs/README.md](docs/README.md) |
 | 使っている素材とライセンス | [CREDITS.md](CREDITS.md) |
 
 ### プロジェクト管理

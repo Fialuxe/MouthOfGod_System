@@ -8,9 +8,9 @@
 
 > 直す人へ: [仕組みの前提](automation-premise.md)（補助線であって決まりではない。人の負荷を増やさない）
 
-> 2026-10 で終了したため、ミーティングの議事録機能（録音・文字起こし・議題 Issue・議事録の PR）は停止し、削除しました。過去の議事録は `docs/minutes/` に記録として残しています。
+> 2026-10 で終了したため、ミーティングの議事録機能（録音・文字起こし・議題 Issue・議事録の PR）は停止し、削除しました。過去の議事録は、[文書のアーカイブ](archive/README.md) に残しています。
 
-> ロードマップと活動記録は 2026-12-29 に止めました。日次のふりかえり（Daily Digest）と、API 文書の検査も止まっています。もう一度使うときは、`gh workflow enable <ファイル名>` で動かせます。
+> ロードマップと活動記録は 2026-12-29 に止めました。日次のふりかえり（Daily Digest）も止まっています。もう一度使うときは、`gh workflow enable <ファイル名>` で動かせます。
 
 ## 1. GitHub Actions
 
@@ -22,7 +22,6 @@
 | **Calendar sync** | 動いている | 毎日 6:17（日本時間） | チームのカレンダーの 3 週間分の予定を、非公開リポジトリに書く |
 | **Roadmap & Activity**（`roadmap.yml`） | 止めた | なし | ロードマップと活動記録の Issue、README の図を作る |
 | **Daily Digest**（`daily-digest.yml`） | 止めた | なし | 1 日の変化を Gemini でまとめて Slack に送る |
-| **API docs check**（`api-docs-check.yml`） | 止めた | なし | API 文書の作り直し忘れを警告する |
 
 設定は `.github/workflows/` にあります。
 

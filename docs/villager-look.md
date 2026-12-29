@@ -206,7 +206,6 @@ Issue には `Defeat` と `Death` とあります。今の村は、代わりに 
 
 - 海の舟と木箱、ヤシの木、赤い小屋は、元のままです。
 - Main.unity が使わない `Sea.prefab` と `Sea_work_VillagerResized.prefab` は、替えていません。
-- `village.md` にある Prefab の生成メニューは、今のコードにありません。村人が元のモデルに戻ることはありません。
 
 ## Unity で確かめる手順
 

@@ -78,8 +78,6 @@ Quest なしで試すときは、Main シーンの `Quest Rig` を無効にし�
 - チュートリアルの最初から、4 つのフィールドが全部見えていました。
 - シーンを読み込むコードは、ありませんでした。
 - Build Settings には `SampleScene` だけが登録されていました。`Main` は未登録なので、ビルドしても体験は始まりませんでした。
-- `docs/architecture.md` などに出てくる `TutorialRunner` と `Devices` は、いまのコードにありません。流れを動かすのは `TutorialHandler` です。
-- `tools/api_doc/build_md.py` は、消えた型を探して失敗します。`docs/api/` はいまのコードと合っていません。この作業では直していません。
 
 壊してはいけない制約は次の 3 つです。
 

@@ -8,7 +8,7 @@ tools: Read, Glob, Grep, Bash
 
 ## 前提（このプロジェクト）
 - Unity `6000.0.73f1`、URP 17、Input System 1.19、OpenXR 1.17、Meta XR SDK 207、Test Framework 1.6、Scene Fusion 2（シーンを複数人で同時に編集）。`ProjectSettings/ProjectVersion.txt` と `Packages/manifest.json` で確かめる
-- 設計の決まりは **`docs/architecture.md`** と **`CONTRIBUTING.md` 6 章**、**`Assets/Scripts/README.md`**。先に読む。機能どうしは直接参照せず、イベントか interface でつなぐ。`GameManager` は作らない。ID は文字列。データは 1 件 1 アセット。Play したあと手作業が要らない
+- 設計の決まりは **`docs/architecture.md`** と **`CONTRIBUTING.md` の「スクリプト」**、**`Assets/Scripts/README.md`**。先に読む。機能どうしは直接参照せず、イベントか interface でつなぐ。`GameManager` は作らない。ID は文字列。データは 1 件 1 アセット。Play したあと手作業が要らない
 - 実機（Quest）で動く。性能と、実機とエディタの違いが大事
 
 ## 見ること
@@ -39,7 +39,7 @@ tools: Read, Glob, Grep, Bash
 - **Input System**: `InputAction` の `Enable`／`Disable` の対応、`performed`／`canceled` の解除、`InputActionReference` の参照切れ
 
 ### 3. 設計とこのプロジェクトの決まり（推奨。決まりの違反は必須）
-- `docs/architecture.md` のアンチパターン（中央の進行クラス、機能どうしの直接参照、`enum` での ID 直書き）に当たらないか
+- `docs/architecture.md` の「避けること」（全部を持つ `GameManager`、機能どうしの直接参照、`enum` での ID 直書き）に当たらないか
 - シーンやプレハブを触らずに済んでいるか（Scene Fusion での衝突を避ける）。Play しただけで動くか（手作業の設定を前提にしていないか）
 - テスト: Unity に依存しない部分が、EditMode のテストで確かめられているか。`MonoBehaviour` の中に計算を埋めず、純粋なクラスに切り出せているか
 - 命名・名前空間・フォルダが、周りのコード（`Assets/Scripts/Tracking/` など）と同じか
