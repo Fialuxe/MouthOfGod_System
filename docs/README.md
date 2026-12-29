@@ -47,7 +47,7 @@
 | [scene-fusion.md](scene-fusion.md) | シーンを同時に編集する手順 |
 | [SceneFusion2 接続不具合の対処手順.pdf](<SceneFusion2 接続不具合の対処手順.pdf>) | Scene Fusion につながらないときの対処 |
 
-## 運用と応募
+## 運用
 
 | 文書 | 書いてあること |
 |---|---|
@@ -56,6 +56,5 @@
 | [routines.md](routines.md) | Claude のルーティンの設定 |
 | [automation-premise.md](automation-premise.md) | 自動化を直す人が、先に読むこと |
 | [claude-questions.md](claude-questions.md)、[question-lessons.md](question-lessons.md) | Claude が人に質問するときの書き方と、通じなかった例 |
-| [alt-ctrl-gdc-application.md](alt-ctrl-gdc-application.md) | alt.ctrl.GDC 2027 の応募内容と、入選したあとの条件 |
 
 古くなった文書は [archive](archive/README.md) にまとめています。
