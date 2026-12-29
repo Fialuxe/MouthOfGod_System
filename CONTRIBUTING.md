@@ -14,7 +14,7 @@ GitHub への書き込み権限、連絡手段、Scene Fusion のアカウント
 git clone https://github.com/Fialuxe/MouthOfGod_System.git
 git config pull.rebase true
 git config fetch.prune true
-git config alias.cleanup '!git switch main && git pull && git fetch --prune && git branch -vv | grep ": gone]" | awk "{print \$1}" | xargs -r git branch -D'
+git config alias.cleanup '!git switch develop && git pull && git fetch --prune && git branch -vv | grep ": gone]" | awk "{print \$1}" | xargs -r git branch -D'
 ```
 
 Unity Hub の `Add project from disk` で開きます。初回は `Library/` を作るので時間がかかります。
@@ -30,14 +30,14 @@ Unity Hub の `Add project from disk` で開きます。初回は `Library/` を
 | ブランチ | 使うとき |
 |---|---|
 | `main` | いつも動く状態を保ちます。直接 push しません |
-| `develop` | 大きな作り直しを、`main` と分けて試すとき |
+| `develop` | いまの最新の版です。ふだんの作業は、ここに集めます |
 | `feature/<内容>` | 機能を作る・広げるとき（スクリプト、Prefab、設定、パッケージ） |
 | `fix/<内容>` | 不具合を直すとき |
 | `scene/<シーン名>-<内容>` | シーンの配置が中心のとき。Scene Fusion で一緒に編集するときもこれです |
 | `docs/<内容>` | 文書だけを変えるとき |
 
-- 作業は、`main`（大きな作り直しは `develop`）から切ったブランチで行い、PR でマージします。1 つの PR は 1 つの目的にし、数日のうちにマージします。
-- 作業中に `main` が進んだら、自分だけのブランチなら `git rebase origin/main` して `git push --force-with-lease` します。何人かで使うブランチでは、`git merge origin/main` にします。
+- 作業は、`develop` から切ったブランチで行い、`develop` への PR でマージします。通して動くことを確かめたら、`develop` を `main` に入れます。1 つの PR は 1 つの目的にし、数日のうちにマージします。
+- 作業中に `develop` が進んだら、自分だけのブランチなら `git rebase origin/develop` して `git push --force-with-lease` します。何人かで使うブランチでは、`git merge origin/develop` にします。
 - Unity を開いたまま `git switch` しません。切り替えると Unity が読み込み直すので、変更を保存してから切り替えます。
 - マージしたら、`git cleanup` で手元の消えたブランチを片付けます。リモートのブランチは、GitHub が自動で消します。
 - コミットメッセージは英語でも日本語でもかまいません。1 行目に、何をしたかを書きます。
@@ -50,9 +50,9 @@ Unity Hub の `Add project from disk` で開きます。初回は `Library/` を
 
 ## 3. Issue と Pull Request
 
-- 作業を始める前に Issue を選びます。Issue の書き方は [`.claude/skills/write-issue/`](.claude/skills/write-issue/SKILL.md) に、ラベルや担当の扱いは [docs/issue-workflow.md](docs/issue-workflow.md) にあります。
+- 作業を始める前に Issue を選びます。Issue は、GitHub で新しく作るときに出るテンプレートに沿って書きます。ラベルや担当の扱いは [docs/issue-workflow.md](docs/issue-workflow.md) にあります。
 - PR の本文には、目的、変えたこと、確かめ方を書きます。
-- この PR で終わる Issue は、本文に `Closes #番号` と書きます（1 行に 1 つ）。マージすると、Issue は閉じます。Issue が閉じると、ロードマップが進み、その Issue を待っていた作業が始められます。迷ったら、閉じる側に倒します。一部だけ進める PR は `Refs #番号` にして、残りを本文に書きます。
+- この PR で終わる Issue は、本文に `Closes #番号` と書きます（1 行に 1 つ）。自動で閉じるのは、`main` に入ったときだけです。`develop` への PR では、マージした人が Issue を手で閉じます。迷ったら、閉じる側に倒します。一部だけ進める PR は `Refs #番号` にして、残りを本文に書きます。
 - マージは Squash か Rebase です。できるだけ 1 人に見てもらいます。見てもらえないときは、自分で動かして確かめます。確かめてからマージし、確かめた内容を PR に書きます。
 
 コミットの前に、次を確かめます。
