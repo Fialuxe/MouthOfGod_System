@@ -241,7 +241,7 @@
 **どうなったか**
 - 型は `Food`（`FoodDefinition` `FoodId` `FoodCatalog`）、`FieldId` `FieldDefinition`、`TutorialStep`、`TextureId` の 5 つ。`RequestSet` は 2026-10-15 にやめた（上の記録）。ID は文字列。データは `Assets/Resources/Data/<種類>/`、1 件 = 1 アセット。→ [CONTRIBUTING「型の名前とデータの置き場所」](../CONTRIBUTING.md#4-スクリプト)
 - 実行用の共有シーンは `Assets/Scenes/Main.unity` の 1 つ。個人の確認用は `Assets/Scenes/Sandbox/`。
-- 引き継ぎは `IProgress` の案（**案のまま。実装するときに確定する**）。記録の名前は [progress-keys.md](progress-keys.md) の 1 か所に書く。
+- 引き継ぎは `IProgress` の案（**案のまま。実装するときに確定する**）。記録の名前は `progress-keys.md` の 1 か所に書く（この文書は、いまは[アーカイブ](archive/README.md)にあります）。
 - 機能が他の機能を直接参照すると、PR に警告が出る（`.github/scripts/check_coupling.py`、止めはしない）。
 
 **採用しなかった案**
@@ -251,7 +251,7 @@
 
 **見直すとき**: 警告が増えて、レビューで防げなくなったら、全機能に asmdef を置く。`Resources/` が重くなったら、置き方を見直す。`IProgress` は、最初の引き継ぎが必要になった実装で確定する。
 
-**実装する人が把握すること**: [Assets/Scripts/README.md「実装する前に」](../Assets/Scripts/README.md#実装する前に役割ごとに知っておくこと)。
+**実装する人が把握すること**: [Assets/Scripts/README.md「実装する前に」](../Assets/Scripts/README.md)。
 
 ---
 
@@ -265,7 +265,7 @@
 
 ## 2026-10-09 共有シーンは 1 つにし、Scene Fusion で一緒に編集する
 
-**決めたこと**: 村全体と全フィールドを 1 つの共有シーン（例: `Main`）に置き、シーンは分けない。複数人で編集するときは Scene Fusion を使う。約束は [architecture.md「シーンを 1 つにするときの約束」](architecture.md#シーンを-1-つにするときの約束)。
+**決めたこと**: 村全体と全フィールドを 1 つの共有シーン（例: `Main`）に置き、シーンは分けない。複数人で編集するときは Scene Fusion を使う。約束は [architecture.md「シーンを 1 つにするときの約束」](architecture.md#4-同じファイルを取り合わない)。
 
 **理由**: シーンを分けると、3 つの手間がかかり、このチームには重い。1 つ目は、加算ロード（前のシーンを残したまま、別のシーンを重ねて読み込むこと）の仕組みを作る手間。2 つ目は、シーンの間で位置合わせをつなぐ手間。3 つ目は、サンドボックスで作ったものを他の人のシーンと合わせる手間。複数人で同時に編集できる Scene Fusion の方が強い。
 

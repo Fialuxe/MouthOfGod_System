@@ -2,13 +2,13 @@
 
 触感デバイスを持っていなくても、Play するだけで「噛む → 食感が変わる → 決定」を試せる。Quest が無くても、キーボードだけで試せる。
 ゲームは `IDevice`（`Assets/Scripts/Core/IDevice.cs`）だけを見ているので、実機ができたら差し替えるだけで済む。
-実機のつなぎ方と必要な環境は #47（仕様が決まってから）。
+実機のつなぎ方は [device-protocol.md](device-protocol.md) にあります。
 
-> 状態: Unity エディタでのコンパイル・Play（キーボード）・EditMode テストは確認済み。Quest（コントローラ・ハンドトラッキング）では未確認。操作の割り当てと数値は暫定。
+> 状態: Unity エディタでのコンパイル・Play（キーボード）は確認済み。Quest（コントローラ・ハンドトラッキング）では未確認。操作の割り当てと数値は暫定。
 
 ## 手順
 1. Quest で試すときは、[vr-setup.md](vr-setup.md) のとおり Quest Link で Play できる状態にする。キーボードだけなら不要（ヘッドセットをつながずに Play してよい）。
-2. Play する。`MockDevice` は自動で作られる（シーンに置く必要も、Inspector の設定もない。実機のデバイスが登録されていれば作られない）。棒は原点（0, 0, 0）に出る。見えないときは Hierarchy の `MockDevice` を選んで、Scene ビューで探す。
+2. キーボードだけで試すときは、`Main.unity` の `Quest Rig` を無効にし、`Desktop Rig` を有効にする。手順とキーの一覧は [DevTools の README](../Assets/Scripts/DevTools/README.md) にあります。そのあと Play する。`MockDevice` は、どちらのリグにも入っている。
 3. キーボードのときは、Game ビューを一度クリックしてから押す（フォーカスが無いとキーが届かない）。
 4. 試す。
 
@@ -34,7 +34,7 @@
 - Console: `[MockDevice] Bitten`、`[MockDevice] TextureChanged: placeholder-a`、`[MockDevice] Confirmed: placeholder-b`（噛む前の決定は `(噛む前)`）が出る。うるさいときは `MockDevice` の `Log Events` を切る。
 
 ## 自分のコードで受け取る
-`Devices.WhenReady` で `IDevice` を受け取る（Device の asmdef は参照しない）。Mock でも実機でも、同じコードで動く。例は [Core/README.md](../Assets/Scripts/Core/README.md) の「デバイスの入力を受け取る」。
+リグの `PlayerRig.Device` から `IDevice` を受け取る（Device のクラスは参照しない）。Mock でも別の実装でも、同じコードで動く。例は [Core/README.md](../Assets/Scripts/Core/README.md) の「デバイスの入力を受け取る」。
 
 - `Confirmed` は、決定したときの食感（`TextureId`）を運ぶ。噛む前の決定なら空の ID。
 - いまの食感は `Current`。
@@ -42,8 +42,7 @@
 ## 変えたいとき
 - `MockDevice` の Inspector で、噛む・決定の操作（Input Action のバインド）、切替間隔、食感 ID を変える。
 - `MockDeviceModel` の Inspector で、握る操作、握りの強さ、手の位置（空なら `RightHandAnchor` を探す）を変える。
-- 設定を残したいときは、メニュー **MouthOfGod > Device > Create MockDevice Prefab** で Prefab（`Assets/Prefabs/Device/MockDevice.prefab`）を作り、その Inspector で変えてコミットする。Play すると、Mock はこの Prefab から作られる（既にあれば上書きしない）。
-- シーンに置きたいときは、Prefab を置く（置いたものが使われる。Prefab より優先）。`MockDevice` コンポーネントだけを足すと、棒の見た目（`MockDeviceModel`）が付かない。
+- 設定を残したいときは、Prefab（`Assets/Prefabs/Device/MockDevice.prefab`）の Inspector で変えてコミットする。
 - 食感 ID の既定は `placeholder-a` 〜 `placeholder-f` の 6 つ。実際の ID は #31 / #54 で決まる。
 
 ## まだ確かめていないこと
@@ -53,4 +52,4 @@
 - ボタンを付ける場所は、まだ決めていません。候補は、デバイスか Quest コントローラです（#7）。
 - 噛む動きは検出しないことに、10/14 に決まりました。
 
-コードは [Assets/Scripts/Device/README.md](../Assets/Scripts/Device/README.md)。入力の流れは [architecture.md](architecture.md) の「デバイス連携」。
+コードは [Assets/Scripts/Device/README.md](../Assets/Scripts/Device/README.md)。入力の流れは [architecture.md](architecture.md) の「デバイスとの通信」。

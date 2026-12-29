@@ -1,10 +1,8 @@
 # Device
 
-触感デバイスの入力を、ゲームが使える形（`IDevice` のイベント）にします。いまあるのは、デバイスなしで動かす `MockDevice` だけです。
+触感デバイスの入力を、ゲームが使える形（`IDevice` のイベント）にします。デバイスなしで動かす `MockDevice` と、実機（Arduino）へ指令する `DeviceActuator` があります。
 
-状態: 案。割り当てと切替間隔は暫定です。実機との通信は、下の「実機のデバイス」にあります。
-
-担当: （未定）
+割り当てと切替間隔は暫定です。
 
 Meta Quest のコントローラだけで、「噛む → 食感が変わる → 決定」を試せます。ゲームパッドとキーボードでも試せます。ゲーム側は `IDevice` を見ています。そのため、実機ができたら差し替えるだけで済みます。
 
@@ -12,7 +10,7 @@ Meta Quest のコントローラだけで、「噛む → 食感が変わる →
 
 | 部品 | 付ける所 | 役割 |
 |---|---|---|
-| `MockDevice`（`MonoBehaviour`、`IDevice`） | 自動で用意されます。シーンに置いてもかまいません | キー入力を `Bitten` / `TextureChanged(TextureId)` / `Confirmed(TextureId)` に変えます。有効になると `Devices` に登録します。入力は新 Input System の `InputAction` だけで読みます。Quest の入力は `<XRController>{RightHand}` です |
+| `MockDevice`（`MonoBehaviour`、`IDevice`） | 体験者のリグの Prefab（`QuestRig`・`DesktopRig`）に入っています | キー入力を `Bitten` / `TextureChanged(TextureId)` / `Confirmed(TextureId)` に変えます。使う側は、リグの `PlayerRig.Device` から受け取ります。入力は新 Input System の `InputAction` だけで読みます。Quest の入力は `<XRController>{RightHand}` です |
 | `MockDeviceLogic` | （コードの中で使います） | 入力にも Unity にも依存しない中身です。経過時間に応じた食感の切替と、決定を扱います |
 | `MockDeviceModel` | 棒の見た目 | 棒の見た目を出します。`Show Label` を入れると、先端に食感の名前と内容量（%）も出ます。握ると手に付く動きも扱います。この動きは見た目だけです |
 | `MockInputMode` | `MockDevice` の Input Mode | 操作のしかたです。Any（手とコントローラのどちらでも）、Hand（両手のハンドトラッキング）、RightController（右コントローラ 1 本）から選びます。キーボードとゲームパッドは、どのモードでも効きます。表は [docs/device-mock.md](../../../docs/device-mock.md) にあります |
@@ -29,7 +27,7 @@ Meta Quest のコントローラだけで、「噛む → 食感が変わる →
 
 通信の約束、配線、設定、試し方は、[docs/device-protocol.md](../../../docs/device-protocol.md) にあります。Arduino のスケッチは、[Arduino/MouthOfGodDevice/](../../../Arduino/MouthOfGodDevice/MouthOfGodDevice.ino) です。
 
-`IDevice` の中身と、使う側の受け取り方（`Devices.WhenReady`）は、[Core/README.md](../Core/README.md) にあります。
+`IDevice` の中身と、使う側の受け取り方は、[Core/README.md](../Core/README.md) にあります。
 
 Inspector で変えられる値は次のとおりです。
 
@@ -42,17 +40,8 @@ Inspector で変えられる値は次のとおりです。
 
 ## ほかの機能とのつなぎ方
 
-Play すると、Mock は自動で用意されます。ビルドでも同じです。ただし、実機のデバイスが `Devices` に登録済みなら作りません。自動で作った Mock は、シーンが変わっても残ります。
-
-そのため実機（#47）は、通信がつながる前に登録します。`Awake` か `OnEnable` で `Devices.Register` を呼びます。`Start` や接続後に登録すると、Mock が先に登録されてしまいます。
-
-スクリプトからは、`MockDevice.GetOrCreate()` で作れます。次の順に探して使います。
-
-1. シーンに置いたもの
-2. Prefab（`Assets/Prefabs/Device/MockDevice.prefab`）
-3. 既定の操作割り当てで作ったもの
-
-Prefab は、メニュー **MouthOfGod > Device > Create MockDevice Prefab** で作れます（`Editor/MockDevicePrefabGenerator.cs`）。既定の設定で作ります。既にあれば上書きしません。
+- `MockDevice` は、リグの `PlayerRig` の **Device** に入っています。使う側は `IDevice` だけを見るので、別の実装に入れ替えられます。
+- `DeviceActuator` は、Windows のエディタとアプリで、Play すると自動で用意されます。
 
 ## キー操作（暫定）
 
@@ -67,7 +56,3 @@ Prefab は、メニュー **MouthOfGod > Device > Create MockDevice Prefab** で
 - 食感 ID が空欄なら、通知しません。
 
 デバイスなしで試す手順は、[docs/device-mock.md](../../../docs/device-mock.md) にあります。
-
-## テスト
-
-`Tests/` に EditMode のテスト（`MouthOfGod.Device.Tests`）があります。主に `MockDeviceLogic` を確かめます。

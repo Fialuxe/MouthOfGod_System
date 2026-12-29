@@ -1,6 +1,6 @@
 # Village
 
-ミニチュアの村のフィールドと、フィールドが段階的に戻る仕組みです。いまあるのは「村」のフィールドだけです。草原・海・山は別に作ります。定義は [docs/fields.md](../../../docs/fields.md) にあります。
+ミニチュアの村のフィールドと、フィールドが段階的に戻る仕組みです。村・海・草原・山の 4 つで共通に使います。フィールドごとの定義は [docs/fields.md](../../../docs/fields.md) にあります。
 
 状態: 案。配置の数字と倍率は仮です。決めた経緯は [docs/decisions.md](../../../docs/decisions.md) の 2026-10-15 と 2026-10-20 にあります。
 
@@ -13,17 +13,17 @@
 | 部品 | 付ける所 | 役割 |
 |---|---|---|
 | `FieldStages` | フィールドの一番上 | フィールド 1 つ分の欲しい物と、戻り方を受け持ちます。Core の `IFieldRequests` を実装しています。**Field Id には、自分のフィールドの ID を入れます**。ID は `village`・`mountain`・`sea`・`grassland` のどれかです。初期値は空です。有効になると、Core の `Fields` に登録されます。欲しい物は、下の `FieldStep` を **Hierarchy の並び順**に使います。番号は持ちません。同時に出せる欲しい物の数は、**Max Open Requests** で決めます。今の値は仮に 2 です |
-| `FieldStep` | `Steps` の下の、ステップごとの空のオブジェクト | 戻り方の 1 段です。欲しい物（`Food`）と、困りごとが解ける人（`Helped`）を持ちます。欲しい物の絵馬は、`Helped` の 1 人目が頭のすぐ上に掲げます（[絵馬の設計](../../../docs/wish-plaque-design.md)）。`Hide When Done` には、済むと消える物を入れます。**このオブジェクトの子が、済むと出る物です**。音や光は `On Done` につなぎます |
+| `FieldStep` | `Steps` の下の、ステップごとの空のオブジェクト | 戻り方の 1 段です。欲しい物（`Wanted Food`）と、困りごとが解ける人（`Helped`）を持ちます。欲しい物の絵馬は、`Helped` の 1 人目が頭のすぐ上に掲げます（[絵馬の設計](../../../docs/wish-plaque-design.md)）。`Hide When Done` には、済むと消える物を入れます。**このオブジェクトの子が、済むと出る物です**。音や光は `On Done` につなぎます |
 | `VillagerMood` | 村人（村人の Prefab に入っています） | 悩んでいる間は、頭の上に印を出します。村人は、腹を押さえて立つ動きと、ときどき頭を抱えてうなだれる動きをくり返します。間隔は人ごとにばらばらです。名前のあるステップがすべて済むと、元気になります。ステップが済むたびに、元気な人が喜びます。頼まれていない物が届くと、失敗の見せ方に応じて、倒れるか驚きます。倒れたら、起こされるまで倒れたままです |
 | `SurfaceAnchor` | フィールドの Prefab の一番上 | シーンの台（縦が潰れた立方体）の上面に乗せ、親の倍率を打ち消します。Prefab の中は 1 = 1 m のままです。編集中のシーンでも効きます |
-| `DeliveryZone` | フィールドの一番上（Is Trigger の Collider と一緒に） | 食べ物が落ちる場所です。入った食べ物の ID を Core の `IFoodItem` で読み、そのフィールドの `Receive(food)` を呼びます。届け先は **Field Id** です（空なら、親の `FieldStages`）。頼まれた物が届いたら、食べ物を消します（**Consume Requested**）。それ以外の物は、演出を出して、だんだん小さくなって消えます（**Vanish Others**。外すと残ります）。どの演出を出すかは、失敗の見せ方で決まります。同じ食べ物は 2 回届けません。`Village.prefab` には、Bake が村の上を覆う箱と一緒に付けます |
+| `DeliveryZone` | フィールドの一番上（Is Trigger の Collider と一緒に） | 食べ物が落ちる場所です。入った食べ物が何かを Core の `IFoodItem` で読み、そのフィールドの `Receive(food)` を呼びます。届け先は **Field Id** です（空なら、親の `FieldStages`）。頼まれた物が届いたら、食べ物を消します（**Consume Requested**）。それ以外の物は、演出を出して、だんだん小さくなって消えます（**Vanish Others**。外すと残ります）。どの演出を出すかは、失敗の見せ方で決まります。同じ食べ物は 2 回届けません。`Village.prefab` には、Bake が村の上を覆う箱と一緒に付けます |
 | `StandArea` | フィールドごとに 1 つ。体験者が立つ床の上（フィールドの子か、シーン） | 体験者が、そのフィールドの前に立っているかを判定します。頭が箱に入ると、Core の `Standing` にフィールドを入れます。出ると外します。口から生まれた物は、ここで決めたフィールドに落ちます。詳しくは下の「立つ場所を置く」です |
 
 `FieldStages` の主な API は次のとおりです。
 
 - `Open()`: 欲しい物を出します。
 - `Receive(food)`: 届いた物を受け取ります。戻るのは、頼まれた物だけです。
-- `Expire(番号)`: 待ちきれなかった欲しい物を終えます。
+- `Expire()`: 出ている欲しい物を、届かないまま終えます。
 - `Restart()`: はじめに戻します。
 - `StepDone`: ステップが済んだ知らせです。
 
@@ -33,7 +33,7 @@
 
 `StandArea` は、体験者が「どのフィールドの前に立っているか」を決めます。使い道は 2 つです。
 - チュートリアルが「村の前に立って」「海の前まで歩いて」と案内して、立つのを待ちます。
-- 食べ物を生むときに、そのフィールド専用の「食感 → 食べ物」の表を選びます。
+- 食べ物を生むときに、そのフィールドで生まれる食べ物を選びます。
 
 `StandArea` では、フィールドごとに次の 2 つを決めます。
 
@@ -62,7 +62,7 @@
 5. **Ignore Height** は、ふつうは入れたままにします。床の広さだけで判定します。
 6. **Margin** は、出たと判定するまでの余白です。境目で、立つ場所がちらつかないようにします。
 7. **Head** は、ふつうは空のままです。空なら、Main Camera を頭として使います。
-8. 床の印（足あと）を出すときは、その物を **Footprint** に入れます。合図 `<field>.footprint` で出て、`<field>.footprint-off` で消えます。体験者が立つと、消えます（**Hide Footprint On Arrive**）。Play の始めは、消えています。
+8. 床の印（足あと）を出すときは、その物を **Footprint** に入れます。場面のスクリプトの `Field.Footprint(true)` で出て、`false` で消えます。体験者が立つと、消えます（**Hide Footprint On Arrive**）。Play の始めは、消えています。
 
 - 箱は、このオブジェクトと一緒に動きます。台ごと動いても（AprilTag で合わせても）、ずれません。
 - 箱が重なる所では、あとから入った場所が勝ちます。そこを出ると、まだ入っている場所に戻ります。
@@ -70,11 +70,10 @@
 
 ## ほかの機能とのつなぎ方
 
-- いつ欲しい物を出すかは、Game と Tutorial が決めます。
-- Game や Tutorial は、Village を直接呼びません。Core の `Fields`（置き場）から、`IFieldRequests` として受け取ります。
+- いつ欲しい物を出すかは、`Flow` の場面のスクリプトが決めます。`Flow` の `Field` から呼びます。
 - 物が落ちた場所を決める所（DeliveryZone）は、何が落ちても `IFieldRequests.Receive(food)` を呼びます。頼まれた物なら、そのステップが済みます。
 - 頼まれていない物では、フィールドは戻りません。`Received`（`Own`・`Foreign`）の知らせだけが出ます。この知らせを受けて、豊作やいびつな世界などの反応を足します。
-- 届いたときの標準の反応は、`DeliveryFx` が出します。`FieldStages` があれば、Play で自動で付きます。何も入れなくても、次の反応が出ます。
+- 届いたときの標準の反応は、`DeliveryFx` が出します。`FieldStages` と同じ物に付け、**Reactions** に `Assets/Data/DeliveryReactions.asset` を入れます。
   - 欲しい物が届いた: 助かった村人の足もとに花が咲いて花びらが舞い（`HelpedVillagerBlossom`）、村人が喜ぶ動き（Victory）をします。成功の音が鳴ります。
   - 違う物が届いた（頼まれていない物・よその物）: 失敗の音が鳴ります。落ちた所にいちばん近い、困っている村人が 1 人反応します。見せ方が「倒れる」なら絵馬が 2 つに割れて倒れ、その村人のステップは欲しい物として出なくなります（`FieldStages.Collapse`）。それ以外では、驚くだけで倒れません。届いた物は、`DeliveryZone` が演出を出して消します。
   - 倒れた村人は、その村人の欲しい物を名指しで頼んだとき（`Open(food)`）と、`Restart` で起き上がります。
@@ -108,12 +107,6 @@
 
 ## 使い方
 
-1. メニュー **MouthOfGod > Village > Generate Prefabs** で、置き物と村人の Prefab を作ります。詳しくは docs/village.md の「Prefab を作る」です。
-2. **MouthOfGod > Village > Bake Draft Village Prefab** で、下書きの配置から `Assets/Prefabs/Village/Village.prefab` を作ります。
-3. サンドボックスのシーンで、`Village`（地面）の子に `Village.prefab` を置きます。
-4. Play して、`Village.prefab` の `FieldStages` を右クリックし、メニューで確かめます。Open Next Want → Deliver Wanted Food の順か、Complete Next Step を使います。Restart で、はじめに戻ります。
-5. 配置を直すときは、**`Village.prefab` を開いて手で動かします**。ステップで出したい物は、そのステップ（`Steps` の下）の子に入れます。消したい物は、そのステップの `Hide When Done` に入れます。
-
-## テスト
-
-`Tests/`（EditMode）にあります。ステップの進み具合の決まり（`StepProgress`）は Unity に依存しないので、`StepProgressTests` で確かめます。ほかに `FieldStagesTests` と `VillageLayoutTests` があります。立つ場所の判定は、`StandAreaTests` で確かめます。
+1. サンドボックスのシーンで、`Village`（地面）の子に `Village.prefab` を置きます。
+2. Play して、`Village.prefab` の `FieldStages` を右クリックし、メニューで確かめます。Open Next Want → Deliver Wanted Food の順か、Complete Next Step を使います。Restart で、はじめに戻ります。
+3. 配置を直すときは、**`Village.prefab` を開いて手で動かします**。ステップで出したい物は、そのステップ（`Steps` の下）の子に入れます。消したい物は、そのステップの `Hide When Done` に入れます。
