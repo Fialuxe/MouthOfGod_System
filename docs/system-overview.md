@@ -10,18 +10,14 @@
 
 > 2026-10 で終了したため、ミーティングの議事録機能（録音・文字起こし・議題 Issue・議事録の PR）は停止し、削除しました。過去の議事録は、[文書のアーカイブ](archive/README.md) に残しています。
 
-> ロードマップと活動記録は 2026-12-29 に止めました。日次のふりかえり（Daily Digest）も止まっています。もう一度使うときは、`gh workflow enable <ファイル名>` で動かせます。
+> 次の自動化は、使わなくなったので 2026-12-29 に消しました。ロードマップと活動記録、日次のふりかえり（Daily Digest）、`@claude` への返信（Claude mention）、コンフリクトの調査（Conflict check）です。必要になったら、git の履歴から戻します。
 
 ## 1. GitHub Actions
 
 | 名前 | 状態 | いつ動く | 何をする |
 |---|---|---|---|
 | **Coupling check** | 動いている | `Assets/Scripts/**` を触る PR | 機能どうしの直接参照を警告する |
-| **Conflict check** | 動いている | `main` が進んだとき、PR が更新されたとき | open の PR のコンフリクトを調べる。新しくぶつかった PR があれば、Claude のルーティンを呼ぶ |
-| **Claude mention** | 動いている | コメントに `@claude` が付いたとき | Claude のルーティンを呼ぶ |
 | **Calendar sync** | 動いている | 毎日 6:17（日本時間） | チームのカレンダーの 3 週間分の予定を、非公開リポジトリに書く |
-| **Roadmap & Activity**（`roadmap.yml`） | 止めた | なし | ロードマップと活動記録の Issue、README の図を作る |
-| **Daily Digest**（`daily-digest.yml`） | 止めた | なし | 1 日の変化を Gemini でまとめて Slack に送る |
 
 設定は `.github/workflows/` にあります。
 
@@ -30,7 +26,7 @@
 claude.ai の上で動きます。設定は [routines.md](routines.md) にあります。
 
 - 週次の Issue 整理は動いています。結果は [#223](https://github.com/Fialuxe/MouthOfGod_System/issues/223) に出ます。
-- ルーティンが使うスキル（`issue-hygiene`、`dev-loop`、`merge-check`、`clarify-reply`、`suggest-leading`）は、2026-11-24 にリポジトリから消しました。そのため、ほかのルーティンがいまも正しく動くかは未確認です。
+- そのほかのルーティンは使っていません。
 
 ## 3. 詳しい手順
 
