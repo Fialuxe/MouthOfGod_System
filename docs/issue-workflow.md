@@ -1,14 +1,13 @@
 # Issue の扱い
 
-Issue の書き方は、[`.claude/skills/write-issue/`](../.claude/skills/write-issue/SKILL.md) にあります。この文書には、ラベル・担当・決めることの Issue の扱いを書きます。
+Issue は、GitHub で新しく作るときに出るテンプレートに沿って書きます。この文書には、ラベル・担当・決めることの Issue の扱いを書きます。
 
 ## Assignee
 
 Assignee は、「しばらくこの Issue を持っている」という印です（[README「プロジェクト管理」](../README.md#プロジェクト管理)）。厳密に守らなくてかまいません。
 
-- **付ける**: 何日かかけて進めるとき。ロードマップの「着手中」に出るので、ほかの人が同じものを始めなくなります。
+- **付ける**: 何日かかけて進めるとき。ほかの人が同じものを始めなくなります。
 - **付けなくてよい**: その日のうちに終わるとき。誰がやるか、チームで合意が取れているとき（話し合いや Slack で決まっているとき）。
-- 付けないと、ロードマップの「すぐ着手できる」や、ふりかえりの「次の一手」に、その Issue が出たままになります。気になるなら付けます。
 - 手を離すとき（しばらく触らない、ほかの人に渡す）は、Assignee を外します。
 
 ## 担当の役割
@@ -27,10 +26,9 @@ Assignee は、「しばらくこの Issue を持っている」という印で�
 |---|---|
 | `decision` | 作業ではなく、決めることが中身の Issue |
 | `enhancement`・`making/hardware`・`assets`・`test`・`submission`・`logistics` | 作業の種類（`enhancement` は新機能、`making/hardware` は実物づくり）。文書を作る Issue には `documentation` も付けます |
-| `optional` | やれたらやる。ロードマップの数に入りません |
+| `optional` | やれたらやる |
 | `claude-proposal` | Claude が下書きした Issue |
 | `deprecated` | 前提が変わって、対応しないことにした Issue |
-| `roadmap`・`activity` | ロードマップ・活動記録の Issue（自動で更新。手で付けません） |
 | `hygiene` | 「Issue 整理（週次）」の Issue（自動で更新。手で付けません） |
 
 ## 決めることの Issue

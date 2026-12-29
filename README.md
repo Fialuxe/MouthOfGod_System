@@ -1,14 +1,12 @@
-Temporal teaser
 <img width="1671" height="941" alt="食感で、世界をつくるコンセプトボード" src="https://github.com/user-attachments/assets/dd8857cd-f279-44bb-80bf-cc0e1a6fb04f" />
 
 # MouthOfGod_System
 
 
-AI生成により、不自然です。
+上の画像は、AI で作った仮のコンセプト画です。実際の画面とは違います。
 
 
 > 触感デバイスが口の中に食感を伝えます。プレイヤーはその食感から食べ物・生物を特定します。その食べ物・生物を生み出して、世界（ミニチュアの村）を再構築するゲームです。
-> *This game is ...*（TLDR の英文は応募時に確定します）
 
 IVRC に出展した作品を、GDC 向けに再構成するプロジェクトです。IVRC 版との最大の違いは 2 つです。1 つは **「ゲームとして成立させること（ゲーム性・チュートリアル設計）」** です。もう 1 つは **神様コンセプトの前面化** です。
 
@@ -24,47 +22,26 @@ IVRC に出展した作品を、GDC 向けに再構成するプロジェクト�
 - 体験の台本（仮。場面ごとの語り・画面・進む条件）: [docs/scenario-book.md](./docs/scenario-book.md)
 - やることと進み具合: 下の「[プロジェクト管理](#プロジェクト管理)」
 
+## 現在の状況（2026-12-29）
+
+導入の動画から終わりの掛け軸まで、ひと続きで遊べます。**最新の版は `develop` ブランチにあります。** `main` はそれより少し前の版です。
+
+| できていること | 残っていること |
+|---|---|
+| 導入の動画、チュートリアル 1〜4、本編 2 分、終わりの場面 | Quest をかぶって、最初から最後まで通して確かめる（[#361](https://github.com/Fialuxe/MouthOfGod_System/issues/361)） |
+| 触感デバイス（Arduino）との接続と、デバイスなしで試すための Mock | AprilTag を置いたときの、ミニチュアの高さのずれを直す（[#405](https://github.com/Fialuxe/MouthOfGod_System/issues/405)） |
+| 山・海・草原・村の 4 つのフィールドと、村人の反応 | 食感と場所の関係が、体験者に伝わるかを確かめる（[#404](https://github.com/Fialuxe/MouthOfGod_System/issues/404)） |
+| 巫女のセリフと、仮の声 | セリフと声を仕上げる（[#357](https://github.com/Fialuxe/MouthOfGod_System/issues/357)） |
+
 ## プロジェクト管理
 
-やることはすべて **Issue** にし、**マイルストーン**に入れています。マイルストーンは、ゴール（応募動画 → 応募）に向かう**日付つきの区切り**です。期限の近い区切りから順に終わらせます。Issue 同士の順番は、**Relationships → Blocked by** で表します。これは各 Issue の右側にあり、先に終わっている必要がある Issue を示します。
+やることは [Issue](https://github.com/Fialuxe/MouthOfGod_System/issues) に書きます。
 
-**普段の流れ**
-1. 下の「今の区切り」の「すぐ着手できる」から選びます。
-2. 何日かかけて進めるなら、その Issue の **Assignee に自分を入れる**ようにします。すると「着手中」に出るので、2 人が同じものを始めなくなります。その日のうちに終わるときや、誰がやるか合意が取れているときは付けなくて構いません（[CONTRIBUTING「作業の進め方」](docs/issue-workflow.md)）。
-3. PR で Issue を閉じます。図と活動記録は自動で更新されます。
-4. 週に 1 回（例: 月曜）、ロードマップを見て今週やるものを決めます。⚠ が出ていたら、削るか後ろへ回すかを決めます。
+1. open の Issue から、やるものを選びます。
+2. 何日かかけて進めるなら、Assignee に自分を入れます。2 人が同じものを始めないようにするためです。
+3. PR でマージし、終わった Issue を閉じます。
 
-新しい Issue を作ったら、マイルストーン（どの区切りか）と Blocked by を設定します。
-
-### 今の区切り
-
-[![今の区切り](https://raw.githubusercontent.com/Fialuxe/MouthOfGod_System/roadmap-assets/focus.svg)](https://github.com/Fialuxe/MouthOfGod_System/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap)
-
-### 今の区切りのゴールと Issue
-
-一番上（🎯）が今の区切りのゴールです。その下に「そのために先に要る Issue」が並びます。下から上へ進めます。記号の意味は次のとおりです。
-
-- 🟨 すぐ着手できる
-- 🟦 着手中
-- 🟩 完了
-- ↪ ほかの所に出てくる Issue
-- 点線の箱: 前の区切りの Issue
-
-画像を押すと、ロードマップ Issue に移ります。そこの図では、箱を押すとその Issue に移動できます。
-
-[![今の区切りのゴールと Issue](https://raw.githubusercontent.com/Fialuxe/MouthOfGod_System/roadmap-assets/current.svg)](https://github.com/Fialuxe/MouthOfGod_System/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap)
-
-### 区切りの流れ
-
-[![区切り同士のつながり](https://raw.githubusercontent.com/Fialuxe/MouthOfGod_System/roadmap-assets/milestones.svg)](https://github.com/Fialuxe/MouthOfGod_System/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap)
-
-区切りごとの Issue の依存の図と、全区切りの表は、ピン留めした **[ロードマップ Issue](https://github.com/Fialuxe/MouthOfGod_System/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap)** にあります。これは GitHub Actions の [`roadmap.yml`](.github/workflows/roadmap.yml) が自動で更新するので、手で編集しないでください。
-
-### 活動記録
-
-比べるためではなく、**自分がやったことを振り返るための記録**です。話し合い・調べもの・ものづくりなど、数字に出ない作業もたくさんあります。週ごとの数と、最近やったことの一覧は、ピン留めした **[活動記録 Issue](https://github.com/Fialuxe/MouthOfGod_System/issues?q=is%3Aissue+is%3Aopen+label%3Aactivity)** にあります。
-
-![日ごとの活動](https://raw.githubusercontent.com/Fialuxe/MouthOfGod_System/roadmap-assets/activity.svg)
+ラベルと担当の扱いは [docs/issue-workflow.md](docs/issue-workflow.md) にあります。
 
 ---
 
@@ -88,18 +65,18 @@ IVRC に出展した作品を、GDC 向けに再構成するプロジェクト�
 | 操作 | フォーク型のデバイスで雲を刺す。先を口に含んで噛みます。食感は時間で変化します。狙った食感になった瞬間に決定すると、それが生み出されます |
 | チャレンジ | 口の中の感覚だけで「今のは牛だ」と見分ける |
 | 成功 | 適切な食べ物を適切な場所に届けられた |
-| 失敗 | 時間内に届けられなかった |
-| スコア（仮） | 住民の満足度が高いほどハイスコア |
+| 失敗 | 頼まれていない食べ物を、困っている村人の近くに落とす。いちばん近い村人が倒れます |
+| スコア（仮） | 届けるたびに点が入る。続けて届けると倍率が上がる |
 | 手応え | 自分が生み出したもので村が豊かになっていく |
 
 ### 体験のイメージ
 - 目の前に、山・海・草原・村のフィールドを持つミニチュアの村があります。
-- 最初にお供え物を食べ、「食べ物と食感の対応」を覚えます。
+- 最初にチュートリアルで、フォークの使い方と「食感と食べ物の対応」を覚えます。
 - フォーク型のデバイスで、周りに浮かぶ雲（霞）を刺します。その一部を口に含んで噛むと、食感が時間ごとに切り替わります。
-- 出せるのは、はっきりした食べ物の食感（リンゴの食感など）ではありません。**見分けられる数種類の食感**を出します。それぞれが 1 つの食べ物・生物に対応します。どれに対応させるかは #54 で決めます。
+- 出せるのは、はっきりした食べ物の食感（リンゴの食感など）ではありません。**見分けられる数種類の食感**を出します。いまは 6 種類です（仮）。何が生まれるかは、食感と、体験者が立っている場所で決まります。
 - 欲しい食感の瞬間にボタンで決定します。すると、その食べ物・生物が口から生み出されます。
-- それを必要な場所に届けます。たとえば、野菜は村へ、魚は海へ届けます。何をどこに届けるかは #54 で決めます。
-- プレイヤーはミニチュアの周りを移動して場所を選びます。立つ位置の取り方は #64 で決めます。
+- それを、欲しがっている村人の近くへ飛ばします。たとえば、野菜は村へ、魚は海へ届けます。
+- プレイヤーはミニチュアの周りを歩いて、場所を選びます。
 
 ### IVRC 版からの変更点
 | | IVRC | GDC |
@@ -112,7 +89,7 @@ IVRC に出展した作品を、GDC 向けに再構成するプロジェクト�
 
 **体験はすべて英語で行います**。語り・画面の文・スタッフの説明も英語にします。この節は日本語の下書きです。英語の文は [シナリオブック](docs/scenario-book.md)（仮）にあります。
 
-1 人あたり約 8 分かかります（Quest をつけている間は約 6 分）。数字はすべて仮で、試遊しながら変えます。詳しい案と経緯は [#38 のコメント](https://github.com/Fialuxe/MouthOfGod_System/issues/38#issuecomment-6083490067) にあります。
+1 人あたり約 8 分かかります（Quest をつけている間は約 6 分）。数字はすべて仮で、試遊しながら変えます。もとの案と経緯は [#38 のコメント](https://github.com/Fialuxe/MouthOfGod_System/issues/38#issuecomment-6083490067) にあります。
 
 ```mermaid
 flowchart LR
@@ -137,7 +114,7 @@ flowchart LR
 
 GDC には 1 人あたりの時間の決まりはありません。目安は、出展者の助言（デモは 10 分くらいに収める）とします。混んだときのために、本編の制限時間は設定（データ）で変えられるようにします。
 
-場面ごとの詳しい流れは、[docs/experience-flow.md](docs/experience-flow.md) にあります。いまの台本は [シナリオブック](docs/scenario-book.md) です。2 つが食い違うときは、シナリオブックが正しいです。
+チュートリアルのいまの流れとセリフは、[docs/tutorial-lines.md](docs/tutorial-lines.md) にあります。終わり方は [docs/ending-and-curtain.md](docs/ending-and-curtain.md) にあります。体験全体の台本の下書きは、[シナリオブック](docs/scenario-book.md) と [docs/experience-flow.md](docs/experience-flow.md) です。
 
 ## 4. 未解決・要確認
 
@@ -147,9 +124,9 @@ GDC には 1 人あたりの時間の決まりはありません。目安は、�
 
 - リポジトリ: https://github.com/Fialuxe/MouthOfGod_System
 - Git のブランチ運用と Scene Fusion を使います。詳細は [CONTRIBUTING.md](./CONTRIBUTING.md) を参照してください。
-- ブランチの使い分け: 機能は `feature/`、バグは `fix/`、シーン制作は `scene/` を使います。
+- ブランチの使い分け: 機能は `feature/`、バグは `fix/`、シーン制作は `scene/`、文書は `docs/` を使います。いまは `develop` から切ります。
 - 実行用の共有シーンは 2 つです。本編は `Assets/Scenes/Main.unity`、チュートリアルは `Assets/Scenes/Tutorial.unity` です。通しで試すときは `Tutorial.unity` から Play します（[チュートリアルの部屋](docs/tutorial-room.md)）。動作確認用シーンは `Assets/Scenes/Sandbox/` に自分専用のものを作ります。
-- コードの型の名前とデータの置き場所（`Assets/Resources/Data/`）は、[CONTRIBUTING.md「型の名前とデータの置き場所」](./CONTRIBUTING.md#4-スクリプト) にあります。
+- スクリプトの書き方と、データの置き場所（`Assets/Data/`）は、[CONTRIBUTING.md「4. スクリプト」](./CONTRIBUTING.md#4-スクリプト) にあります。
 - アセットはローポリで統一すると調達しやすくなります。
 
 
@@ -163,18 +140,6 @@ GDC には 1 人あたりの時間の決まりはありません。目安は、�
 
 ## 6. 応募（GDC）
 
-alt.ctrl.GDC 2027 に応募します。フォームの全項目と条件は [docs/alt-ctrl-gdc-application.md](docs/alt-ctrl-gdc-application.md) にあります。
+alt.ctrl.GDC 2027 の応募は、2026/10/31 に締め切られました。入選した作品は、2027/3/1〜5 に San Francisco で展示します。
 
-### 締切と提出物
-- **締切: 2026/10/31 3:59（日本時間）**。公式ページの「October 30」は米国の日付です。応募は無料です。
-- 入選したら、**2027/3/1〜5 に San Francisco で展示**します。旅費・宿は自分たちで払います。展示中は常に 1 人以上がブースにいます。
-
-| 提出物 | 条件 | Issue |
-|---|---|---|
-| 審査用の動画 | 1 本・**5 分以内**。限定公開で構いません | #70、#111 |
-| 宣伝用の説明 | 英文 **50 語以内**。入選すると公開されます | #73 |
-| 何が特別で「alt」なのか | 英文 1 段落。この操作でしか作れない体験だと説明します | #73 |
-| 展示スペースの図面 | **6 × 8 ft（約 1.8 × 2.4 m）** をどう使うか。応募の時点で要ります | #89 |
-| 題名・チーム・連絡先・住所など | 代表者 1 人（決定と請求の窓口）の名前・役割・メール・電話 | #116 |
-
-動画審査の考え方は、[docs/alt-ctrl-gdc-application.md](docs/alt-ctrl-gdc-application.md#動画審査) にあります。相談メモで確かめた方針も、同じ文書にあります。
+応募フォームの項目、審査の考え方、入選後の条件は [docs/alt-ctrl-gdc-application.md](docs/alt-ctrl-gdc-application.md) にあります。
