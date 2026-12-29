@@ -1,6 +1,6 @@
 # 設計方針
 
-機能どうしのつなぎ方と、避けることを書きます。スクリプトの置き場所と書き方は [CONTRIBUTING「スクリプト」](../CONTRIBUTING.md#4-スクリプト) に、フォルダごとの役割は [Assets/Scripts/README.md](../Assets/Scripts/README.md) にあります。決めた理由と採らなかった案は、[決めたことの記録](decisions.md) に残しています。
+機能どうしのつなぎ方と、避けることを書きます。スクリプトの置き場所と書き方は [CONTRIBUTING「スクリプト」](../CONTRIBUTING.md#4-スクリプト) に、フォルダごとの役割は [Assets/Scripts/README.md](../Assets/Scripts/README.md) にあります。
 
 ## 方針
 

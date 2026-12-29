@@ -50,7 +50,7 @@ Unity Hub の `Add project from disk` で開きます。初回は `Library/` を
 
 ## 3. Issue と Pull Request
 
-- 作業を始める前に Issue を選びます。Issue は、GitHub で新しく作るときに出るテンプレートに沿って書きます。ラベルや担当の扱いは [docs/issue-workflow.md](docs/issue-workflow.md) にあります。
+- 作業を始める前に Issue を選びます。Issue は、GitHub で新しく作るときに出るテンプレートに沿って書きます。
 - PR の本文には、目的、変えたこと、確かめ方を書きます。
 - この PR で終わる Issue は、本文に `Closes #番号` と書きます（1 行に 1 つ）。自動で閉じるのは、`main` に入ったときだけです。`develop` への PR では、マージした人が Issue を手で閉じます。迷ったら、閉じる側に倒します。一部だけ進める PR は `Refs #番号` にして、残りを本文に書きます。
 - マージは Squash か Rebase です。できるだけ 1 人に見てもらいます。見てもらえないときは、自分で動かして確かめます。確かめてからマージし、確かめた内容を PR に書きます。

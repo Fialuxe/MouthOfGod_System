@@ -58,12 +58,11 @@
 | 準備のしかたと、開発の決まり | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | 設計の考え方 | [docs/architecture.md](docs/architecture.md) |
 | スクリプトの使い方 | [Assets/Scripts/README.md](Assets/Scripts/README.md) |
-| 決めたことと、その理由 | [docs/decisions.md](docs/decisions.md) |
-| 体験の流れとセリフ | [docs/tutorial-lines.md](docs/tutorial-lines.md)、[docs/experience-flow.md](docs/experience-flow.md) |
-| 見た目の方針 | [docs/visual-direction.md](docs/visual-direction.md) |
+| 何を大事にして作るか | [docs/concept.md](docs/concept.md) |
+| 体験の流れとセリフ | [docs/tutorial-lines.md](docs/tutorial-lines.md) |
 | そのほかの文書 | [docs/README.md](docs/README.md) |
 | 使っている素材とライセンス | [CREDITS.md](CREDITS.md) |
 
 ### プロジェクト管理
 
-やることは [Issue](https://github.com/Fialuxe/MouthOfGod_System/issues) に書きます。ラベルと担当の扱いは [docs/issue-workflow.md](docs/issue-workflow.md) にあります。
+やることは [Issue](https://github.com/Fialuxe/MouthOfGod_System/issues) に書きます。

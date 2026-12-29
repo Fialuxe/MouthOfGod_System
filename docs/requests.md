@@ -16,7 +16,7 @@
 
 ## フィールドの作り方
 
-見本は、村の Prefab（`Assets/Prefabs/Village/Village.prefab`）です。部品ごとの細かい設定は [Assets/Scripts/Village/README.md](../Assets/Scripts/Village/README.md) に、フィールドごとの内容は [fields.md](fields.md) にあります。
+見本は、村の Prefab（`Assets/Prefabs/Village/Village.prefab`）です。部品ごとの細かい設定は [Assets/Scripts/Village/README.md](../Assets/Scripts/Village/README.md) に、場所ごとの食べ物は [concept.md](concept.md) にあります。
 
 ```
 Village                 ← FieldStages / DeliveryFx / DeliveryZone / Is Trigger の Collider
