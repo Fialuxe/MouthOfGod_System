@@ -203,20 +203,29 @@ namespace MouthOfGod.Village
 
         /// <summary>
         /// 村人を倒し、その村人が助かるはずだったステップを止めます。
-        /// 止めたステップの欲しい物が出ていたら、吹き出しを閉じます。
+        /// 止めたステップの欲しい物が出ていたら、絵馬が割れます。
         /// </summary>
         /// <param name="mood">倒す村人です。<see langword="null"/> か、倒れる動きが無ければ何もしません。</param>
         /// <returns>倒したときは <see langword="true"/> を返します。</returns>
         public bool Collapse(VillagerMood mood)
         {
-            if (mood == null || mood.IsCollapsed || !mood.Collapse()) return false;
+            if (mood == null || mood.IsCollapsed || !mood.Collapse(CollapseDelaySeconds)) return false;
             var steps = StepsInOrder;
             for (var i = 0; i < steps.Length; i++)
             {
                 if (Progress.IsDone(i) || !HelpedBy(steps[i], mood)) continue;
-                if (Progress.SetBlocked(i, true)) VillagerOf(i)?.CloseWant(resolved: false);
+                if (Progress.SetBlocked(i, true)) VillagerOf(i)?.BreakWant();
             }
             return true;
+        }
+
+        float CollapseDelaySeconds
+        {
+            get
+            {
+                var fx = DeliveryFx.Of(this);
+                return fx != null && fx.Reactions != null ? fx.Reactions.CollapseDelaySeconds : 0f;
+            }
         }
 
         void ReactToWrongFood(VillagerMood mood)

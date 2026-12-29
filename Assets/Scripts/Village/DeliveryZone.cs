@@ -26,7 +26,7 @@ namespace MouthOfGod.Village
     /// その間に、体験者は何を届けたかを目で確かめられます。
     /// 落ちた所が、困っている村人から <c>acceptRadiusMeters</c> より遠いときは、届いたことにしません。
     /// フィールドの中でも、村人から離れた所では受け入れないためです。
-    /// そのときは、演出を出して消します。
+    /// そのときは失敗ではないので、火も墨も出さず、控えめな演出で消します。
     /// 判定のあと、欲しがっていた物は消します。
     /// それ以外は、演出を出して小さくしながら消します。
     /// フィールドが <see cref="FieldStages"/> なら、落ちた位置も渡します。
@@ -39,7 +39,6 @@ namespace MouthOfGod.Village
     {
         // 演出の Prefab は、幅がこの値（メートル）までの食べ物に合う大きさで作っています。
         const float EffectFitsWidth = 0.09f;
-        const float MaxEffectEnlargement = 1.7f;
 
         [Tooltip("届けるフィールドの ID です（village など）。空なら、親にあるフィールド（FieldStages）に届けます。")]
         [SerializeField] string fieldId = "";
@@ -121,7 +120,7 @@ namespace MouthOfGod.Village
         {
             if (!IsNearWorriedVillager(food.transform.position, field))
             {
-                if (Application.isPlaying) Vanish(food);
+                if (Application.isPlaying) Vanish(food, WrongFoodReaction.None);
                 else DestroyImmediate(food);
                 return;
             }
@@ -136,7 +135,7 @@ namespace MouthOfGod.Village
             }
             else if (vanishOthers && Application.isPlaying)
             {
-                Vanish(food);
+                Vanish(food, WrongFoodReactions.Current);
             }
         }
 
@@ -158,17 +157,21 @@ namespace MouthOfGod.Village
             return false;
         }
 
-        void Vanish(GameObject food)
+        void Vanish(GameObject food, WrongFoodReaction reaction)
         {
             var fx = DeliveryFx.Of(this);
             var reactions = fx != null ? fx.Reactions : null;
-            var burns = reactions != null && reactions.WrongFoodFire != null && WrongFoodReactions.Current.HasFlag(WrongFoodReaction.Fire);
+            var burns = reactions != null && reactions.WrongFoodFire != null && reaction.HasFlag(WrongFoodReaction.Fire);
             if (reactions != null)
             {
-                var particles = WrongFoodReactions.Current.HasFlag(WrongFoodReaction.Particles);
-                if (particles) Emit(reactions.WrongFoodParticles, food, fx);
-                if (burns) Emit(reactions.WrongFoodFire, food, fx);
-                if (!particles && !burns) Emit(reactions.WrongFoodVisualEffect, food, fx);
+                var particles = reaction.HasFlag(WrongFoodReaction.Particles);
+                if (particles) Emit(reactions.WrongFoodParticles, food, fx, reactions.MaxParticlesScale, reactions.MaxParticlesScale);
+                if (burns)
+                {
+                    Emit(reactions.WrongFoodFire, food, fx, reactions.MaxFireWidthScale, reactions.MaxFireHeightScale);
+                    fx.PlaySound(reactions.BurnSound, reactions.BurnVolume);
+                }
+                if (!particles && !burns) Emit(reactions.WrongFoodVisualEffect, food, fx, maxWidthScale: 1f, maxHeightScale: 1f);
             }
 
             var vanishing = food.AddComponent<VanishingFood>();
@@ -176,7 +179,7 @@ namespace MouthOfGod.Village
             vanishing.Chars = burns;
         }
 
-        static void Emit(GameObject effect, GameObject food, DeliveryFx fx)
+        static void Emit(GameObject effect, GameObject food, DeliveryFx fx, float maxWidthScale, float maxHeightScale)
         {
             if (effect == null) return;
             // 食べ物が地面に触れている高さに置きます。墨のしみと焦げ跡を、地面に付けるためです。
@@ -190,8 +193,12 @@ namespace MouthOfGod.Village
                 width = Mathf.Max(width, bounds.size.x, bounds.size.z);
             }
             // かぼちゃや牛のような大きい物の陰に、火が隠れないようにします。
-            var enlargement = Mathf.Clamp(width / EffectFitsWidth, 1f, MaxEffectEnlargement);
-            Instantiate(effect, position, Quaternion.identity, fx.FxParent).transform.localScale *= enlargement;
+            // 高さは幅より控えめに伸ばします。同じだけ伸ばすと、となりの村人と絵馬が隠れます。
+            var fit = width / EffectFitsWidth;
+            var widthScale = Mathf.Clamp(fit, 1f, maxWidthScale);
+            var heightScale = Mathf.Clamp(fit, 1f, maxHeightScale);
+            var emitted = Instantiate(effect, position, Quaternion.identity, fx.FxParent).transform;
+            emitted.localScale = Vector3.Scale(emitted.localScale, new Vector3(widthScale, heightScale, widthScale));
         }
 
         IFieldRequests ResolveField()

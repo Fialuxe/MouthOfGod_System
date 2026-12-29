@@ -57,6 +57,17 @@ namespace MouthOfGod.Village
         /// </returns>
         public static DeliveryFx Of(Component from) => from != null ? from.GetComponentInParent<DeliveryFx>() : null;
 
+        /// <summary>このフィールドの音として、一度だけ鳴らします。</summary>
+        /// <param name="clip">鳴らす音です。<see langword="null"/> なら何もしません。</param>
+        /// <param name="volume">音の大きさです（0〜1）。</param>
+        public void PlaySound(AudioClip clip, float volume)
+        {
+            if (clip != null && _audio != null)
+            {
+                _audio.PlayOneShot(clip, volume);
+            }
+        }
+
         void Awake()
         {
             if (reactions == null) Debug.LogError($"[DeliveryFx] {name}: 演出と音の組（Reactions）が空です。", this);
@@ -108,7 +119,7 @@ namespace MouthOfGod.Village
 
         void Play(AudioClip clip)
         {
-            if (clip != null && _audio != null) _audio.PlayOneShot(clip, reactions.Volume);
+            if (clip != null) PlaySound(clip, reactions.Volume);
         }
 
         void Burst(Vector3 position) => Instantiate(reactions.HelpedVillagerVisualEffect, position, Quaternion.identity, fxParent);

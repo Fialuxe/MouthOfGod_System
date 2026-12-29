@@ -38,6 +38,7 @@ namespace MouthOfGod.Village
         WishPlaque _plaque;
         float _raisedAt;
         float _loweredAt = -1f; // 絵馬を下げ始めた時刻（Time.time）です。-1 は、まだ掲げています
+        float _breakAt = -1f; // 絵馬が割れる時刻（Time.time）です。-1 は、割れません
         float _shift; // 見る人から見て右へずらしている長さ（m）です
         float _shiftTarget;
         float _shiftVelocity;
@@ -48,6 +49,7 @@ namespace MouthOfGod.Village
         /// <param name="label">絵が無いときに出す文字です。</param>
         public void Show(Texture2D icon, string label)
         {
+            if (_breakAt >= 0f) SnapPlaque(); // 割れるのを待っている間に次の願いが出ても、失敗を見せます
             Hide();
             if (settings == null || settings.Plaque == null)
             {
@@ -73,9 +75,30 @@ namespace MouthOfGod.Village
         /// <remarks>絵馬が出ていなければ、何もしません。</remarks>
         public void Close(bool resolved)
         {
-            if (_plaque == null || _loweredAt >= 0f) return;
+            if (_plaque == null || _loweredAt >= 0f || _breakAt >= 0f) return;
             if (!resolved) _plaque.Darken();
             _loweredAt = Time.time;
+        }
+
+        /// <summary>願いが叶わなかったことを見せます。絵馬が 2 つに割れて地面に落ち、しばらく残って消えます。</summary>
+        /// <remarks>
+        /// 絵馬が出ていないか、もう下げ始めていれば、何もしません。
+        /// 秒数と音は <see cref="DeliveryReactions"/> で決めます。無いときは、<see cref="Close"/> と同じ動きにします。
+        /// </remarks>
+        public void BreakPlaque()
+        {
+            if (_plaque == null || _loweredAt >= 0f || _breakAt >= 0f)
+            {
+                return;
+            }
+
+            DeliveryFx fx = DeliveryFx.Of(this);
+            if (fx == null || fx.Reactions == null)
+            {
+                Close(resolved: false);
+                return;
+            }
+            _breakAt = Time.time + fx.Reactions.PlaqueBreakDelaySeconds;
         }
 
         /// <summary>絵馬を、すぐ消します。</summary>
@@ -85,12 +108,21 @@ namespace MouthOfGod.Village
             if (_plaque != null) Destroy(_plaque.gameObject);
             _plaque = null;
             _loweredAt = -1f;
+            _breakAt = -1f;
             _shift = _shiftTarget = _shiftVelocity = 0f;
         }
 
         void LateUpdate()
         {
             if (_plaque == null) return;
+            if (_breakAt >= 0f && Time.time >= _breakAt)
+            {
+                SnapPlaque();
+                if (_plaque == null)
+                {
+                    return;
+                }
+            }
             float lowered = _loweredAt < 0f ? 0f : (Time.time - _loweredAt) / Mathf.Max(settings.LowerSeconds, 1e-4f);
             if (lowered >= 1f)
             {
@@ -115,6 +147,22 @@ namespace MouthOfGod.Village
             // 棒は背中側に立てます。頭や体の手前を横切らないようにするためです。
             toViewer.y = 0f;
             _plaque.PlantStick(head - toViewer.normalized * settings.StickBack - Vector3.up * settings.StickDown);
+        }
+
+        // 割れた絵馬は手放します。村人が次の願いを出しても、落ちて消えるまで見せるためです。
+        void SnapPlaque()
+        {
+            _breakAt = -1f;
+            DeliveryFx fx = DeliveryFx.Of(this);
+            if (fx == null || fx.Reactions == null || !_plaque.BreakAndFall(fx.Reactions, transform.position.y))
+            {
+                Close(resolved: false);
+                return;
+            }
+
+            fx.PlaySound(fx.Reactions.PlaqueBreakSound, fx.Reactions.PlaqueBreakVolume);
+            _plaque = null;
+            Hide();
         }
 
         void OnDisable() => Hide();
