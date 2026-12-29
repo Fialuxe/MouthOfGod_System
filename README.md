@@ -31,7 +31,7 @@ IVRC に出展した作品を、GDC 向けに再構成するプロジェクト�
 | 導入の動画、チュートリアル 1〜4、本編 2 分、終わりの場面 | Quest をかぶって、最初から最後まで通して確かめる（[#361](https://github.com/Fialuxe/MouthOfGod_System/issues/361)） |
 | 触感デバイス（Arduino）との接続と、デバイスなしで試すための Mock | AprilTag を置いたときの、ミニチュアの高さのずれを直す（[#405](https://github.com/Fialuxe/MouthOfGod_System/issues/405)） |
 | 山・海・草原・村の 4 つのフィールドと、村人の反応 | 食感と場所の関係が、体験者に伝わるかを確かめる（[#404](https://github.com/Fialuxe/MouthOfGod_System/issues/404)） |
-| 巫女のセリフと、仮の声 | セリフと声を仕上げる（[#357](https://github.com/Fialuxe/MouthOfGod_System/issues/357)） |
+| 巫女のセリフと声 | 雲が体験者の視界をふさがないようにする（[#393](https://github.com/Fialuxe/MouthOfGod_System/issues/393)） |
 
 ## プロジェクト管理
 
